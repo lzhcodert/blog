@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上帝视角看 CRM · 五张图讲清上下游</title>
+<style>
+  :root{--blue:#007aff;--purple:#5856d6;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#0a3d91,#5856d6 52%,#ff9500);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,80,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#efefff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>上帝视角看 CRM：它是企业 IT 版图上的一座桥</h1>
+  <p>把镜头拉到天上，不看你买了什么功能，只看 CRM 卡在哪、谁给它喂数据、它把数据交给谁。五张图：全景位置、数据主人、集成路线、一条订单的旅程、真实案例对照。</p>
+</div>
+<div class="hint"><span><b>单击图</b> 进入缩放</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>拖拽</b> 平移</span><span><b>双击</b> 复位</span></div>
+<div class="nav">
+  <a href="#c1">全景位置</a><a href="#c2">数据主人</a><a href="#c3">集成路线</a><a href="#c4">订单旅程</a><a href="#c5">真实案例</a>
+</div>
+
+<!-- 1 全景位置 -->
+<div class="card" id="c1">
+  <div class="card-head">
+    <h2><span class="num">1</span>上帝视角：CRM 卡在企业 IT 的哪一层 <span class="tag">全景</span></h2>
+    <p>从上往下看，企业 IT 是一条「获客 → 经营 → 交付 → 记账」的链。CRM 站在中间，前接营销与渠道，后接 ERP 与履约。</p>
+  </div>
+  <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="38" font-size="15" font-weight="700" fill="#1d1d1f">企业的钱是怎么流起来的：一条链，四个位置</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">镜头拉高之后，功能清单消失了，只剩「谁在给谁供货（数据）」</text>
+
+      <!-- 上游 -->
+      <rect x="40" y="84" width="960" height="104" rx="12" fill="#eef6ff" stroke="#a9cdf5"/>
+      <text x="60" y="110" font-size="13" font-weight="700" fill="#0a58ca">上游 · 获客层（把陌生人变成线索）</text>
+      <rect x="60" y="122" width="170" height="50" rx="9" fill="#fff" stroke="#a9cdf5"/>
+      <text x="145" y="143" font-size="12" font-weight="600" fill="#0a58ca" text-anchor="middle">官网 / 小程序</text>
+      <text x="145" y="161" font-size="10.5" fill="#6e6e73" text-anchor="middle">表单、在线咨询</text>
+      <rect x="246" y="122" width="170" height="50" rx="9" fill="#fff" stroke="#a9cdf5"/>
+      <text x="331" y="143" font-size="12" font-weight="600" fill="#0a58ca" text-anchor="middle">广告 / 投放</text>
+      <text x="331" y="161" font-size="10.5" fill="#6e6e73" text-anchor="middle">抖音、搜索、信息流</text>
+      <rect x="432" y="122" width="170" height="50" rx="9" fill="#fff" stroke="#a9cdf5"/>
+      <text x="517" y="143" font-size="12" font-weight="600" fill="#0a58ca" text-anchor="middle">营销自动化</text>
+      <text x="517" y="161" font-size="10.5" fill="#6e6e73" text-anchor="middle">Marketo、Customer Insights</text>
+      <rect x="618" y="122" width="170" height="50" rx="9" fill="#fff" stroke="#a9cdf5"/>
+      <text x="703" y="143" font-size="12" font-weight="600" fill="#0a58ca" text-anchor="middle">渠道 / 电商</text>
+      <text x="703" y="161" font-size="10.5" fill="#6e6e73" text-anchor="middle">经销商、天猫、Shopify</text>
+      <rect x="804" y="122" width="176" height="50" rx="9" fill="#fff" stroke="#a9cdf5"/>
+      <text x="892" y="143" font-size="12" font-weight="600" fill="#0a58ca" text-anchor="middle">客服 / 会话</text>
+      <text x="892" y="161" font-size="10.5" fill="#6e6e73" text-anchor="middle">微信、WhatsApp、呼叫中心</text>
+
+      <path d="M520 188 L520 214" stroke="#007aff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+      <text x="534" y="206" font-size="10.5" fill="#0a58ca">线索 / MQL 灌进来</text>
+
+      <!-- 核心 CRM -->
+      <rect x="40" y="218" width="960" height="132" rx="12" fill="#f3f0ff" stroke="#b9aef0" stroke-width="1.5"/>
+      <text x="60" y="244" font-size="13" font-weight="700" fill="#5b3a9e">核心 · CRM（经营客户关系：这里才是「客户和商机」的主场）</text>
+      <rect x="60" y="256" width="212" height="74" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="166" y="280" font-size="12" font-weight="600" fill="#5b3a9e" text-anchor="middle">销售自动化</text>
+      <text x="166" y="299" font-size="10.5" fill="#6e6e73" text-anchor="middle">线索→商机→报价→赢单</text>
+      <text x="166" y="317" font-size="10.5" fill="#6e6e73" text-anchor="middle">Sales Cloud / Dynamics Sales</text>
+      <rect x="284" y="256" width="212" height="74" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="390" y="280" font-size="12" font-weight="600" fill="#5b3a9e" text-anchor="middle">营销与电商</text>
+      <text x="390" y="299" font-size="10.5" fill="#6e6e73" text-anchor="middle">活动、画像、B2B 商城</text>
+      <text x="390" y="317" font-size="10.5" fill="#6e6e73" text-anchor="middle">客户 360 视图</text>
+      <rect x="508" y="256" width="212" height="74" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="614" y="280" font-size="12" font-weight="600" fill="#5b3a9e" text-anchor="middle">客户服务</text>
+      <text x="614" y="299" font-size="10.5" fill="#6e6e73" text-anchor="middle">工单、知识库、自助门户</text>
+      <text x="614" y="317" font-size="10.5" fill="#6e6e73" text-anchor="middle">Service Cloud / 现场服务</text>
+      <rect x="732" y="256" width="248" height="74" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="856" y="280" font-size="12" font-weight="600" fill="#5b3a9e" text-anchor="middle">流程与集成平台</text>
+      <text x="856" y="299" font-size="10.5" fill="#6e6e73" text-anchor="middle">CPQ 报价、低代码、事件总线</text>
+      <text x="856" y="317" font-size="10.5" fill="#6e6e73" text-anchor="middle">中间件 / API 网关</text>
+
+      <path d="M520 350 L520 376" stroke="#34a853" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+      <text x="534" y="368" font-size="10.5" fill="#1d7a45">赢单 / 订单 / 工单交出去</text>
+
+      <!-- 下游 -->
+      <rect x="40" y="380" width="960" height="104" rx="12" fill="#f2fff5" stroke="#a9e5bb"/>
+      <text x="60" y="406" font-size="13" font-weight="700" fill="#1d7a45">下游 · 交付与记账层（价格、库存、订单、发票的真正主人）</text>
+      <rect x="60" y="418" width="212" height="50" rx="9" fill="#fff" stroke="#a9e5bb"/>
+      <text x="166" y="439" font-size="12" font-weight="600" fill="#1d7a45" text-anchor="middle">ERP</text>
+      <text x="166" y="457" font-size="10.5" fill="#6e6e73" text-anchor="middle">SAP / 用友 / 金蝶</text>
+      <rect x="284" y="418" width="212" height="50" rx="9" fill="#fff" stroke="#a9e5bb"/>
+      <text x="390" y="439" font-size="12" font-weight="600" fill="#1d7a45" text-anchor="middle">财务与开票</text>
+      <text x="390" y="457" font-size="10.5" fill="#6e6e73" text-anchor="middle">应收、信用、发票</text>
+      <rect x="508" y="418" width="212" height="50" rx="9" fill="#fff" stroke="#a9e5bb"/>
+      <text x="614" y="439" font-size="12" font-weight="600" fill="#1d7a45" text-anchor="middle">供应链与履约</text>
+      <text x="614" y="457" font-size="10.5" fill="#6e6e73" text-anchor="middle">WMS 仓储、物流、交期</text>
+      <rect x="732" y="418" width="248" height="50" rx="9" fill="#fff" stroke="#a9e5bb"/>
+      <text x="856" y="439" font-size="12" font-weight="600" fill="#1d7a45" text-anchor="middle">生产制造</text>
+      <text x="856" y="457" font-size="10.5" fill="#6e6e73" text-anchor="middle">MES 排产、产能校验</text>
+
+      <!-- 横向 -->
+      <rect x="40" y="504" width="960" height="76" rx="12" fill="#fff8ec" stroke="#f5cf94"/>
+      <text x="60" y="528" font-size="12.5" font-weight="700" fill="#a35a00">横向 · 贯穿全链（不隶属任何一层，但谁都离不开）</text>
+      <text x="60" y="550" font-size="11" fill="#8a5a1a">① 主数据 / MDM：客户、物料、价格只有一个真相　② PLM 工程数据：可制造性、备件、数字孪生（西门子 × Salesforce 的新战场）</text>
+      <text x="60" y="569" font-size="11" fill="#8a5a1a">③ 数据平台 / BI：数据仓库、数据集市，把 CRM 与 ERP 的数据合起来看　④ 身份与权限：统一账号、单点登录</text>
+
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>从上往下四块就是一条价值链——最上面把陌生人变成线索，第二块 CRM 把线索变成客户和商机，第三块 ERP 把商机变成订单和钱，最下面那一条横贯全链。看两条箭头：<b>蓝色向下</b>是线索进 CRM，<b>绿色向下</b>是赢单后交给 ERP。记住一个判断：CRM 是「交互系统」，ERP 是「记录系统」，中间那层平台是桥。</div>
+</div>
+
+<!-- 2 数据主人 -->
+<div class="card" id="c2">
+  <div class="card-head">
+    <h2><span class="num">2</span>谁是数据的主人：CRM 集成的第一性问题 <span class="tag">SoR</span></h2>
+    <p>每个字段都要有唯一的主人（System of Record）。定不清主人，接口写得再漂亮也会对不上账。</p>
+  </div>
+  <svg viewBox="0 0 1040 560" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="38" font-size="15" font-weight="700" fill="#1d1d1f">一个字段，一个主人：三根柱子，别混着住</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">行业通行口径——客户与商机归 CRM；价格、库存、订单、发票归 ERP；工程数据归 PLM</text>
+
+      <rect x="40" y="84" width="306" height="290" rx="12" fill="#f3f0ff" stroke="#b9aef0"/>
+      <rect x="40" y="84" width="306" height="40" rx="12" fill="#5856d6"/>
+      <text x="193" y="111" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">CRM 是主人</text>
+      <text x="60" y="152" font-size="11.5" fill="#5b3a9e">· 客户账户（组织层面）</text>
+      <text x="60" y="179" font-size="11.5" fill="#5b3a9e">· 联系人、商机、阶段</text>
+      <text x="60" y="206" font-size="11.5" fill="#5b3a9e">· 报价单、活动记录</text>
+      <text x="60" y="233" font-size="11.5" fill="#5b3a9e">· 服务工单、客户 360</text>
+      <text x="60" y="268" font-size="11" font-weight="700" fill="#5b3a9e">它能改，别人来读：</text>
+      <text x="60" y="291" font-size="10.5" fill="#6e6e73">销售改商机阶段 → 事件通知 ERP</text>
+      <text x="60" y="312" font-size="10.5" fill="#6e6e73">赢单是「事件」，不是一个状态值</text>
+      <text x="60" y="342" font-size="10.5" fill="#c62828">坑：把价格也存一份在 CRM</text>
+
+      <rect x="367" y="84" width="306" height="290" rx="12" fill="#f2fff5" stroke="#a9e5bb"/>
+      <rect x="367" y="84" width="306" height="40" rx="12" fill="#34a853"/>
+      <text x="520" y="111" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">ERP 是主人</text>
+      <text x="387" y="152" font-size="11.5" fill="#1d7a45">· 物料、产品、库存</text>
+      <text x="387" y="179" font-size="11.5" fill="#1d7a45">· 价格条件、折扣阈值</text>
+      <text x="387" y="206" font-size="11.5" fill="#1d7a45">· 销售订单、发货</text>
+      <text x="387" y="233" font-size="11.5" fill="#1d7a45">· 发票、回款、信用额度</text>
+      <text x="387" y="268" font-size="11" font-weight="700" fill="#1d7a45">实时查，不复制：</text>
+      <text x="387" y="291" font-size="10.5" fill="#6e6e73">报价时问 ERP 净价与可用量</text>
+      <text x="387" y="312" font-size="10.5" fill="#6e6e73">MuleSoft 官方：S/4 是定价 SoR</text>
+      <text x="387" y="342" font-size="10.5" fill="#c62828">坑：复制一份价格，迟早漂移</text>
+
+      <rect x="694" y="84" width="306" height="290" rx="12" fill="#fff8ec" stroke="#f5cf94"/>
+      <rect x="694" y="84" width="306" height="40" rx="12" fill="#ff9500"/>
+      <text x="847" y="111" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">PLM / 工程是主人</text>
+      <text x="714" y="152" font-size="11.5" fill="#a35a00">· 产品结构、工程配置</text>
+      <text x="714" y="179" font-size="11.5" fill="#a35a00">· 可制造性、工艺路线</text>
+      <text x="714" y="206" font-size="11.5" fill="#a35a00">· 设备序列号、适配备件</text>
+      <text x="714" y="233" font-size="11.5" fill="#a35a00">· 数字孪生（Teamcenter）</text>
+      <text x="714" y="268" font-size="11" font-weight="700" fill="#a35a00">新战场：</text>
+      <text x="714" y="291" font-size="10.5" fill="#6e6e73">销售只报「技术上成立且能造」</text>
+      <text x="714" y="312" font-size="10.5" fill="#6e6e73">的升级方案（西门子 × Salesforce）</text>
+      <text x="714" y="342" font-size="10.5" fill="#c62828">坑：让销售凭记忆承诺配置</text>
+
+      <rect x="40" y="396" width="960" height="140" rx="12" fill="#eef6ff" stroke="#a9cdf5"/>
+      <text x="60" y="422" font-size="12.5" font-weight="700" fill="#0a58ca">三件套，缺一个就会出乱子</text>
+      <text x="60" y="450" font-size="11.5" fill="#0a58ca">① 幂等：每条消息带事件 ID；重送一次不能建出两张订单</text>
+      <text x="60" y="475" font-size="11.5" fill="#0a58ca">② 双向 ID 回写：SAP 的订单号留在 Salesforce，Salesforce 的 ID 也留在 SAP，出事能互相追溯</text>
+      <text x="60" y="500" font-size="11.5" fill="#0a58ca">③ 定期对账：不只对笔数，还要对关键字段哈希与长期卡住失败的消息</text>
+      <text x="60" y="524" font-size="10.5" fill="#6e6e73">官方文档依据：MuleSoft Accelerator for SAP（CIM 规范模型 / MDM 全局 ID）；SAP Sales Cloud V2 集成内容；微软 dual-write 映射文档</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>先读三根柱子的标题，把字段按颜色归位——紫色归 CRM、绿色归 ERP、橙色归 PLM。再看每根柱子下面那句「坑」，那三条是实施里最常犯的错。最下面蓝色框是三件套：幂等、双向 ID 回写、定期对账，少任何一件，跨系统的数据迟早对不上。<b>关键结论</b>：CRM 集成的难题不是接口技术，是数据归属治理。</div>
+</div>
+
+<!-- 3 集成路线 -->
+<div class="card" id="c3">
+  <div class="card-head">
+    <h2><span class="num">3</span>三条集成路线：厂商默认假设不同 <span class="tag">选型</span></h2>
+    <p>同样是打通 CRM 和 ERP，三家厂商给出的路径不一样，一致性、许可、维护成本差很多。</p>
+  </div>
+  <svg viewBox="0 0 1040 560" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="38" font-size="15" font-weight="700" fill="#1d1d1f">三条路：API-led / dual-write / 标准 iFlow</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">没有最好的，只有跟你的栈最搭的；差别在「谁当中心」和「一致性怎么保证」</text>
+
+      <rect x="40" y="84" width="306" height="342" rx="12" fill="#eef6ff" stroke="#a9cdf5"/>
+      <rect x="40" y="84" width="306" height="46" rx="12" fill="#007aff"/>
+      <text x="193" y="104" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Salesforce + MuleSoft</text>
+      <text x="193" y="122" font-size="10.5" fill="#dbeafe" text-anchor="middle">API-led · 事件驱动</text>
+      <text x="60" y="158" font-size="11" font-weight="700" fill="#0a58ca">默认假设：</text>
+      <text x="60" y="179" font-size="10.5" fill="#334155">交互层要独立的 API 治理</text>
+      <text x="60" y="206" font-size="11" font-weight="700" fill="#0a58ca">怎么连：</text>
+      <text x="60" y="227" font-size="10.5" fill="#334155">S/4：OData / SOAP</text>
+      <text x="60" y="247" font-size="10.5" fill="#334155">ECC / 本地：IDoc、BAPI over RFC</text>
+      <text x="60" y="267" font-size="10.5" fill="#334155">本地 SAP 要 Cloud Connector + JCo</text>
+      <text x="60" y="294" font-size="11" font-weight="700" fill="#0a58ca">一致性：</text>
+      <text x="60" y="315" font-size="10.5" fill="#334155">最终一致；消息可重放、死信队列</text>
+      <text x="60" y="342" font-size="11" font-weight="700" fill="#c62828">许可坑：</text>
+      <text x="60" y="363" font-size="10.5" fill="#334155">SAP Connector 需单独授权</text>
+      <text x="60" y="383" font-size="10.5" fill="#334155">Flow 用 S/4 连接器另有附加许可</text>
+      <text x="60" y="408" font-size="10.5" fill="#0a58ca">适合：异构栈、有 API 治理诉求</text>
+
+      <rect x="367" y="84" width="306" height="342" rx="12" fill="#f3f0ff" stroke="#b9aef0"/>
+      <rect x="367" y="84" width="306" height="46" rx="12" fill="#5856d6"/>
+      <text x="520" y="104" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">微软 Dynamics 365</text>
+      <text x="520" y="122" font-size="10.5" fill="#e9e4ff" text-anchor="middle">dual-write · 双向实时</text>
+      <text x="387" y="158" font-size="11" font-weight="700" fill="#5b3a9e">默认假设：</text>
+      <text x="387" y="179" font-size="10.5" fill="#334155">Dataverse 是中心</text>
+      <text x="387" y="206" font-size="11" font-weight="700" fill="#5b3a9e">怎么连：</text>
+      <text x="387" y="227" font-size="10.5" fill="#334155">Dataverse ↔ F&O 走 OData</text>
+      <text x="387" y="247" font-size="10.5" fill="#334155">官方称「紧耦合点对点」</text>
+      <text x="387" y="267" font-size="10.5" fill="#334155">映射插件校验后双向复制</text>
+      <text x="387" y="294" font-size="11" font-weight="700" fill="#5b3a9e">一致性：</text>
+      <text x="387" y="315" font-size="10.5" fill="#334155">同步强一致：一步错，两边都不落库</text>
+      <text x="387" y="342" font-size="11" font-weight="700" fill="#c62828">许可坑：</text>
+      <text x="387" y="363" font-size="10.5" fill="#334155">写受限表（如发票流程）用户要单独许可</text>
+      <text x="387" y="383" font-size="10.5" fill="#334155">高并发可评估异步 dual-write</text>
+      <text x="387" y="408" font-size="10.5" fill="#5b3a9e">适合：深度绑定微软栈</text>
+
+      <rect x="694" y="84" width="306" height="342" rx="12" fill="#f2fff5" stroke="#a9e5bb"/>
+      <rect x="694" y="84" width="306" height="46" rx="12" fill="#34a853"/>
+      <text x="847" y="104" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">SAP Sales Cloud V2</text>
+      <text x="847" y="122" font-size="10.5" fill="#dcfce7" text-anchor="middle">标准 iFlow · 同源</text>
+      <text x="714" y="158" font-size="11" font-weight="700" fill="#1d7a45">默认假设：</text>
+      <text x="714" y="179" font-size="10.5" fill="#334155">ERP 是绝对中心</text>
+      <text x="714" y="206" font-size="11" font-weight="700" fill="#1d7a45">怎么连：</text>
+      <text x="714" y="227" font-size="10.5" fill="#334155">Integration Suite 标准集成包</text>
+      <text x="714" y="247" font-size="10.5" fill="#334155">报价走 Simulate → Transfer 两步</text>
+      <text x="714" y="267" font-size="10.5" fill="#334155">SAP 自己维护更新包</text>
+      <text x="714" y="294" font-size="11" font-weight="700" fill="#1d7a45">一致性：</text>
+      <text x="714" y="315" font-size="10.5" fill="#334155">Simulate 后改单，Transfer 会被禁用</text>
+      <text x="714" y="342" font-size="11" font-weight="700" fill="#c62828">能力坑：</text>
+      <text x="714" y="363" font-size="10.5" fill="#334155">V2 不支持 S/4 Public Cloud 模拟转移</text>
+      <text x="714" y="383" font-size="10.5" fill="#334155">不传交期行、不回写交货/开票状态</text>
+      <text x="714" y="408" font-size="10.5" fill="#1d7a45">适合：已在跑 SAP 的集团</text>
+
+      <rect x="40" y="446" width="960" height="92" rx="12" fill="#fff5f5" stroke="#ffc9c9"/>
+      <text x="60" y="473" font-size="12.5" font-weight="700" fill="#b71c1c">别在 iFlow 里写死定制映射</text>
+      <text x="60" y="498" font-size="11" fill="#b71c1c">一旦在标准 iFlow 内部塞自定义逻辑，SAP 后续更新包就无法自动套用——定制应放到 side-by-side 扩展里，守住 clean core。</text>
+      <text x="60" y="522" font-size="11" fill="#b71c1c">同理：Salesforce Connected Apps 支持将在 Summer '27 终止；2026-11-04 起 refresh token 闲置 30 天过期，存量集成要提前改造。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>三栏各看四行——默认假设、怎么连、一致性、坑。要抓的差别是<b>一致性</b>：MuleSoft 走最终一致（消息可重放），微软 dual-write 走同步强一致（一步错两边都不落库），SAP iFlow 是标准包跟随升级。红色框是通用忠告：在标准集成包里写死定制，会把厂商升级的路堵死。选型结论看你的栈：已经在跑 SAP 就优先 SAP 包；深度用微软就 dual-write；异构栈就必须上中间层。</div>
+</div>
+
+<!-- 4 订单旅程 -->
+<div class="card" id="c4">
+  <div class="card-head">
+    <h2><span class="num">4</span>一条订单的旅程：从线索到回款，跨了几个系统 <span class="tag">LTC</span></h2>
+    <p>把「上帝视角」落到一个具体订单上。这是 quote-to-cash（报价到现金）全链路，也是所有 CRM 集成项目的主战场。</p>
+  </div>
+  <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="38" font-size="15" font-weight="700" fill="#1d1d1f">一笔生意要走完这八步，中途在三个系统间换乘</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">颜色代表此刻数据落在谁手里：紫=CRM，绿=ERP，蓝=中间层，橙=PLM/工程</text>
+
+      <line x1="120" y1="130" x2="920" y2="130" stroke="#cbd5e1" stroke-width="3" fill="none"/>
+      <circle cx="120" cy="130" r="9" fill="#5856d6"/>
+      <circle cx="234" cy="130" r="9" fill="#5856d6"/>
+      <circle cx="348" cy="130" r="9" fill="#007aff"/>
+      <circle cx="462" cy="130" r="9" fill="#ff9500"/>
+      <circle cx="576" cy="130" r="9" fill="#34a853"/>
+      <circle cx="690" cy="130" r="9" fill="#34a853"/>
+      <circle cx="804" cy="130" r="9" fill="#34a853"/>
+      <circle cx="918" cy="130" r="9" fill="#34a853"/>
+
+      <text x="120" y="112" font-size="11" font-weight="700" fill="#5b3a9e" text-anchor="middle">① 线索</text>
+      <text x="234" y="112" font-size="11" font-weight="700" fill="#5b3a9e" text-anchor="middle">② 商机</text>
+      <text x="348" y="112" font-size="11" font-weight="700" fill="#0a58ca" text-anchor="middle">③ 报价</text>
+      <text x="462" y="112" font-size="11" font-weight="700" fill="#a35a00" text-anchor="middle">④ 可制造</text>
+      <text x="576" y="112" font-size="11" font-weight="700" fill="#1d7a45" text-anchor="middle">⑤ 赢单建单</text>
+      <text x="690" y="112" font-size="11" font-weight="700" fill="#1d7a45" text-anchor="middle">⑥ 排产发货</text>
+      <text x="804" y="112" font-size="11" font-weight="700" fill="#1d7a45" text-anchor="middle">⑦ 开票</text>
+      <text x="918" y="112" font-size="11" font-weight="700" fill="#1d7a45" text-anchor="middle">⑧ 回款</text>
+
+      <rect x="60" y="156" width="200" height="82" rx="9" fill="#f3f0ff" stroke="#b9aef0"/>
+      <text x="160" y="180" font-size="11" font-weight="700" fill="#5b3a9e" text-anchor="middle">营销 / 渠道</text>
+      <text x="160" y="201" font-size="10.5" fill="#6e6e73" text-anchor="middle">官网、广告、Marketo</text>
+      <text x="160" y="222" font-size="10.5" fill="#6e6e73" text-anchor="middle">联想：Marketo 双向同步取 MQL</text>
+
+      <rect x="270" y="156" width="220" height="82" rx="9" fill="#f3f0ff" stroke="#b9aef0"/>
+      <text x="380" y="180" font-size="11" font-weight="700" fill="#5b3a9e" text-anchor="middle">CRM 里经营</text>
+      <text x="380" y="201" font-size="10.5" fill="#6e6e73" text-anchor="middle">分派、跟进、阶段推进</text>
+      <text x="380" y="222" font-size="10.5" fill="#6e6e73" text-anchor="middle">赢单是「事件」不是状态</text>
+
+      <rect x="500" y="156" width="220" height="82" rx="9" fill="#eef6ff" stroke="#a9cdf5"/>
+      <text x="610" y="180" font-size="11" font-weight="700" fill="#0a58ca" text-anchor="middle">中间层实时查价</text>
+      <text x="610" y="201" font-size="10.5" fill="#6e6e73" text-anchor="middle">问 ERP 净价、库存、交期</text>
+      <text x="610" y="222" font-size="10.5" fill="#6e6e73" text-anchor="middle">不复制，防价格漂移</text>
+
+      <rect x="730" y="156" width="250" height="82" rx="9" fill="#fff8ec" stroke="#f5cf94"/>
+      <text x="855" y="180" font-size="11" font-weight="700" fill="#a35a00" text-anchor="middle">工程校验（PLM）</text>
+      <text x="855" y="201" font-size="10.5" fill="#6e6e73" text-anchor="middle">技术上成立、可制造吗</text>
+      <text x="855" y="222" font-size="10.5" fill="#6e6e73" text-anchor="middle">西门子：数字孪生进商机</text>
+
+      <rect x="60" y="270" width="460" height="86" rx="9" fill="#f2fff5" stroke="#a9e5bb"/>
+      <text x="290" y="296" font-size="11.5" font-weight="700" fill="#1d7a45" text-anchor="middle">赢单 → 在 ERP 自动生成销售订单</text>
+      <text x="290" y="319" font-size="10.5" fill="#6e6e73" text-anchor="middle">MuleSoft 官方用例：Salesforce closed-won 触发 S/4HANA 建单</text>
+      <text x="290" y="340" font-size="10.5" fill="#6e6e73" text-anchor="middle">SAP 标准包：Simulate 问价/可用性 → Transfer 才真正建单</text>
+
+      <rect x="540" y="270" width="440" height="86" rx="9" fill="#f2fff5" stroke="#a9e5bb"/>
+      <text x="760" y="296" font-size="11.5" font-weight="700" fill="#1d7a45" text-anchor="middle">订单号双向回写，全程可追溯</text>
+      <text x="760" y="319" font-size="10.5" fill="#6e6e73" text-anchor="middle">SAP 订单号留在 Salesforce；Salesforce ID 留在 SAP</text>
+      <text x="760" y="340" font-size="10.5" fill="#6e6e73" text-anchor="middle">发货、开票状态再回流到客户 360</text>
+
+      <rect x="40" y="382" width="960" height="192" rx="12" fill="#fff8ec" stroke="#f5cf94"/>
+      <text x="60" y="409" font-size="12.5" font-weight="700" fill="#a35a00">真实数字：打通之后到底省了什么</text>
+      <text x="60" y="436" font-size="11.5" fill="#8a5a1a">· 某 35 条产线制造商（实施方口径）：产能前置校验后，逾期交付降 40%，报价到现金周期改善 25%（+96 小时前置预警）</text>
+      <text x="60" y="461" font-size="11.5" fill="#8a5a1a">· 迪拜某地产开发商（上线 8 个月、约 1200 套单位）：锁定房源从 4.5 天缩到 45 分钟，重复锁房从 3.2% 降到 0</text>
+      <text x="60" y="486" font-size="11.5" fill="#8a5a1a">· 美国某工业分销商（1 亿美元营收）：报价时实时查 D365 库存与价格，开票/订单录入错误从每月 42 次降到 5 次（-88%）</text>
+      <text x="60" y="511" font-size="11.5" fill="#8a5a1a">· 东泰五金（用友 U9 cloud 生态）：CRM 客户与销售订单实时进 U9，串起 PLM/SRM/MES/WMS 等 10 大系统、50+ 接口</text>
+      <text x="60" y="542" font-size="10.5" fill="#b71c1c">注：以上百分比均为厂商或实施方自述，未披露测量方法与对照组，不可外推为行业基准。</text>
+      <text x="60" y="561" font-size="10.5" fill="#6e6e73">链路通用名：Lead-to-Cash（LTC）/ Quote-to-Cash（Q2C），是 CRM 项目的第一优先级场景。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>先顺着时间轴从左往右读八步，注意圆点颜色在换——紫（CRM）→蓝（中间层）→橙（PLM）→绿（ERP），这就是「换乘」。重点是第③步：报价时不要抄一份价格到 CRM，而是实时问 ERP，这是防止价格漂移的关键。再看第⑤步：赢单要当成「事件」，自动触发 ERP 建单，而不是让人去两个系统里录两遍。最下面四个真实数字是效果参照，但请注意红字口径提醒。</div>
+</div>
+
+<!-- 5 真实案例 -->
+<div class="card" id="c5">
+  <div class="card-head">
+    <h2><span class="num">5</span>真实案例对照：谁在什么位置，怎么打通 <span class="tag">案例</span></h2>
+    <p>六个公开案例，按「架构类型」分组。看它们怎么划系统边界，而不只看效果数字。</p>
+  </div>
+  <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="38" font-size="15" font-weight="700" fill="#1d1d1f">六个案例：不同起点，同一套原则</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">第一列是企业与起点，第二列是边界怎么划，第三列是公开披露的效果</text>
+
+      <rect x="40" y="84" width="960" height="34" rx="7" fill="#1f2937"/>
+      <text x="56" y="106" font-size="11.5" font-weight="700" fill="#fff">企业 / 起点</text>
+      <text x="318" y="106" font-size="11.5" font-weight="700" fill="#fff">架构动作（边界怎么划）</text>
+      <text x="742" y="106" font-size="11.5" font-weight="700" fill="#fff">公开效果</text>
+
+      <rect x="40" y="118" width="960" height="80" rx="7" fill="#eef6ff" stroke="#dbeafe"/>
+      <text x="56" y="142" font-size="11.5" font-weight="700" fill="#0a58ca">AT&T Mobility</text>
+      <text x="56" y="162" font-size="10.5" fill="#6e6e73">50+ 遗留系统</text>
+      <text x="56" y="182" font-size="10.5" fill="#6e6e73">点对点脆弱连接</text>
+      <text x="318" y="142" font-size="10.5" fill="#334155">Salesforce Customer 360 + MuleSoft</text>
+      <text x="318" y="162" font-size="10.5" fill="#334155">建 50+ 个 API 聚合成单一客户视图</text>
+      <text x="318" y="182" font-size="10.5" fill="#334155">复用率 75%，不再点对点</text>
+      <text x="742" y="142" font-size="10.5" fill="#1d7a45">上市 12 个月 → 6 周</text>
+      <text x="742" y="162" font-size="10.5" fill="#1d7a45">年省约 200 万工作小时</text>
+      <text x="742" y="182" font-size="10.5" fill="#1d7a45">覆盖 9000 坐席 / 1.8 亿客户</text>
+
+      <rect x="40" y="198" width="960" height="80" rx="7" fill="#f3f0ff" stroke="#e9e4ff"/>
+      <text x="56" y="222" font-size="11.5" font-weight="700" fill="#5b3a9e">联想 Lenovo</text>
+      <text x="56" y="242" font-size="10.5" fill="#6e6e73">多个分散 Salesforce 实例</text>
+      <text x="56" y="262" font-size="10.5" fill="#6e6e73">4 个地区、90 个流程</text>
+      <text x="318" y="222" font-size="10.5" fill="#334155">换 Dynamics 365 + Power Platform</text>
+      <text x="318" y="242" font-size="10.5" fill="#334155">Marketo ↔ D365 双向同步取 MQL</text>
+      <text x="318" y="262" font-size="10.5" fill="#334155">再深度集成 SAP ERP</text>
+      <text x="742" y="222" font-size="10.5" fill="#1d7a45">全球 70% 销售实时记录互动</text>
+      <text x="742" y="242" font-size="10.5" fill="#1d7a45">系统更换未造成业务中断</text>
+      <text x="742" y="262" font-size="10.5" fill="#6e6e73">微软官方口径</text>
+
+      <rect x="40" y="278" width="960" height="80" rx="7" fill="#f2fff5" stroke="#dcfce7"/>
+      <text x="56" y="302" font-size="11.5" font-weight="700" fill="#1d7a45">可口可乐 HBC</text>
+      <text x="56" y="322" font-size="10.5" fill="#6e6e73">28 国、7.5 亿消费者</text>
+      <text x="56" y="342" font-size="10.5" fill="#6e6e73">老 CRM 用了 10 年以上</text>
+      <text x="318" y="302" font-size="10.5" fill="#334155">D365 Sales/Service + Customer Insights</text>
+      <text x="318" y="322" font-size="10.5" fill="#334155">经 Dataverse 与 SAP 集成</text>
+      <text x="318" y="342" font-size="10.5" fill="#334155">单一工作台看促销、库存</text>
+      <text x="742" y="302" font-size="10.5" fill="#1d7a45">15 万家小企业客户线上下单</text>
+      <text x="742" y="322" font-size="10.5" fill="#1d7a45">数字化营销跑到 21 个国家</text>
+      <text x="742" y="342" font-size="10.5" fill="#6e6e73">未披露量化节省比例</text>
+
+      <rect x="40" y="358" width="960" height="80" rx="7" fill="#fff8ec" stroke="#fef3c7"/>
+      <text x="56" y="382" font-size="11.5" font-weight="700" fill="#a35a00">ARNOLD Group</text>
+      <text x="56" y="402" font-size="10.5" fill="#6e6e73">德国紧固件厂、约 1500 人</text>
+      <text x="56" y="422" font-size="10.5" fill="#6e6e73">CRM 与 SAP 双向接口、重复录入</text>
+      <text x="318" y="382" font-size="10.5" fill="#334155">上云 D365，重划职责边界</text>
+      <text x="318" y="402" font-size="10.5" fill="#334155">成本/售价在 SAP 算，单向流入 D365</text>
+      <text x="318" y="422" font-size="10.5" fill="#334155">夜间批跑同步，消除重复录入</text>
+      <text x="742" y="382" font-size="10.5" fill="#1d7a45">线索转化 19% → 78%</text>
+      <text x="742" y="402" font-size="10.5" fill="#1d7a45">云上集成稳定性大幅提升</text>
+      <text x="742" y="422" font-size="10.5" fill="#6e6e73">微软官方口径</text>
+
+      <rect x="40" y="438" width="960" height="80" rx="7" fill="#eef6ff" stroke="#dbeafe"/>
+      <text x="56" y="462" font-size="11.5" font-weight="700" fill="#0a58ca">Enovos（卢森堡能源）</text>
+      <text x="56" y="482" font-size="10.5" fill="#6e6e73">客户数据只在 SAP</text>
+      <text x="56" y="502" font-size="10.5" fill="#6e6e73">经缓存访问、不实时</text>
+      <text x="318" y="462" font-size="10.5" fill="#334155">MuleSoft API-led Connectivity</text>
+      <text x="318" y="482" font-size="10.5" fill="#334155">SAP 与客户门户之间建双向 API</text>
+      <text x="318" y="502" font-size="10.5" fill="#334155">Salesforce 与 SAP 实时同步</text>
+      <text x="742" y="462" font-size="10.5" fill="#1d7a45">处理时间省 40%</text>
+      <text x="742" y="482" font-size="10.5" fill="#1d7a45">数据准确性约 3 倍</text>
+      <text x="742" y="502" font-size="10.5" fill="#6e6e73">实施方口径</text>
+
+      <rect x="40" y="518" width="960" height="80" rx="7" fill="#fff5f5" stroke="#fee2e2"/>
+      <text x="56" y="542" font-size="11.5" font-weight="700" fill="#b71c1c">西门子 × Salesforce</text>
+      <text x="56" y="562" font-size="10.5" fill="#6e6e73">每月 2500+ 条未筛选线索</text>
+      <text x="56" y="582" font-size="10.5" fill="#6e6e73">工程知识与服务现场割裂</text>
+      <text x="318" y="542" font-size="10.5" fill="#334155">Agentforce ↔ Teamcenter SLM</text>
+      <text x="318" y="562" font-size="10.5" fill="#334155">数字孪生进销售/服务流程</text>
+      <text x="318" y="582" font-size="10.5" fill="#334155">智能体过滤、核验、路由线索</text>
+      <text x="742" y="542" font-size="10.5" fill="#1d7a45">132 国 100% 入站线索响应</text>
+      <text x="742" y="562" font-size="10.5" fill="#1d7a45">服务 1.8 万名销售</text>
+      <text x="742" y="582" font-size="10.5" fill="#6e6e73">2026-09 官宣</text>
+
+      <text x="40" y="614" font-size="10.5" fill="#b71c1c">口径提醒：全部效果数字来自厂商客户故事或实施方公开案例页，多为自述、无对照组；引用时应注明来源，不能当行业基准。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>按行读，每行三格：起点 → 边界怎么划 → 效果。重点看第二格，而不是第三格的数字——AT&T 是「50 个系统收口成 API」，联想是「先换 CRM 再接 ERP」，ARNOLD 是「重划职责、改双向为单向」。你会发现一个规律：<b>做对的项目都在重新划分谁主什么数据</b>，而不是买更多功能。最下面红字必须记住：这些百分比是厂商自述，不是可外推的行业基准。</div>
+</div>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);
+    vp.appendChild(bar);
+    var scale=1,tx=0,ty=0,dragging=false,lastX=0,lastY=0;
+    var pointers={},pinch=null,zoomMode=false,moved=false,lastType='mouse',downX=0,downY=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+      try{svg.setPointerCapture(e.pointerId);}catch(x){}
+      if(ids().length===1){dragging=true;lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');}
+      else if(ids().length===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>4)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1){dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');}
+      else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+    }
+    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    svg.addEventListener('click',function(){
+      if(lastType!=='mouse'||moved)return;
+      zoomMode=!zoomMode;vp.classList.toggle('zooming',zoomMode);
+    });
+    svg.addEventListener('dblclick',function(){scale=1;tx=0;ty=0;apply();});
+  });
+})();
+</script>
+</body>
+</html>

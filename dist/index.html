@@ -264,6 +264,9 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 
 <noscript>
   <ul class="post-list">
+    <li class="post-item"><span class="pl-dot" style="background:#007590"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-a92968.html">银行的网络，为什么被切成八个「区」</a><span class="pl-em">1 图</span><span class="pl-cat">网络安全</span></li>
+    <li class="post-item"><span class="pl-dot" style="background:#419bd4"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-aef01d.html">银行的前置系统：门口那个「传达室」，为什么至今拆不掉</a><span class="pl-em">1 图</span><span class="pl-cat">架构</span></li>
+    <li class="post-item"><span class="pl-dot" style="background:#c82708"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-879355.html">上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥</a><span class="pl-em">1 图</span><span class="pl-cat">行业观察</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#ae6bf3"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-35023b.html">除了网络和文件，IO 还有哪些？把一次 read 拆开看</a><span class="pl-em">1 图</span><span class="pl-cat">操作系统</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#c82708"></span><span class="pl-date">11.27</span><a class="pl-title" href="posts/2026-11-27-be10a6.html">「央行负债」到底什么意思？从你口袋里的 100 元讲起</a><span class="pl-em">1 图</span><span class="pl-cat">行业观察</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#c82708"></span><span class="pl-date">11.27</span><a class="pl-title" href="posts/2026-11-27-4ae095.html">数字人民币系统到底算哪一层？一句话：不是核心</a><span class="pl-em">1 图</span><span class="pl-cat">行业观察</span></li>
@@ -313,9 +316,19 @@ window.__CATS__ = [
   { id:'c1e86bbc', n:'操作系统', color:'#ae6bf3' },
   { id:'c3ohdsm', n:'数据库', color:'#826d00' },
   { id:'c40y0v', n:'架构', color:'#419bd4' },
-  { id:'c1jmg824', n:'行业观察', color:'#c82708' }
+  { id:'c1jmg824', n:'行业观察', color:'#c82708' },
+  { id:'c1ih4boj', n:'网络安全', color:'#007590' }
 ];
 window.__POSTS__ = [
+  { url:'posts/2026-11-28-a92968.html', c:'c1ih4boj',
+    t:"银行的网络，为什么被切成八个「区」", date:'2026-11-28', stamp:'2026-11-28T21:45', m:32, em:1,
+    ex:"银行的图纸上总画着一堆「区」——DMZ、外联区、生产区、核心数据区、办公区、运维区、测试区。这些区到底是物理房间还是逻辑分组？为什么非切不可？本文从「一笔取款怎么从外面走到核心」讲起，把八个区分成主链路和支撑区两条线，讲清每个区放什么、怕什么、区与区之间怎么隔离，以及它和「两地三中心」有什么区别。所有说法都能在等保 2.0、JR/T 0071、JR/T 0068、JR/T 0265 这些公开标准里找到出处。" },
+  { url:'posts/2026-11-28-aef01d.html', c:'c40y0v',
+    t:"银行的前置系统：门口那个「传达室」，为什么至今拆不掉", date:'2026-11-28', stamp:'2026-11-28T21:15', m:31, em:1,
+    ex:"从「ATM 取 100 块钱」讲起，说清前置系统到底是什么、它怎么被三股力量挤出来、每天替核心挡掉哪六类麻烦。然后用一棵判断树回答「是不是非它不可」——监管强制的没有替代、安全边界必须留、只会转报文的可以省、塞了业务逻辑的该搬走。最后用顺德农商、甘肃农信、江西农信、绍兴银行、无锡农商、农业银行六家公开案例说明：前置这一层谁也没真删掉，只是换底座、换组件、把规则搬去中台。" },
+  { url:'posts/2026-11-28-879355.html', c:'c1jmg824',
+    t:"上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥", date:'2026-11-28', stamp:'2026-11-28T19:35', m:22, em:1,
+    ex:"把镜头拉到天上，不数 CRM 有多少功能，只看它卡在企业 IT 的哪个位置、谁给它喂数据、它把数据交给谁。用全景图讲清上游获客、CRM 本体、下游 ERP 与横向支撑四层关系；用「数据主人」原则解释为什么 CRM 集成的难题不是接口而是治理；用 MuleSoft API-led、微软 dual-write、SAP iFlow 三条官方路线做对比；再用一条订单走完 lead-to-cash 全链路。最后用 AT&T、联想、可口可乐 HBC、ARNOLD、Enovos、西门子六个真实案例支撑——它们的共同点不是买了什么，而是重新划定了谁主什么数据。" },
   { url:'posts/2026-11-28-35023b.html', c:'c1e86bbc',
     t:"除了网络和文件，IO 还有哪些？把一次 read 拆开看", date:'2026-11-28', stamp:'2026-11-28T16:05', m:14, em:1,
     ex:"大多数人脑子里的 IO 只有两件事：读写文件、收发网络包。可 IO 的本质不是「读写」，而是「数据跨过一道你控制不了速度的边界」。按边界来分，一共有四道：跨特权级、跨设备、跨进程、跨机器。这篇把一次 read 从系统调用拆到磁盘中断，说清它跨了几条边界、动了几次切换和拷贝，再补上那些没有「文件/网络」字样的 IO——MMIO、DMA、共享内存、eventfd、终端与传感器，最后用一张延迟阶梯说明为什么加线程解决不了 IO 慢。" },

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>银行前置系统 · 五张图讲清它为什么存在</title>
+<style>
+  :root{--blue:#007aff;--purple:#5856d6;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#0a3d91,#2f63e1 52%,#ff9500);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,80,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#efefff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>银行前置系统：银行门口那个「传达室」</h1>
+  <p>它不是某个软件，是一个架构位置。五张图：它站在哪、怎么长出来的、每天干什么、是不是非它不可、真实银行怎么做。</p>
+</div>
+<div class="hint"><span><b>单击图</b> 进入缩放</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>拖拽</b> 平移</span><span><b>双击</b> 复位</span></div>
+<div class="nav">
+  <a href="#c1">它站在哪</a><a href="#c2">从哪来的</a><a href="#c3">每天干什么</a><a href="#c4">非它不可吗</a><a href="#c5">真实案例</a>
+</div>
+
+<!-- 1 它站在哪 -->
+<div class="card" id="c1">
+  <div class="card-head">
+    <h2><span class="num">1</span>先看位置：前置系统卡在银行门口 <span class="tag">全景</span></h2>
+    <p>上面是五花八门的渠道，下面是必须稳如泰山的核心账务，中间那一层就是前置。它对外挡住乱糟糟的协议和报文，对内只说核心听得懂的话。</p>
+  </div>
+  <svg viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="ar1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#007aff"/></marker>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ff9500"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f">一笔钱要进门，得先过这道传达室</text>
+      <text x="40" y="58" font-size="11.5" fill="#6e6e73">蓝色箭头 = 行内渠道的请求；橙色箭头 = 行外机构的请求。两条路都先到前置，再进核心。</text>
+
+      <!-- 渠道层 -->
+      <rect x="40" y="82" width="700" height="118" rx="12" fill="#eef6ff" stroke="#a9cdf5"/>
+      <text x="58" y="106" font-size="13" font-weight="700" fill="#0a58ca">渠道层 · 客户从这儿进来</text>
+      <rect x="56" y="118" width="126" height="64" rx="8" fill="#fff" stroke="#a9cdf5"/>
+      <text x="119" y="144" font-size="11.5" font-weight="600" fill="#0a58ca" text-anchor="middle">柜面</text>
+      <text x="119" y="165" font-size="10" fill="#6e6e73" text-anchor="middle">网点终端</text>
+      <rect x="192" y="118" width="126" height="64" rx="8" fill="#fff" stroke="#a9cdf5"/>
+      <text x="255" y="144" font-size="11.5" font-weight="600" fill="#0a58ca" text-anchor="middle">ATM / POS</text>
+      <text x="255" y="165" font-size="10" fill="#6e6e73" text-anchor="middle">自助与收单</text>
+      <rect x="328" y="118" width="126" height="64" rx="8" fill="#fff" stroke="#a9cdf5"/>
+      <text x="391" y="144" font-size="11.5" font-weight="600" fill="#0a58ca" text-anchor="middle">手机银行</text>
+      <text x="391" y="165" font-size="10" fill="#6e6e73" text-anchor="middle">网银 / 微信</text>
+      <rect x="464" y="118" width="126" height="64" rx="8" fill="#fff" stroke="#a9cdf5"/>
+      <text x="527" y="144" font-size="11.5" font-weight="600" fill="#0a58ca" text-anchor="middle">呼叫中心</text>
+      <text x="527" y="165" font-size="10" fill="#6e6e73" text-anchor="middle">电话银行</text>
+      <rect x="600" y="118" width="126" height="64" rx="8" fill="#fff" stroke="#a9cdf5"/>
+      <text x="663" y="144" font-size="11.5" font-weight="600" fill="#0a58ca" text-anchor="middle">开放银行</text>
+      <text x="663" y="165" font-size="10" fill="#6e6e73" text-anchor="middle">API 对外</text>
+
+      <!-- 外部机构列 -->
+      <rect x="770" y="82" width="230" height="418" rx="12" fill="#fff7ed" stroke="#f5c78a"/>
+      <text x="788" y="106" font-size="13" font-weight="700" fill="#b45309">行外机构 · 从这儿进来</text>
+      <rect x="788" y="120" width="194" height="76" rx="8" fill="#fff" stroke="#f5c78a"/>
+      <text x="885" y="144" font-size="11.5" font-weight="600" fill="#b45309" text-anchor="middle">人民银行 CNAPS</text>
+      <text x="885" y="163" font-size="10" fill="#6e6e73" text-anchor="middle">只能经 MBFE 接入</text>
+      <text x="885" y="181" font-size="9.5" fill="#ff3b30" text-anchor="middle">制度强制 · 没有第二种走法</text>
+      <rect x="788" y="208" width="194" height="68" rx="8" fill="#fff" stroke="#f5c78a"/>
+      <text x="885" y="232" font-size="11.5" font-weight="600" fill="#b45309" text-anchor="middle">银联 CUPS</text>
+      <text x="885" y="252" font-size="10" fill="#6e6e73" text-anchor="middle">银联前置对接</text>
+      <rect x="788" y="288" width="194" height="68" rx="8" fill="#fff" stroke="#f5c78a"/>
+      <text x="885" y="312" font-size="11.5" font-weight="600" fill="#b45309" text-anchor="middle">网联 / 农信银</text>
+      <text x="885" y="332" font-size="10" fill="#6e6e73" text-anchor="middle">第三方支付清算</text>
+      <rect x="788" y="368" width="194" height="112" rx="8" fill="#fff" stroke="#f5c78a"/>
+      <text x="885" y="392" font-size="11.5" font-weight="600" fill="#b45309" text-anchor="middle">社保 / 财政 / 水电</text>
+      <text x="885" y="412" font-size="10" fill="#6e6e73" text-anchor="middle">代收代付、TIPS</text>
+      <text x="885" y="434" font-size="10" fill="#6e6e73" text-anchor="middle">身份核查、征信</text>
+      <text x="885" y="460" font-size="9.5" fill="#ff3b30" text-anchor="middle">接口各家不同，还老变</text>
+
+      <!-- 下行箭头 -->
+      <path d="M390 200 L390 230" stroke="#007aff" stroke-width="2.5" fill="none" marker-end="url(#ar1)"/>
+      <text x="404" y="220" font-size="10.5" fill="#0a58ca">请求进来</text>
+
+      <!-- 前置层 -->
+      <rect x="40" y="234" width="700" height="150" rx="12" fill="#f3f0ff" stroke="#b9aef0" stroke-width="1.6"/>
+      <text x="58" y="258" font-size="13" font-weight="700" fill="#5b3a9e">前置层 · 翻译 + 带路 + 安检（这一层是本文主角）</text>
+      <rect x="56" y="270" width="212" height="96" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="162" y="294" font-size="12" font-weight="700" fill="#5b3a9e" text-anchor="middle">渠道前置</text>
+      <text x="162" y="315" font-size="10.5" fill="#6e6e73" text-anchor="middle">接柜面、ATM、手机银行</text>
+      <text x="162" y="333" font-size="10.5" fill="#6e6e73" text-anchor="middle">统一接入 + 报文转换</text>
+      <text x="162" y="353" font-size="9.5" fill="#5b3a9e" text-anchor="middle">现在多被「统一前端 / API 网关」接管</text>
+      <rect x="284" y="270" width="212" height="96" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="390" y="294" font-size="12" font-weight="700" fill="#5b3a9e" text-anchor="middle">综合前置</text>
+      <text x="390" y="315" font-size="10.5" fill="#6e6e73" text-anchor="middle">大前置 / 中间业务交换</text>
+      <text x="390" y="333" font-size="10.5" fill="#6e6e73" text-anchor="middle">路由、流程、对账、监控</text>
+      <text x="390" y="353" font-size="9.5" fill="#5b3a9e" text-anchor="middle">「小核心、大前置」说的就是它</text>
+      <rect x="512" y="270" width="212" height="96" rx="9" fill="#fff" stroke="#b9aef0"/>
+      <text x="618" y="294" font-size="12" font-weight="700" fill="#5b3a9e" text-anchor="middle">外联前置</text>
+      <text x="618" y="315" font-size="10.5" fill="#6e6e73" text-anchor="middle">MBFE / 银联 / 网联前置</text>
+      <text x="618" y="333" font-size="10.5" fill="#6e6e73" text-anchor="middle">对外翻译 + 安全边界</text>
+      <text x="618" y="353" font-size="9.5" fill="#ff3b30" text-anchor="middle">这一类有制度刚性，取消不了</text>
+
+      <!-- 外联横向箭头 -->
+      <path d="M770 300 L730 300" stroke="#ff9500" stroke-width="2.5" fill="none" marker-end="url(#ar2)"/>
+      <path d="M730 336 L770 336" stroke="#ff9500" stroke-width="2.5" fill="none" marker-end="url(#ar2)"/>
+
+      <!-- 下行箭头 -->
+      <path d="M390 384 L390 414" stroke="#007aff" stroke-width="2.5" fill="none" marker-end="url(#ar1)"/>
+      <text x="404" y="404" font-size="10.5" fill="#0a58ca">核心听得懂的话</text>
+
+      <!-- 核心层 -->
+      <rect x="40" y="418" width="700" height="104" rx="12" fill="#e9f8f0" stroke="#8ed4b0"/>
+      <text x="58" y="442" font-size="13" font-weight="700" fill="#146c43">核心层 · 只管记账，越稳越好</text>
+      <rect x="56" y="454" width="318" height="52" rx="9" fill="#fff" stroke="#8ed4b0"/>
+      <text x="215" y="476" font-size="12" font-weight="600" fill="#146c43" text-anchor="middle">核心账务系统</text>
+      <text x="215" y="495" font-size="10" fill="#6e6e73" text-anchor="middle">存款、贷款、结算、总账</text>
+      <rect x="390" y="454" width="334" height="52" rx="9" fill="#fff" stroke="#8ed4b0"/>
+      <text x="557" y="476" font-size="12" font-weight="600" fill="#146c43" text-anchor="middle">外围业务系统</text>
+      <text x="557" y="495" font-size="10" fill="#6e6e73" text-anchor="middle">信贷、理财、中间业务平台</text>
+
+      <!-- 底部要点 -->
+      <rect x="40" y="544" width="960" height="96" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="58" y="570" font-size="12.5" font-weight="700" fill="#92400e">一句话记住</text>
+      <text x="58" y="594" font-size="12" fill="#78350f">前置系统 = 银行核心系统和各种渠道之间的<tspan font-weight="700">中间层</tspan>。它替核心挡住「外面天天在变」的部分，让核心只做「不能天天变」的记账。</text>
+      <text x="58" y="618" font-size="11" fill="#92400e">行业里那句「小核心、大前置」，说的就是这种分工——不是谁更重要，是谁该变、谁不该变。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看这张图：</b>先看左边竖着的三层——<b>渠道在上面、前置在中间、核心在下面</b>，请求从上往下走。右边单独一列是行外机构，橙色箭头横着进前置层，因为外面的机构不走柜面那条路。重点看前置层里三个框的区别：渠道前置管行内渠道，综合前置管路由和流程，<b>外联前置管监管强制的清算入口</b>——只有第三个是「法律规定必须有」的。最底下黄框那句话是全文的题眼：核心不该变、外面天天变，中间就得有个人挡着。</div>
+</div>
+
+<!-- 2 从哪来的 -->
+<div class="card" id="c2">
+  <div class="card-head">
+    <h2><span class="num">2</span>它从哪来：核心越减越瘦，前置越长越大 <span class="tag">背景</span></h2>
+    <p>前置不是谁拍脑袋设计的，是被三股力量「挤」出来的：渠道越来越多、核心越来越不能动、外面越来越不让直连。</p>
+  </div>
+  <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f">三代架构：从「什么都塞进核心」到「核心只记账」</text>
+      <text x="40" y="58" font-size="11.5" fill="#6e6e73">灰色箭头表示时间方向。每一代都在解决上一代留下的麻烦。</text>
+
+      <!-- 第一代 -->
+      <rect x="40" y="80" width="300" height="382" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="56" y="96" width="268" height="46" rx="9" fill="#e2e8f0"/>
+      <text x="190" y="116" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">① 胖核心时代</text>
+      <text x="190" y="134" font-size="10.5" fill="#64748b" text-anchor="middle">1999 数据大集中前后</text>
+      <text x="58" y="166" font-size="10.5" fill="#64748b">渠道直接怼到主机上：</text>
+      <rect x="58" y="178" width="62" height="38" rx="7" fill="#fff" stroke="#94a3b8"/>
+      <text x="89" y="202" font-size="10" fill="#334155" text-anchor="middle">柜面</text>
+      <rect x="128" y="178" width="62" height="38" rx="7" fill="#fff" stroke="#94a3b8"/>
+      <text x="159" y="202" font-size="10" fill="#334155" text-anchor="middle">ATM</text>
+      <rect x="198" y="178" width="62" height="38" rx="7" fill="#fff" stroke="#94a3b8"/>
+      <text x="229" y="202" font-size="10" fill="#334155" text-anchor="middle">POS</text>
+      <rect x="268" y="178" width="56" height="38" rx="7" fill="#fff" stroke="#94a3b8"/>
+      <text x="296" y="202" font-size="10" fill="#334155" text-anchor="middle">网银</text>
+      <path d="M89 216 L140 288 M159 216 L165 288 M229 216 L190 288 M296 216 L215 288" stroke="#94a3b8" stroke-width="1.4" fill="none"/>
+      <rect x="90" y="290" width="200" height="96" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+      <text x="190" y="316" font-size="13" font-weight="700" fill="#991b1b" text-anchor="middle">核心业务系统</text>
+      <text x="190" y="339" font-size="10.5" fill="#7f1d1d" text-anchor="middle">存款、贷款、代收代付</text>
+      <text x="190" y="357" font-size="10.5" fill="#7f1d1d" text-anchor="middle">社保、缴费、理财…全塞进去</text>
+      <text x="190" y="375" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">又重又耦合</text>
+      <text x="58" y="416" font-size="10.5" fill="#64748b">每加一个业务就改一次核心，</text>
+      <text x="58" y="434" font-size="10.5" fill="#64748b">改一次全行跟着提心吊胆。</text>
+      <path d="M344 270 L374 270" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar3)"/>
+
+      <!-- 第二代 -->
+      <rect x="378" y="80" width="300" height="382" rx="12" fill="#faf5ff" stroke="#d8b4fe"/>
+      <rect x="394" y="96" width="268" height="46" rx="9" fill="#ede9fe"/>
+      <text x="528" y="116" font-size="12.5" font-weight="700" fill="#6b21a8" text-anchor="middle">② 瘦核心 · 大前置</text>
+      <text x="528" y="134" font-size="10.5" fill="#7e22ce" text-anchor="middle">2009—2015 前后定型</text>
+      <rect x="396" y="178" width="60" height="38" rx="7" fill="#fff" stroke="#c4b5fd"/>
+      <text x="426" y="202" font-size="10" fill="#581c87" text-anchor="middle">柜面</text>
+      <rect x="464" y="178" width="60" height="38" rx="7" fill="#fff" stroke="#c4b5fd"/>
+      <text x="494" y="202" font-size="10" fill="#581c87" text-anchor="middle">ATM</text>
+      <rect x="532" y="178" width="60" height="38" rx="7" fill="#fff" stroke="#c4b5fd"/>
+      <text x="562" y="202" font-size="10" fill="#581c87" text-anchor="middle">网银</text>
+      <rect x="600" y="178" width="60" height="38" rx="7" fill="#fff" stroke="#c4b5fd"/>
+      <text x="630" y="202" font-size="10" fill="#581c87" text-anchor="middle">外联</text>
+      <path d="M426 216 L470 246 M494 216 L505 246 M562 216 L540 246 M630 216 L575 246" stroke="#a78bfa" stroke-width="1.4" fill="none"/>
+      <rect x="412" y="248" width="232" height="82" rx="10" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="528" y="272" font-size="12.5" font-weight="700" fill="#6b21a8" text-anchor="middle">前置 / 中间业务交换</text>
+      <text x="528" y="293" font-size="10.5" fill="#581c87" text-anchor="middle">翻译、路由、加解密、对账</text>
+      <text x="528" y="313" font-size="10" font-weight="700" fill="#7e22ce" text-anchor="middle">易变的东西都挪到这儿</text>
+      <path d="M528 330 L528 352" stroke="#a78bfa" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="452" y="354" width="152" height="52" rx="9" fill="#dcfce7" stroke="#86efac"/>
+      <text x="528" y="376" font-size="12" font-weight="700" fill="#146c43" text-anchor="middle">核心账务</text>
+      <text x="528" y="394" font-size="10" fill="#15803d" text-anchor="middle">只管记账</text>
+      <text x="396" y="428" font-size="10.5" fill="#6b21a8">核心不用天天改了；代价是前置</text>
+      <text x="396" y="446" font-size="10.5" fill="#6b21a8">自己长胖了，还连成了网。</text>
+      <path d="M682 270 L712 270" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar3)"/>
+
+      <!-- 第三代 -->
+      <rect x="716" y="80" width="284" height="382" rx="12" fill="#f0fdf4" stroke="#86efac"/>
+      <rect x="732" y="96" width="252" height="46" rx="9" fill="#dcfce7"/>
+      <text x="858" y="116" font-size="12.5" font-weight="700" fill="#146c43" text-anchor="middle">③ 分布式 · 网关化</text>
+      <text x="858" y="134" font-size="10.5" fill="#15803d" text-anchor="middle">2015 至今，仍在进行</text>
+      <rect x="734" y="178" width="58" height="38" rx="7" fill="#fff" stroke="#86efac"/>
+      <text x="763" y="202" font-size="10" fill="#146c43" text-anchor="middle">手机</text>
+      <rect x="800" y="178" width="58" height="38" rx="7" fill="#fff" stroke="#86efac"/>
+      <text x="829" y="202" font-size="10" fill="#146c43" text-anchor="middle">开放</text>
+      <rect x="866" y="178" width="58" height="38" rx="7" fill="#fff" stroke="#86efac"/>
+      <text x="895" y="202" font-size="10" fill="#146c43" text-anchor="middle">外联</text>
+      <rect x="932" y="178" width="52" height="38" rx="7" fill="#fff" stroke="#86efac"/>
+      <text x="958" y="202" font-size="10" fill="#146c43" text-anchor="middle">场景</text>
+      <path d="M763 216 L810 246 M829 216 L840 246 M895 216 L870 246 M958 216 L900 246" stroke="#86efac" stroke-width="1.4" fill="none"/>
+      <rect x="752" y="248" width="212" height="82" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+      <text x="858" y="272" font-size="12.5" font-weight="700" fill="#146c43" text-anchor="middle">API 网关 / 服务网格</text>
+      <text x="858" y="293" font-size="10.5" fill="#15803d" text-anchor="middle">前置边界没消失，只是换了形态</text>
+      <text x="858" y="313" font-size="10" font-weight="700" fill="#16a34a" text-anchor="middle">分布式、可横向扩容</text>
+      <path d="M858 330 L858 352" stroke="#4ade80" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="766" y="354" width="184" height="52" rx="9" fill="#f0f9ff" stroke="#7dd3fc"/>
+      <text x="858" y="376" font-size="11.5" font-weight="700" fill="#075985" text-anchor="middle">分布式核心 / 微服务</text>
+      <text x="858" y="394" font-size="10" fill="#0369a1" text-anchor="middle">薄前台 · 厚中台 · 强后台</text>
+      <text x="734" y="428" font-size="10.5" fill="#146c43">业务规则上移中台，前置只剩</text>
+      <text x="734" y="446" font-size="10.5" fill="#146c43">接入、安全、治理这些边界活。</text>
+
+      <!-- 三股力量 -->
+      <rect x="40" y="484" width="960" height="116" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="58" y="510" font-size="12.5" font-weight="700" fill="#92400e">三股力量把它「挤」了出来</text>
+      <rect x="58" y="522" width="296" height="62" rx="8" fill="#fff" stroke="#fcd34d"/>
+      <text x="206" y="544" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">① 渠道爆炸</text>
+      <text x="206" y="565" font-size="10" fill="#78350f" text-anchor="middle">ATM、POS、网银、手机、开放 API</text>
+      <rect x="372" y="522" width="296" height="62" rx="8" fill="#fff" stroke="#fcd34d"/>
+      <text x="520" y="544" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">② 核心必须稳</text>
+      <text x="520" y="565" font-size="10" fill="#78350f" text-anchor="middle">记账系统不能跟着业务天天改</text>
+      <rect x="686" y="522" width="296" height="62" rx="8" fill="#fff" stroke="#fcd34d"/>
+      <text x="834" y="544" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">③ 安全与监管</text>
+      <text x="834" y="565" font-size="10" fill="#78350f" text-anchor="middle">外部机构不许直连主机；清算走 MBFE</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看这张图：</b>三列按时间从左到右读。第一代看那几条灰色线——四个渠道各自直连核心，业务全塞在一个框里，所以叫「胖核心」。第二代看中间的紫框：易变的活全挪进前置，核心只剩记账，这就是「瘦核心、大前置」。第三代注意绿框——<b>前置层没有消失，只是换成了 API 网关和服务网格</b>。最底下三张黄牌是驱动力，也是回答「它为什么会出现」的直接答案：渠道变多、核心求稳、外部不让直连，三个条件同时成立，中间就必须有个人挡着。</div>
+</div>
+
+<!-- 3 每天干什么 -->
+<div class="card" id="c3">
+  <div class="card-head">
+    <h2><span class="num">3</span>每天干什么：一笔交易要过六道关 <span class="tag">职责</span></h2>
+    <p>说「前置就是个转报文的」太委屈它了。从请求进门到核心记账，中间至少有六件事要靠它兜住。</p>
+  </div>
+  <svg viewBox="0 0 1040 540" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="ar4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#64748b"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f">前置的六件活：翻译、带路、安检、限流、记账、看场子</text>
+      <text x="40" y="58" font-size="11.5" fill="#6e6e73">从左到右是一笔请求的必经之路。少任何一件，核心都会多一份压力或多一份风险。</text>
+
+      <!-- 六站 -->
+      <rect x="40" y="88" width="150" height="196" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+      <circle cx="115" cy="118" r="16" fill="#007aff"/>
+      <text x="115" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+      <text x="115" y="158" font-size="12.5" font-weight="700" fill="#0a58ca" text-anchor="middle">翻译</text>
+      <text x="115" y="180" font-size="10" fill="#334155" text-anchor="middle">协议转换</text>
+      <text x="115" y="198" font-size="10" fill="#334155" text-anchor="middle">TCP / MQ / CICS</text>
+      <text x="115" y="216" font-size="10" fill="#334155" text-anchor="middle">报文互译</text>
+      <text x="115" y="234" font-size="10" fill="#334155" text-anchor="middle">8583 / XML / TLV</text>
+      <text x="115" y="262" font-size="9.5" fill="#0a58ca" text-anchor="middle">让双方听得懂</text>
+
+      <rect x="206" y="88" width="150" height="196" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+      <circle cx="281" cy="118" r="16" fill="#5856d6"/>
+      <text x="281" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+      <text x="281" y="158" font-size="12.5" font-weight="700" fill="#5b21b6" text-anchor="middle">带路</text>
+      <text x="281" y="180" font-size="10" fill="#334155" text-anchor="middle">按交易要素路由</text>
+      <text x="281" y="198" font-size="10" fill="#334155" text-anchor="middle">卡 BIN / 机构号</text>
+      <text x="281" y="216" font-size="10" fill="#334155" text-anchor="middle">币种 / 交易码</text>
+      <text x="281" y="234" font-size="10" fill="#334155" text-anchor="middle">灰度 / 多核心</text>
+      <text x="281" y="262" font-size="9.5" fill="#5b21b6" text-anchor="middle">送到对的后台</text>
+
+      <rect x="372" y="88" width="150" height="196" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+      <circle cx="447" cy="118" r="16" fill="#ff3b30"/>
+      <text x="447" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+      <text x="447" y="158" font-size="12.5" font-weight="700" fill="#991b1b" text-anchor="middle">安检</text>
+      <text x="447" y="180" font-size="10" fill="#334155" text-anchor="middle">报文加解密</text>
+      <text x="447" y="198" font-size="10" fill="#334155" text-anchor="middle">PIN 变换 / MAC</text>
+      <text x="447" y="216" font-size="10" fill="#334155" text-anchor="middle">签名验签</text>
+      <text x="447" y="234" font-size="10" fill="#334155" text-anchor="middle">对接加密机</text>
+      <text x="447" y="262" font-size="9.5" fill="#991b1b" text-anchor="middle">国密 SM2/3/4</text>
+
+      <rect x="538" y="88" width="150" height="196" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+      <circle cx="613" cy="118" r="16" fill="#ff9500"/>
+      <text x="613" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+      <text x="613" y="158" font-size="12.5" font-weight="700" fill="#9a3412" text-anchor="middle">限流</text>
+      <text x="613" y="180" font-size="10" fill="#334155" text-anchor="middle">渠道级流控</text>
+      <text x="613" y="198" font-size="10" fill="#334155" text-anchor="middle">超时冲正</text>
+      <text x="613" y="216" font-size="10" fill="#334155" text-anchor="middle">重发 / 幂等</text>
+      <text x="613" y="234" font-size="10" fill="#334155" text-anchor="middle">熔断降级</text>
+      <text x="613" y="262" font-size="9.5" fill="#9a3412" text-anchor="middle">别把核心压垮</text>
+
+      <rect x="704" y="88" width="150" height="196" rx="10" fill="#f0fdf4" stroke="#86efac"/>
+      <circle cx="779" cy="118" r="16" fill="#34c759"/>
+      <text x="779" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+      <text x="779" y="158" font-size="12.5" font-weight="700" fill="#146c43" text-anchor="middle">记账</text>
+      <text x="779" y="180" font-size="10" fill="#334155" text-anchor="middle">交易流水</text>
+      <text x="779" y="198" font-size="10" fill="#334155" text-anchor="middle">日终对账</text>
+      <text x="779" y="216" font-size="10" fill="#334155" text-anchor="middle">单边账 / 长短款</text>
+      <text x="779" y="234" font-size="10" fill="#334155" text-anchor="middle">差错处理</text>
+      <text x="779" y="262" font-size="9.5" fill="#146c43" text-anchor="middle">出事能查清</text>
+
+      <rect x="870" y="88" width="130" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <circle cx="935" cy="118" r="16" fill="#64748b"/>
+      <text x="935" y="124" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+      <text x="935" y="158" font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">看场子</text>
+      <text x="935" y="180" font-size="10" fill="#334155" text-anchor="middle">渠道状态</text>
+      <text x="935" y="198" font-size="10" fill="#334155" text-anchor="middle">成功率 / 时延</text>
+      <text x="935" y="216" font-size="10" fill="#334155" text-anchor="middle">全链路追踪</text>
+      <text x="935" y="234" font-size="10" fill="#334155" text-anchor="middle">告警大屏</text>
+      <text x="935" y="262" font-size="9.5" fill="#334155" text-anchor="middle">问题早发现</text>
+
+      <!-- 箭头链 -->
+      <path d="M190 186 L206 186 M356 186 L372 186 M522 186 L538 186 M688 186 L704 186 M854 186 L870 186" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#ar4)"/>
+
+      <!-- 示例流水 -->
+      <rect x="40" y="308" width="960" height="212" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="58" y="334" font-size="12.5" font-weight="700" fill="#92400e">举个具体的例子：你在 ATM 取 100 块钱</text>
+      <rect x="58" y="350" width="924" height="34" rx="7" fill="#fff" stroke="#fde68a"/>
+      <text x="72" y="372" font-size="11" fill="#78350f">ATM 发出 8583 报文（它只认这套格式）→ 前置翻成核心内部报文 → 先验 MAC、做 PIN 变换 → 按交易码路由到账务主机</text>
+      <rect x="58" y="392" width="924" height="34" rx="7" fill="#fff" stroke="#fde68a"/>
+      <text x="72" y="414" font-size="11" fill="#78350f">主机扣账成功 → 回执经过前置限流与流水落库 → 再翻回 8583 报文 → ATM 吐钞。任一步超时，前置负责冲正，不让账单边。</text>
+      <rect x="58" y="434" width="924" height="34" rx="7" fill="#fff" stroke="#fde68a"/>
+      <text x="72" y="456" font-size="11" fill="#78350f">日终再把流水和核心、和银联/人行逐笔对一遍——长短款、单边账当天闭环，这就是第 5 件活。</text>
+      <text x="58" y="496" font-size="11" font-weight="700" fill="#b45309">关键判断：第 1、2、3、4、5、6 件里，只有第 1 件（翻译）「看起来」可以被别的组件替掉；剩下五件都跟安全、钱、稳定直接相关，换组件不换职责。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看这张图：</b>六个卡片从左到右对应一笔请求的六道关，重点看每个卡片最底下那行小字——那是这件活的意义：<b>翻译</b>让双方听得懂，<b>带路</b>送到对的后台，<b>安检</b>管密码，<b>限流</b>别把核心压垮，<b>记账</b>出事能查清，<b>看场子</b>问题早发现。下面黄框用「ATM 取 100 块」把六步串成一条真实链路，读三行就能走完。<b>最后一行加粗的判断很重要</b>：可被替代的其实只有"翻译"这一件，其余五件都是钱和安全的硬要求——这是回答「能不能不要前置」的关键。</div>
+</div>
+
+<!-- 4 非它不可吗 -->
+<div class="card" id="c4">
+  <div class="card-head">
+    <h2><span class="num">4</span>一定需要前置吗：分四种情况，别一刀切 <span class="tag">核心问题</span></h2>
+    <p>这个问题吵了很多年。答案是：「前置这一层」必需，「胖前置这个产品」不必需。关键看眼前这件事属于哪一类。</p>
+  </div>
+  <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="ar5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f">判断树：这件事到底该不该放进前置</text>
+      <text x="40" y="58" font-size="11.5" fill="#6e6e73">银行界的争论从来不是「要不要中间层」，而是「这一层多厚、叫什么名字、放在哪」。</text>
+
+      <rect x="320" y="80" width="400" height="56" rx="10" fill="#1d4ed8"/>
+      <text x="520" y="104" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">一个请求要跨过银行的边界吗？</text>
+      <text x="520" y="124" font-size="10.5" fill="#dbeafe" text-anchor="middle">先问这句，再谈要不要买「前置系统」</text>
+
+      <path d="M520 136 L520 166 M160 166 L880 166 M160 166 L160 190 M400 166 L400 190 M640 166 L640 190 M880 166 L880 190" stroke="#94a3b8" stroke-width="1.6" fill="none"/>
+
+      <!-- 情形一 -->
+      <rect x="40" y="192" width="240" height="256" rx="11" fill="#fef2f2" stroke="#fca5a5"/>
+      <rect x="40" y="192" width="240" height="34" rx="11" fill="#fee2e2"/>
+      <text x="160" y="214" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="middle">① 监管 / 清算强制</text>
+      <text x="58" y="252" font-size="10.5" fill="#7f1d1d">跨行支付必须经 MBFE</text>
+      <text x="58" y="270" font-size="10.5" fill="#7f1d1d">银联交易必须经银联前置</text>
+      <text x="58" y="288" font-size="10.5" fill="#7f1d1d">网联、农信银同理</text>
+      <rect x="58" y="304" width="204" height="52" rx="7" fill="#fff" stroke="#fca5a5"/>
+      <text x="160" y="325" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">结论：必须有</text>
+      <text x="160" y="344" font-size="10" fill="#7f1d1d" text-anchor="middle">这是准入条件，不是架构选择</text>
+      <text x="58" y="380" font-size="10" fill="#991b1b">替代方案：不存在</text>
+      <text x="58" y="404" font-size="10" fill="#991b1b">能变的只是它的部署形态</text>
+      <text x="58" y="428" font-size="10" fill="#991b1b">（集中机 → 分布式集群）</text>
+
+      <!-- 情形二 -->
+      <rect x="292" y="192" width="240" height="256" rx="11" fill="#fff7ed" stroke="#fdba74"/>
+      <rect x="292" y="192" width="240" height="34" rx="11" fill="#ffedd5"/>
+      <text x="412" y="214" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="middle">② 网络边界 / 密码安全</text>
+      <text x="310" y="252" font-size="10.5" fill="#7c2d12">外部机构不许直连主机</text>
+      <text x="310" y="270" font-size="10.5" fill="#7c2d12">PIN 变换、验签、加密机</text>
+      <text x="310" y="288" font-size="10.5" fill="#7c2d12">隔离内外网、隐藏后台</text>
+      <rect x="310" y="304" width="204" height="52" rx="7" fill="#fff" stroke="#fdba74"/>
+      <text x="412" y="325" font-size="12" font-weight="700" fill="#ea580c" text-anchor="middle">结论：必须有这层</text>
+      <text x="412" y="344" font-size="10" fill="#7c2d12" text-anchor="middle">但做成标准网关组件即可</text>
+      <text x="310" y="380" font-size="10" fill="#9a3412">替代方案：API 网关、</text>
+      <text x="310" y="404" font-size="10" fill="#9a3412">服务网格边车、DMZ 准入</text>
+      <text x="310" y="428" font-size="10" fill="#9a3412">职责不变，产品名可换</text>
+
+      <!-- 情形三 -->
+      <rect x="544" y="192" width="240" height="256" rx="11" fill="#eff6ff" stroke="#93c5fd"/>
+      <rect x="544" y="192" width="240" height="34" rx="11" fill="#dbeafe"/>
+      <text x="664" y="214" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">③ 只是转个报文</text>
+      <text x="562" y="252" font-size="10.5" fill="#1e3a8a">没有安全职责、没有路由</text>
+      <text x="562" y="270" font-size="10.5" fill="#1e3a8a">只做格式 A → 格式 B</text>
+      <text x="562" y="288" font-size="10.5" fill="#1e3a8a">这类活最容易重复建设</text>
+      <rect x="562" y="304" width="204" height="52" rx="7" fill="#fff" stroke="#93c5fd"/>
+      <text x="664" y="325" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">结论：不必单独建</text>
+      <text x="664" y="344" font-size="10" fill="#1e3a8a" text-anchor="middle">网关 + 消息中间件够用</text>
+      <text x="562" y="380" font-size="10" fill="#1e40af">替代方案：API 网关的</text>
+      <text x="562" y="404" font-size="10" fill="#1e40af">协议转换、Service Mesh</text>
+      <text x="562" y="428" font-size="10" fill="#1e40af">边车的编解码能力</text>
+
+      <!-- 情形四 -->
+      <rect x="796" y="192" width="204" height="256" rx="11" fill="#f5f3ff" stroke="#c4b5fd"/>
+      <rect x="796" y="192" width="204" height="34" rx="11" fill="#ede9fe"/>
+      <text x="898" y="214" font-size="11.5" font-weight="700" fill="#5b21b6" text-anchor="middle">④ 塞了一堆业务逻辑</text>
+      <text x="812" y="252" font-size="10.5" fill="#4c1d95">限额、计价、产品规则</text>
+      <text x="812" y="270" font-size="10.5" fill="#4c1d95">流程编排、客户运营</text>
+      <text x="812" y="288" font-size="10.5" fill="#4c1d95">这些不该待在前置里</text>
+      <rect x="812" y="304" width="172" height="52" rx="7" fill="#fff" stroke="#c4b5fd"/>
+      <text x="898" y="325" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="middle">结论：搬走</text>
+      <text x="898" y="344" font-size="10" fill="#4c1d95" text-anchor="middle">上移中台，别留胖前置</text>
+      <text x="812" y="380" font-size="10" fill="#5b21b6">不搬的后果：前置重新</text>
+      <text x="812" y="404" font-size="10" fill="#5b21b6">变胖，重演「胖核心」</text>
+      <text x="812" y="428" font-size="10" fill="#5b21b6">的老问题</text>
+
+      <!-- 底线 -->
+      <rect x="40" y="472" width="960" height="128" rx="12" fill="#ecfdf5" stroke="#6ee7b7"/>
+      <text x="58" y="498" font-size="12.5" font-weight="700" fill="#065f46">一句话结论：必需的是「边界层」，不必需的是「胖前置」</text>
+      <rect x="58" y="510" width="452" height="72" rx="8" fill="#fff" stroke="#a7f3d0"/>
+      <text x="284" y="534" font-size="11.5" font-weight="700" fill="#047857" text-anchor="middle">不会消失的职能</text>
+      <text x="284" y="554" font-size="10.5" fill="#065f46" text-anchor="middle">协议适配、安全边界、流控、路由、</text>
+      <text x="284" y="572" font-size="10.5" fill="#065f46" text-anchor="middle">清算准入、流水对账</text>
+      <rect x="530" y="510" width="452" height="72" rx="8" fill="#fff" stroke="#a7f3d0"/>
+      <text x="756" y="534" font-size="11.5" font-weight="700" fill="#047857" text-anchor="middle">正在被重构的形态</text>
+      <text x="756" y="554" font-size="10.5" fill="#065f46" text-anchor="middle">集中式前置机 → 分布式网关集群</text>
+      <text x="756" y="572" font-size="10.5" fill="#065f46" text-anchor="middle">业务规则 → 中台 / 微服务</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看这张图：</b>从顶部那个问题往下走，四条分支分别对应四种处置。前两条红、橙是<b>「必须有」</b>——尤其红色那条，MBFE 和银联前置是准入条件，不存在"我们自己做一套替代"的选项。第三条蓝色是<b>「可以省」</b>：只会转报文的前置，用 API 网关就够了。第四条紫色是<b>「该搬走」</b>：把业务规则塞进前置，它会重新变胖。最底下绿框是全文结论——<b>职能不会消失，形态一直在换</b>。判断时先问"这件事属于哪一类"，别一上来就问"要不要买前置系统"。</div>
+</div>
+
+<!-- 5 真实案例 -->
+<div class="card" id="c5">
+  <div class="card-head">
+    <h2><span class="num">5</span>真实银行怎么做：改造派与重构派 <span class="tag">案例</span></h2>
+    <p>争论在论文里，现实在采购公告里。下面六家银行的路径各不相同，但都印证了同一件事：这一层谁也没真删掉。</p>
+  </div>
+  <svg viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f">六家银行的两条路：把老前置改造好，或者换成分布式网关</text>
+      <text x="40" y="58" font-size="11.5" fill="#6e6e73">左列是「存量改造」，右列是「架构重构」。效果数字均为公开资料自述口径，不可外推为行业基准。</text>
+
+      <rect x="40" y="82" width="470" height="34" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+      <text x="275" y="104" font-size="12" font-weight="700" fill="#9a3412" text-anchor="middle">改造派：老前置还得好用，只是换底座</text>
+      <rect x="530" y="82" width="470" height="34" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+      <text x="765" y="104" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">重构派：换成网关 / 微服务，职责留在边界</text>
+
+      <!-- 左1 -->
+      <rect x="40" y="126" width="470" height="150" rx="10" fill="#fffaf5" stroke="#fdba74"/>
+      <text x="58" y="150" font-size="12" font-weight="700" fill="#9a3412">顺德农商银行 · 综合前置信创改造</text>
+      <text x="58" y="172" font-size="10.5" fill="#78350f">2005 年上线，跑了 20 多年；架构老旧无横向扩展能力，</text>
+      <text x="58" y="190" font-size="10.5" fill="#78350f">日均 900 多万笔交易，出现响应慢、超时、队列拥堵。</text>
+      <text x="58" y="212" font-size="10.5" fill="#78350f">做法：平台信创升级 + 分布式部署改造 + 近 130 类业务适配。</text>
+      <text x="58" y="234" font-size="10.5" fill="#78350f">关键点：换的是底座和部署方式，<tspan font-weight="700">前置这一层原封不动</tspan>。</text>
+      <text x="58" y="258" font-size="9.5" fill="#b45309">来源：该行单一来源采购公告</text>
+
+      <!-- 左2 -->
+      <rect x="40" y="288" width="470" height="150" rx="10" fill="#fffaf5" stroke="#fdba74"/>
+      <text x="58" y="312" font-size="12" font-weight="700" fill="#9a3412">甘肃农信 · 综合前置 IPS（SOA 大前置）</text>
+      <text x="58" y="334" font-size="10.5" fill="#78350f">2008 年上线，基于 SOA 把全省渠道和第三方统一接入：</text>
+      <text x="58" y="352" font-size="10.5" fill="#78350f">银行卡、自助设备、网银、大小额支付、征信、反洗钱。</text>
+      <text x="58" y="374" font-size="10.5" fill="#78350f">披露业务量：银联卡约 9.7 万笔/天，POS 1.25 万台，</text>
+      <text x="58" y="392" font-size="10.5" fill="#78350f">中间业务约 2.9 万笔/天；获评中国 SOA 优秀案例。</text>
+      <text x="58" y="416" font-size="9.5" fill="#b45309">来源：金融咨询网报道（甘肃省联社供稿）</text>
+
+      <!-- 左3 -->
+      <rect x="40" y="450" width="470" height="150" rx="10" fill="#fffaf5" stroke="#fdba74"/>
+      <text x="58" y="474" font-size="12" font-weight="700" fill="#9a3412">江西省农信联社 · 统一外联通讯前置</text>
+      <text x="58" y="496" font-size="10.5" fill="#78350f">公开招标文件写得很直白：它承担「<tspan font-weight="700">外联 ESB</tspan>」角色，</text>
+      <text x="58" y="514" font-size="10.5" fill="#78350f">适配各外联单位与行内系统的协议、报文、编码，并规范通讯。</text>
+      <text x="58" y="536" font-size="10.5" fill="#78350f">说明外联前置和 ESB 的职能已经融合——不再是纯粹</text>
+      <text x="58" y="554" font-size="10.5" fill="#78350f">的「通讯转发」，而是承担治理职责。</text>
+      <text x="58" y="578" font-size="9.5" fill="#b45309">来源：2023 年度功能拓展项目成交公告</text>
+
+      <!-- 右1 -->
+      <rect x="530" y="126" width="470" height="150" rx="10" fill="#f5f9ff" stroke="#93c5fd"/>
+      <text x="548" y="150" font-size="12" font-weight="700" fill="#1e40af">绍兴银行 · 新一代银联支付清算底座</text>
+      <text x="548" y="172" font-size="10.5" fill="#1e3a8a">「一个入口、一套底座、两类业务」：接入层做协议适配、</text>
+      <text x="548" y="190" font-size="10.5" fill="#1e3a8a">报文转换、渠道路由、限流与幂等，微服务 + 容器化。</text>
+      <text x="548" y="212" font-size="10.5" fill="#1e3a8a">自述效果：差错当日闭环率 100%，新业务上线 19 天 → 12 天，</text>
+      <text x="548" y="230" font-size="10.5" fill="#1e3a8a">系统可用率 ≥99.99%，国密 SM2/3/4。</text>
+      <text x="548" y="256" font-size="9.5" fill="#2563eb">来源：金科创新社案例库</text>
+
+      <!-- 右2 -->
+      <rect x="530" y="288" width="470" height="150" rx="10" fill="#f5f9ff" stroke="#93c5fd"/>
+      <text x="548" y="312" font-size="12" font-weight="700" fill="#1e40af">无锡农商银行 · 用 API 网关替换集中式 GXP</text>
+      <text x="548" y="334" font-size="10.5" fill="#1e3a8a">存量系统间互访原本全走 GXP（内联 + 外联）。该行建设</text>
+      <text x="548" y="352" font-size="10.5" fill="#1e3a8a">API 网关，保留协议转换、编码转换、熔断限流能力，</text>
+      <text x="548" y="374" font-size="10.5" fill="#1e3a8a">同时把集中式总线做业务解耦与集群解耦、弹性伸缩。</text>
+      <text x="548" y="396" font-size="10.5" fill="#1e3a8a">还用 Service Mesh 边车做异构服务的协议转换与流量控制。</text>
+      <text x="548" y="420" font-size="9.5" fill="#2563eb">来源：金科创新社案例库</text>
+
+      <!-- 右3 -->
+      <rect x="530" y="450" width="470" height="150" rx="10" fill="#f5f9ff" stroke="#93c5fd"/>
+      <text x="548" y="474" font-size="12" font-weight="700" fill="#1e40af">农业银行 · BoEing 工程「去中间层」</text>
+      <text x="548" y="496" font-size="10.5" fill="#1e3a8a">把基于主机的三层架构简化为两层：在主机上直接采用</text>
+      <text x="548" y="514" font-size="10.5" fill="#1e3a8a">TCP/IP 短连接接入方式，<tspan font-weight="700">去除了主机接入中间层</tspan>，</text>
+      <text x="548" y="536" font-size="10.5" fill="#1e3a8a">形成扁平化架构。这是「前置可以被替代」最硬的例证——</text>
+      <text x="548" y="554" font-size="10.5" fill="#1e3a8a">但注意它替掉的是「接入中间层」，不是安全边界本身。</text>
+      <text x="548" y="578" font-size="9.5" fill="#2563eb">来源：工建农三大行数据中心负责人联合撰文</text>
+
+      <!-- 底部结论 -->
+      <rect x="40" y="612" width="960" height="34" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+      <text x="520" y="634" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="middle">六家的共同点：没有人真的取消「边界」，只是有人换底座、有人换组件、有人把规则搬去中台。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看这张图：</b>左右两列代表两条路。左列三家是<b>改造派</b>——顺德农商那行最说明问题：跑了 20 年的前置，日均 900 多万笔，做法是换底座和分布式部署，<b>前置这一层本身没被取消</b>。右列三家是<b>重构派</b>：绍兴银行把前置能力做成微服务底座，无锡农商用 API 网关替掉集中式 GXP，农行 BoEing 甚至去掉了主机接入中间层。但注意最底下那句——<b>农行去掉的是"接入中间层"，不是安全边界</b>。读案例时别只看效果数字，重点看每家"边界划在哪"。</div>
+</div>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);
+    vp.appendChild(bar);
+    var scale=1,tx=0,ty=0,dragging=false,lastX=0,lastY=0;
+    var pointers={},pinch=null,zoomMode=false,moved=false,lastType='mouse',downX=0,downY=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+      try{svg.setPointerCapture(e.pointerId);}catch(x){}
+      if(ids().length===1){dragging=true;lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');}
+      else if(ids().length===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>4)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1){dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');}
+      else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+    }
+    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    svg.addEventListener('click',function(){
+      if(lastType!=='mouse'||moved)return;
+      zoomMode=!zoomMode;vp.classList.toggle('zooming',zoomMode);
+    });
+    svg.addEventListener('dblclick',function(){scale=1;tx=0;ty=0;apply();});
+  });
+})();
+</script>
+</body>
+</html>

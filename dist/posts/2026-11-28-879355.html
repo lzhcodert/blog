@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥 · 札记</title>
+<style>
+
+/* ============ 主题变量（支持浅色/深色） ============ */
+:root{
+  --bg:#ffffff; --fg:#1c1c1e; --fg2:#6e6e73; --fg3:#a1a1a6;
+  --border:#e5e5ea; --card:#fafafa; --hover:#f2f2f7;
+  --accent:#007aff; --accent-soft:#eaf3ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141416; --fg:#f2f2f7; --fg2:#a1a1a6; --fg3:#6e6e73;
+    --border:#333337; --card:#1d1d20; --hover:#262629;
+    --accent:#0a84ff; --accent-soft:#1c2b40;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased;
+  max-width:1120px;margin:0 auto;padding:32px 20px 64px;
+  transition:background .2s ease,color .2s ease;
+}
+a{color:inherit}
+
+/* ============ 头部 ============ */
+.site-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.site-title{font-size:24px;font-weight:650;letter-spacing:-.4px}
+.site-title span{font-weight:400;color:var(--fg3);font-size:14px;margin-left:8px;letter-spacing:0}
+.site-sub{font-size:13px;color:var(--fg3);margin-top:2px}
+.site-stats{display:flex;gap:14px;font-size:12px;color:var(--fg3);white-space:nowrap;align-items:center}
+.site-stats b{font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+/* 搜索 */
+.search{position:relative;width:220px;flex:none}
+.search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--fg3);pointer-events:none}
+.search input{width:100%;height:34px;border:1px solid var(--border);background:var(--card);border-radius:9px;padding:0 30px 0 32px;font-size:13px;outline:none;color:var(--fg)}
+.search input::placeholder{color:var(--fg3)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,122,255,.12)}
+.search .clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:0;border-radius:50%;background:var(--fg3);color:var(--bg);font-size:12px;line-height:18px;text-align:center;cursor:pointer;padding:0}
+
+/* ============ 树舞台 ============ */
+.stage-scroll{position:relative;overflow-x:auto;border:1px solid var(--border);border-radius:16px;
+  background:radial-gradient(ellipse at 50% 118%,rgba(0,122,255,.07),transparent 68%);}
+.stage{position:relative;min-width:760px}
+#tree-svg{display:block;width:100%;height:auto}
+#tip{
+  position:absolute;opacity:0;pointer-events:none;z-index:3;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:9px 12px;font-size:12px;color:var(--fg2);width:236px;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);transition:opacity .14s ease;
+}
+#tip .tt{font-weight:600;color:var(--fg);font-size:13px;line-height:1.4;margin-bottom:5px}
+#tip .tm{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg3);margin-bottom:5px}
+#tip .te{font-size:11.5px;color:var(--fg2);line-height:1.5}
+.swipe-hint{display:none;text-align:center;font-size:11px;color:var(--fg3);padding:6px 0 0}
+
+/* 图例筛选 */
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  border:1px solid var(--border);border-radius:999px;padding:5px 13px;
+  background:transparent;color:var(--fg2);font-size:12.5px;font-family:inherit;
+  transition:color .15s ease,border-color .15s ease,background .15s ease;
+}
+.chip:hover{color:var(--fg);border-color:var(--fg3)}
+.chip.on{color:var(--fg);border-color:var(--fg);background:var(--hover)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip-all{margin-left:auto;border:0;background:none;color:var(--fg3);font-size:12px;padding:5px 2px}
+.chip-all:hover{color:var(--accent)}
+
+/* 树上元素 */
+.leaf{cursor:pointer}
+.leaf-scale{transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.leaf:hover .leaf-scale,.leaf.sel .leaf-scale{transform:scale(1.3)}
+.leaf-agg .agg-t{font-family:inherit;pointer-events:none}
+.leaf .halo{fill:none;stroke-width:1.5;opacity:0;transition:opacity .2s ease}
+.leaf:hover .halo,.leaf.sel .halo{opacity:.75}
+.leaf.sel .core{stroke:var(--fg);stroke-width:1.2}
+.leaf:focus{outline:none}
+.leaf:focus-visible .halo{opacity:.95;stroke:var(--fg)}
+.dim{opacity:.08;pointer-events:none}
+.branch-main{stroke-linecap:round;opacity:.62}
+.branch-twig{stroke-linecap:round;opacity:.5}
+
+/* 选中文章卡片 */
+.post-card{
+  border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:13px;background:var(--card);
+  padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:18px;
+  min-height:104px;transition:border-color .2s ease;
+}
+.pc-main{min-width:0}
+.pc-meta{display:flex;gap:11px;align-items:center;font-size:11.5px;color:var(--fg3);margin-bottom:5px;flex-wrap:wrap}
+.pc-meta .tag{display:inline-flex;align-items:center;gap:5px}
+.pc-title{font-size:17px;font-weight:650;line-height:1.4;letter-spacing:-.2px}
+.pc-ex{font-size:13px;color:var(--fg2);margin-top:5px;line-height:1.55}
+.pc-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.pc-embed{font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 8px}
+.pc-read{text-decoration:none;background:var(--fg);color:var(--bg);border-radius:9px;padding:8px 15px;font-size:13px;transition:opacity .15s ease;white-space:nowrap}
+.pc-read:hover{opacity:.82}
+.pc-empty{font-size:13px;color:var(--fg3)}
+
+/* 文章列表（按年月分组，SEO / 无脚本回退 / 移动端正文共用） */
+.list-head{margin-top:30px;font-size:13px;color:var(--fg3);display:flex;justify-content:space-between;align-items:baseline}
+.group{margin-top:14px}
+.month{font-size:12px;font-weight:600;color:var(--fg3);margin-bottom:5px;letter-spacing:.3px}
+.post-list{list-style:none;border-top:1px solid var(--border)}
+.post-item{display:flex;align-items:center;gap:11px;padding:9px 6px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s ease}
+.post-item:hover{background:var(--hover)}
+.post-item.sel .pl-title{color:var(--accent);font-weight:600}
+.pl-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.pl-date{font-size:12px;color:var(--fg3);flex:none;font-variant-numeric:tabular-nums;width:42px}
+.pl-title{font-size:14px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;color:inherit}
+.pl-cat{font-size:11.5px;color:var(--fg3);flex:none}
+.pl-em{font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px;line-height:15px;flex:none}
+.empty{padding:40px 20px;text-align:center;color:var(--fg3);font-size:13px}
+
+.foot{margin-top:34px;font-size:11px;color:var(--fg3);text-align:center}
+
+/* 窄屏：树保留为可横向滚动的紧凑视图 */
+@media (max-width:760px){
+  body{padding:22px 14px 48px}
+  .site-head{align-items:flex-start}
+  .search{width:100%}
+  .site-stats{width:100%;justify-content:flex-start}
+  .stage{min-width:700px}
+  .swipe-hint{display:block}
+  .post-card{padding:14px;gap:12px}
+  .pc-side{gap:6px}
+  .pl-cat{display:none}
+}
+
+
+/* 详情页用到的语义色此前未定义（首页模板只提供 --fg/--border/--accent 一套），
+   这里补一层别名，避免目录、表格、弹层等元素出现透明背景或丢边框。 */
+:root{
+  --surface:#ffffff; --surface-3:#f2f2f7; --line:#e5e5ea;
+  --text:#1c1c1e; --muted:#6e6e73; --faint:#a1a1a6;
+  --blue:#007aff; --blue-soft:#eaf3ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#1d1d20; --surface-3:#262629; --line:#333337;
+    --text:#f2f2f7; --muted:#a1a1a6; --faint:#6e6e73;
+    --blue:#0a84ff; --blue-soft:#1c2b40;
+  }
+}
+/* 返回列表：桌面端放在目录标题右侧，移动端改为底部悬浮按钮 */
+.back{font-size:12px;color:var(--blue);text-decoration:none;white-space:nowrap;padding:2px 4px;border-radius:6px}
+.back:hover{background:var(--blue-soft)}
+.detail-wrap{display:flex;gap:40px;align-items:flex-start;max-width:1240px;margin:0 auto;padding:28px 0 64px}
+.article{flex:1;min-width:0;max-width:820px;margin:0;padding:0}
+.article-meta-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.article-title{font-size:29px;line-height:1.3;letter-spacing:-.6px;margin:12px 0 10px}
+.article-meta{font-size:12px;color:var(--faint);margin-bottom:26px;padding-bottom:20px;border-bottom:.5px solid var(--line)}
+.article-body{font-size:15px;line-height:1.85;color:#2b2b2e}
+.article-body h2{font-size:20px;line-height:1.4;letter-spacing:-.3px;margin:34px 0 12px;color:var(--text);scroll-margin-top:72px}
+.article-body h3{font-size:17px;margin:26px 0 10px;color:var(--text);scroll-margin-top:72px}
+.article-body p{margin:0 0 16px}
+.article-body ul,.article-body ol{margin:0 0 18px;padding-left:22px}
+.article-body li{margin:6px 0}
+.article-body a{color:var(--blue)}
+.article-body strong{font-weight:600;color:var(--text)}
+.article-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-3);padding:2px 5px;border-radius:5px;font-size:13px}
+.article-body pre{background:var(--surface-3);padding:14px;border-radius:10px;overflow:auto;margin:0 0 18px}
+.article-body pre code{background:transparent;padding:0}
+/* 代码块：超过 14 行默认折叠，所有代码块都能一键复制 */
+.code-block{margin:0 0 18px;border:.5px solid var(--line);border-radius:11px;background:var(--surface-3);overflow:hidden}
+.code-bar{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;border-bottom:.5px solid var(--line)}
+.code-lang{font-size:11px;letter-spacing:.4px;color:var(--faint);text-transform:lowercase}
+.code-btns{margin-left:auto;display:flex;gap:2px}
+.code-btns button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;line-height:1;padding:6px 9px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s}
+.code-btns button:hover{background:var(--line);color:var(--text)}
+.code-btns button.done{color:#34c759}
+.code-block pre{margin:0;padding:12px 14px;border-radius:0;background:transparent}
+.code-body{position:relative}
+.code-block.is-collapsed .code-body{max-height:320px;overflow:hidden}
+.code-block.is-collapsed .code-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(to bottom,transparent,var(--surface-3));pointer-events:none}
+@media(max-width:760px){.code-block pre{padding:11px 12px}.code-btns button{font-size:11.5px;padding:5px 8px}}
+.article-body table{border-collapse:collapse;width:100%;margin:0 0 20px;font-size:14px}
+.article-body th,.article-body td{border:.5px solid var(--line);padding:9px 11px;text-align:left}
+.article-body th{background:var(--surface-3);font-weight:600}
+.article-body blockquote{margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:0 8px 8px 0}
+.md-figure{margin:22px 0;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.md-figure img{display:block;width:100%;height:auto;background:#fff}
+.md-figure figcaption{padding:9px 12px;background:var(--surface-3);font-size:12px;line-height:1.6;color:var(--muted)}
+.article-embeds{margin-top:38px;padding-top:24px;border-top:.5px solid var(--line)}
+.article-embeds h2{font-size:20px;line-height:1.4;letter-spacing:-.3px;margin:0 0 14px;color:var(--text);scroll-margin-top:72px}
+.embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
+.embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+/* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
+.toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
+.toc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.toc-head .toc-title{margin:0}
+.toc a{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;border-left:2px solid transparent;transition:background .15s,color .15s}
+.toc a:hover{color:var(--blue);background:var(--surface-3)}
+.toc-group{margin:0 0 4px}
+.toc-group > a{color:var(--text);font-weight:600}
+.toc a.lv3{position:relative;padding-left:26px;font-size:12px;color:var(--faint);font-weight:400}
+.toc a.lv3::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:1px;background:var(--line)}
+.toc a.lv3::after{content:"";position:absolute;left:15px;top:50%;width:6px;border-top:1px solid var(--line)}
+.toc a.active{color:var(--blue);background:var(--blue-soft);border-left-color:var(--blue);font-weight:600}
+.toc a.lv3.active{border-left-color:transparent}
+/* 移动端目录：右下角「返回列表 + 目录」悬浮操作 + 底部弹层，桌面端完全隐藏 */
+.detail-actions{display:none}
+.toc-sheet{display:none}
+@media(max-width:980px){
+  .detail-wrap{display:block;padding:20px 0 64px}
+  .article{max-width:820px;margin:0 auto}
+  .toc{display:none}
+  .detail-actions{display:flex;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;align-items:center;gap:8px}
+  .toc-fab,.back-fab{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border:.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.14);cursor:pointer}
+  .toc-fab:active,.back-fab:active{transform:scale(.97)}
+  .back-fab{color:var(--blue)}
+  .toc-sheet{display:none;position:fixed;inset:0;z-index:80}
+  .toc-sheet.on{display:block}
+  .toc-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+  .toc-panel{position:absolute;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:var(--surface);border-radius:16px 16px 0 0;padding:6px 10px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.16);animation:tocUp .2s ease}
+  .toc-panel-head{display:flex;align-items:center;gap:10px;padding:8px 6px 2px}
+  .toc-panel-head span{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin-right:auto}
+  .toc-close{width:28px;height:28px;border:0;border-radius:50%;background:var(--surface-3);color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+  .toc-sheet .toc{display:block;position:static;width:auto;max-height:none;overflow:visible;padding:0;border-left:0}
+}
+@keyframes tocUp{from{transform:translateY(14px);opacity:.5}to{transform:none;opacity:1}}
+@media(max-width:700px){
+  .article-title{font-size:23px}
+  .article-body{font-size:14.5px}
+  .detail-actions{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom));gap:6px}
+  .toc-fab,.back-fab{height:36px;padding:0 11px;font-size:12px}
+}
+
+/* 嵌入图弹窗查看器 */
+.embed-strip{display:flex;align-items:center;gap:8px}
+.strip-label{flex:1;min-width:0}
+.embed-open{display:inline-flex;align-items:center;gap:4px;flex:none;border:0;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);font-size:11px;line-height:1;padding:6px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.embed-open:hover{background:#d5e8ff}
+.embed-figure figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{width:min(1400px,100%);height:min(94vh,1100px);display:flex;flex-direction:column;background:var(--surface,#fff);border-radius:16px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.modal-head{flex:none;display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal-title{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text,#1d1d1f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-btn{border:0;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:12px;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.modal-btn:hover{background:var(--blue-soft,#e5f1ff)}
+.modal-close{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
+.modal-body{flex:1;min-height:0;background:#fff}
+.modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
+.modal-landscape{display:none}
+.land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
+.land-tools button{border:0;border-radius:8px;padding:7px 11px;font-size:12px;background:rgba(255,255,255,.9);color:#007aff;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rotate-hint{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(280px,80vw);padding:20px;border-radius:16px;background:rgba(28,28,30,.92);color:#fff;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.rotate-hint.show{display:block}
+.rotate-hint .rh-icon{font-size:34px;line-height:1;margin-bottom:10px}
+.rotate-hint .rh-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.rotate-hint .rh-sub{font-size:12px;color:rgba(255,255,255,.72);line-height:1.5}
+.modal-overlay.landscape-mode{padding:0;background:#fff}
+.modal-overlay.landscape-mode .modal{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.modal-overlay.landscape-mode .modal-head{display:none}
+.modal-overlay.landscape-mode .land-tools{display:flex}
+.modal-overlay:fullscreen{background:#fff}
+.modal-overlay:fullscreen .modal{width:100vw;height:100vh}
+@media(max-width:700px){
+  .modal-overlay{padding:0}
+  .modal{width:100%;height:100%;border-radius:0}
+  .modal-head{padding:9px 11px}
+  .modal-landscape{display:inline-flex}
+}
+
+/* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
+/* 护眼：暖色纸张 */
+html[data-mode="eye"]{
+  --bg:#f5efdf; --fg:#43392c; --fg2:#6f6250; --fg3:#9c8d76;
+  --border:#ddd0b6; --card:#fbf6e9; --hover:#efe4cd;
+  --accent:#8a6a3b; --accent-soft:#ecdfc2;
+  --surface:#fbf6e9; --surface-3:#efe4cd; --line:#ddd0b6;
+  --text:#43392c; --muted:#6f6250; --faint:#9c8d76;
+  --blue:#8a6a3b; --blue-soft:#ecdfc2;
+  color-scheme:light;
+}
+html[data-mode="eye"] body{background:var(--bg);color:var(--fg)}
+html[data-mode="eye"] .article-body{color:var(--text)}
+html[data-mode="eye"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(138,106,59,.08),transparent 68%)}
+html[data-mode="eye"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,106,59,.14)}
+html[data-mode="eye"] .embed-figure iframe,html[data-mode="eye"] .modal-body iframe{filter:sepia(.12) saturate(.94)}
+html[data-mode="eye"] .modal-body,html[data-mode="eye"] .modal-overlay.landscape-mode,html[data-mode="eye"] .modal-overlay:fullscreen{background:#f5efdf}
+/* 羊皮纸：更深的旧纸底色 + 细纹，正文改用衬线体，像翻一本旧书 */
+html[data-mode="parchment"]{
+  --bg:#eee0c0; --fg:#3b2f20; --fg2:#6b5740; --fg3:#9a8462;
+  --border:#cdb894; --card:#f7ecd2; --hover:#e7d7b2;
+  --accent:#8a5a2b; --accent-soft:#ead4aa;
+  --surface:#f7ecd2; --surface-3:#e7d7b2; --line:#cdb894;
+  --text:#3b2f20; --muted:#6b5740; --faint:#9a8462;
+  --blue:#8a5a2b; --blue-soft:#ead4aa;
+  color-scheme:light;
+}
+html[data-mode="parchment"] body{
+  color:var(--fg);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 18%,rgba(122,84,42,.10) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 78% 62%,rgba(122,84,42,.08) 0 1px,transparent 1.5px),
+    repeating-linear-gradient(0deg,rgba(122,84,42,.035) 0 1px,transparent 1px 6px);
+  background-size:38px 38px,52px 52px,100% 6px;
+}
+html[data-mode="parchment"] .article-title,
+html[data-mode="parchment"] .article-body{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+html[data-mode="parchment"] .article-body{color:var(--text)}
+html[data-mode="parchment"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(138,90,43,.12),transparent 68%)}
+html[data-mode="parchment"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.16)}
+html[data-mode="parchment"] .embed-figure iframe,html[data-mode="parchment"] .modal-body iframe{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="parchment"] .modal-body,html[data-mode="parchment"] .modal-overlay.landscape-mode,html[data-mode="parchment"] .modal-overlay:fullscreen{background:#f7ecd2}
+/* 深色 */
+html[data-mode="dark"]{
+  --bg:#141416; --fg:#f2f2f7; --fg2:#a1a1a6; --fg3:#6e6e73;
+  --border:#333337; --card:#1d1d20; --hover:#262629;
+  --accent:#0a84ff; --accent-soft:#1c2b40;
+  --surface:#1d1d20; --surface-3:#262629; --line:#333337;
+  --text:#f2f2f7; --muted:#a1a1a6; --faint:#6e6e73;
+  --blue:#0a84ff; --blue-soft:#1c2b40;
+  color-scheme:dark;
+}
+html[data-mode="dark"] body{background:var(--bg);color:var(--fg)}
+html[data-mode="dark"] .article-body{color:var(--text)}
+html[data-mode="dark"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(10,132,255,.09),transparent 68%)}
+html[data-mode="dark"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
+/* 嵌入图本身是白底 SVG，深色下反相+转相，尽量保持原彩色相位 */
+html[data-mode="dark"] .embed-figure iframe,html[data-mode="dark"] .modal-body iframe{filter:invert(.9) hue-rotate(180deg)}
+html[data-mode="dark"] .modal-body,html[data-mode="dark"] .modal-overlay.landscape-mode,html[data-mode="dark"] .modal-overlay:fullscreen{background:#1d1d20}
+html[data-mode="dark"] .vein{stroke:#8e8e93!important}
+/* 右上角模式开关与菜单：桌面与手机同位置，不与详情页右下角目录按钮冲突 */
+.theme-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:150;width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,.1);transition:background .18s,color .18s,border-color .18s}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.theme-toggle svg{width:19px;height:19px;display:block}
+.theme-menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:16px;z-index:149;min-width:132px;padding:5px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.16);display:none}
+.theme-menu.on{display:block}
+.theme-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--fg2);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.theme-menu button:hover{background:var(--hover);color:var(--fg)}
+.theme-menu button.on{color:var(--accent);font-weight:600}
+.theme-menu button svg{width:16px;height:16px;flex:0 0 16px}
+.theme-menu button .tick{margin-left:auto;font-size:12px;opacity:0}
+.theme-menu button.on .tick{opacity:1}
+@media(max-width:760px){.theme-toggle{width:36px;height:36px;top:calc(12px + env(safe-area-inset-top,0px));right:12px}.theme-menu{top:calc(54px + env(safe-area-inset-top,0px));right:12px}}
+</style>
+
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('blog-theme-mode');
+    if(!m && localStorage.getItem('blog-eye-care')==='on') m='eye';
+    if(m==='eye'||m==='parchment'||m==='dark') document.documentElement.setAttribute('data-mode',m);
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<main class="pad">
+<div class="detail-wrap">
+<article class="article">
+  <div class="article-meta-top"><span class="dot" style="background:#c82708"></span>行业观察</div>
+  <h1 class="article-title">上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥</h1>
+  <div class="article-meta">2026-11-28 · 22 分钟阅读</div>
+  <div class="article-body">
+<p>前面写过两篇 CRM：一篇讲某银行的三条通道与数据主链，一篇用业务、应用、数据、技术四层讲规范架构。两篇都是<strong>站在系统里面往外看</strong>。</p>
+<p>这篇换个机位——<strong>把镜头拉到天上</strong>。</p>
+<p>从这个高度看，CRM 有多少个字段、几个列表页全都看不见了，只剩一件事：<strong>它卡在企业 IT 的哪一段，谁在给它喂数据，它又把数据交给谁。</strong> 这个视角回答的问题也更朴素：为什么公司已经有一套 ERP、一堆营销工具，还要再买一个 CRM？它到底补了哪一环？</p>
+<p>答案是：CRM 不是又一个软件，它是<strong>一座桥</strong>——一头连着「跟人打交道」的前台，一头连着「跟钱和货打交道」的后台。桥修不好，两边都跑不起来。</p>
+<p>下面五张图可以放大拖拽，建议先看图再读文字。</p>
+<h2 id="sec-1">一、先看清位置：四条链路，CRM 站在中间</h2>
+<p>从天上往下看，一家企业的生意是一条链：<strong>获客 → 经营 → 交付 → 记账</strong>。</p>
+<ul><li><strong>最上游是获客层</strong>：官网表单、广告投放、营销自动化（Marketo、Customer Insights）、电商与经销商、客服会话。这层负责把陌生人变成线索。</li><li><strong>第二层是 CRM 本体</strong>：销售自动化把线索推成商机、报价、赢单；营销与电商做活动和客户 360；客户服务开工单、建知识库；旁边还挂着 CPQ 报价、流程平台和集成中间件。</li><li><strong>第三层是下游</strong>：ERP（SAP、用友、金蝶）、财务开票、供应链履约、生产制造。这层把赢单变成订单、把订单变成钱和货。</li><li><strong>还有一条横向的贯穿层</strong>：主数据管理、PLM 工程数据、数据仓库与 BI、统一身份。它不属于任何一层，但谁都离不开。</li></ul>
+<p>一句话记住这个位置：<strong>CRM 是「交互系统」（System of Engagement），ERP 是「记录系统」（System of Record）。</strong> 这句话不是修辞，Salesforce、SAP、微软三家官方文档都用这个区分。CRM 负责把客户关系经营起来，ERP 负责把成交后的账记清楚。</p>
+<h3 id="sec-2">怎么看这张图</h3>
+<p>图 1 从上往下四块就是那条价值链。盯住两条箭头：<strong>蓝色向下</strong>是线索进 CRM，<strong>绿色向下</strong>是赢单后交给 ERP。你会发现真正的信息量不在每个框里写了什么，而在箭头跨过了几层——跨一层就要换一次系统，换一次系统就要有人负责把数据搬过去。这座桥要修的，就是这些箭头。</p>
+<h2 id="sec-3">二、桥上第一性问题：谁是数据的主人</h2>
+<p>位置看清楚了，接着问一个更要命的问题：<strong>桥上跑的数据，听谁的？</strong></p>
+<p>这是 CRM 集成里最容易翻车的地方。不是接口写不出来，而是两边都觉得自己对：CRM 里客户叫「账户」，ERP 里叫「业务伙伴」；CRM 里改了价格，ERP 里价格没变；销售报的交期和客户拿到的对不上。</p>
+<p>行业的通行做法是给每个字段指定唯一的主人，术语叫 <strong>System of Record（记录系统，简称 SoR）</strong>：</p>
+<ul><li><strong>客户账户、联系人、商机、阶段、报价单、服务工单</strong>——归 CRM 管。</li><li><strong>物料、价格条件、折扣阈值、销售订单、发货、发票、回款、信用额度</strong>——归 ERP 管。</li><li><strong>产品结构、工程配置、可制造性、设备序列号、适配备件</strong>——归 PLM（产品生命周期管理）管。</li></ul>
+<p>定完主人，动作就分成了两种：<strong>主人这边改，别人来读</strong>；以及<strong>不复制、实时问</strong>。MuleSoft 给 SAP 的官方加速器里写得很直白：S/4HANA 是产品与库存的 SoR，价格条件的 SoR 也在 ERP。所以销售在 CRM 里点「计算价格」时，正确做法不是读 CRM 里存的那份旧价，而是<strong>实时调用 ERP 的价格模拟接口</strong>。复制一份价格到 CRM，迟早会漂移。</p>
+<p>光定主人还不够，还得配三件套，缺一件都会出乱子：</p>
+<ol><li><strong>幂等</strong>——每条消息带事件 ID，重送一次不能建出两张订单。</li><li><strong>双向 ID 回写</strong>——SAP 的订单号留在 Salesforce 记录上，Salesforce 的 ID 也留在 SAP 里，出了问题两边能互相追溯。</li><li><strong>定期对账</strong>——不只对笔数，还要对关键字段的哈希与长期卡住不动的失败消息。</li></ol>
+<h3 id="sec-4">怎么看这张图</h3>
+<p>图 2 是三根柱子，颜色分类：紫色归 CRM、绿色归 ERP、橙色归 PLM。先读柱子标题把字段归位，再看每根柱子底下那句红色的「坑」——那三条是实施里最常犯的错。最下面蓝色框是三件套。这张图的核心结论只有一句：<strong>CRM 集成的难题不是接口技术，是数据归属治理。</strong> 技术选型只是这个决定的下游产物。</p>
+<h2 id="sec-5">三、桥怎么修：三条官方路线，默认假设各不相同</h2>
+<p>知道谁主什么数据了，接下来选路线。同样是打通 CRM 和 ERP，三家厂商给的方案差别很大，因为<strong>它们对「谁是中心」的默认假设不同</strong>。</p>
+<p><strong>第一条：Salesforce + MuleSoft，API-led 架构。</strong> 三层：Salesforce 是交互层，中间是 MuleSoft 或 SAP Integration Suite 做映射、路由、重试、日志，底下是 SAP S/4HANA 或 ECC。接口按 SAP 版本分：S/4 走 OData / SOAP，ECC 和本地部署走 IDoc、BAPI over RFC，本地 SAP 还要 Cloud Connector 和 JCo 库。它走<strong>最终一致</strong>，消息可重放、有死信队列。坑是许可：SAP Connector 要单独授权，在 Flow 里用 S/4 连接器还有附加许可。</p>
+<p><strong>第二条：微软 Dynamics 365，dual-write。</strong> Dynamics 365 的销售、客服建在 Dataverse 上，但财务和供应链跑在完全不同的技术栈上。dual-write 用 OData 在两边近乎实时地双向复制，官方自己形容为「紧耦合的点对点连接」。它走<strong>同步强一致</strong>——一个事务里任何一步失败，两边都不落库。这听着稳妥，但高并发或 ERP 维护窗口期容易阻塞。坑是：写受限表（比如发票流程）时，对应用户要单独许可；微软后来又引入了异步 dual-write 预览版，用就得按最终一致来设计。</p>
+<p><strong>第三条：SAP Sales Cloud V2，标准 iFlow。</strong> SAP 不靠第三方中间件，而是把集成内容当产品交付，放在 Integration Suite 里自己维护更新包。报价走 Simulate → Transfer 两步：先问 S/4 价格、税和可用性，确认后才真正建单。坑不少：V2 不支持对 S/4 Public Cloud 做模拟转移；不传交期行、不回写交货和开票状态、信用额度不参与模拟。最大的架构陷阱是<strong>别在标准 iFlow 里写死定制映射</strong>——一旦写进去，SAP 的更新包就无法自动套用了，定制逻辑应该放到 side-by-side 扩展里。</p>
+<p>怎么选？看你的栈：已经在跑 SAP 的大集团优先 SAP 标准包；深度绑定微软生态（M365、Teams、Power Platform、Entra ID）就用 dual-write；CRM 和 ERP 分属不同厂商的异构栈，就<strong>必须</strong>有一层中间件。</p>
+<h3 id="sec-6">怎么看这张图</h3>
+<p>图 3 三栏各看四行：默认假设、怎么连、一致性、坑。最该对比的是「一致性」那一栏——MuleSoft 最终一致、微软同步强一致、SAP 标准包跟随升级。红色框是通用忠告。选型结论在正文最后一段，一句话：看你的栈，别看谁的 Demo 漂亮。</p>
+<h2 id="sec-7">四、落到一笔订单：从线索到回款跨了几个系统</h2>
+<p>抽象讲完，把上帝视角落到一个具体订单上。这条链路行业里叫 <strong>Lead-to-Cash（LTC）</strong> 或 <strong>Quote-to-Cash（Q2C）</strong>，是所有 CRM 集成项目的第一优先级场景。</p>
+<p>八步走完：</p>
+<ol><li><strong>线索</strong>从官网、广告、Marketo 进来。联想的做法是先给 Marketo 做实例健康检查，再实现 Marketo 与 Dynamics 365 双向同步取 MQL。</li><li><strong>商机</strong>在 CRM 里分派、跟进、阶段推进。</li><li><strong>报价</strong>时通过中间层<strong>实时查 ERP</strong> 的净价、可用量、交期——不复制、不落地。</li><li><strong>工程校验</strong>：技术上成立、可制造吗？西门子把 Teamcenter 的数字孪生接进 Salesforce，销售只报「技术上成立且可落地生产」的升级方案。</li><li><strong>赢单</strong>这一刻，把「closed-won」当<strong>事件</strong>发出去，自动在 ERP 建销售订单。MuleSoft 官方用例就是这么设计的；SAP 标准包则是 Simulate 问价 → Transfer 建单。</li><li><strong>排产发货</strong>在 ERP 和 MES 里完成。</li><li><strong>开票</strong>，财务系统接手。</li><li><strong>回款</strong>，状态再回流到 CRM 的客户 360。</li></ol>
+<p>订单号和双方 ID 一路双向回写，任何一个节点都能追溯。</p>
+<p>效果有多实在？公开案例里有几个数字：某 35 条产线制造商在报价前接入 SAP 产能校验后，<strong>逾期交付下降 40%</strong>，报价到现金周期改善 25%；迪拜某地产开发商把锁房时间从 <strong>4.5 天压到 45 分钟</strong>，重复锁房从 3.2% 降到 0；美国某工业分销商报价时实时查库存价格，开票与订单录入错误<strong>从每月 42 次降到 5 次</strong>。</p>
+<p>必须说清楚：这些数字都来自厂商或实施方自述，没有测量方法和对照组，<strong>不能当行业基准</strong>。</p>
+<h3 id="sec-8">怎么看这张图</h3>
+<p>图 4 顺着时间轴从左往右读八步，注意圆点在换色——紫（CRM）→ 蓝（中间层）→ 橙（PLM）→ 绿（ERP），这就是「换乘」，换一次就跨一道系统边界。重点看第③步（实时查价不复制）和第⑤步（赢单当事件自动建单），这两处做对了，后面的错误率才降得下来。</p>
+<h2 id="sec-9">五、六个真实案例：它们做对的不是买功能</h2>
+<p>最后用公开案例把前面的原则落地。看的时候<strong>别盯数字，盯第二格——边界怎么划</strong>。</p>
+<ul><li><strong>AT&amp;T Mobility</strong>：客服要从 50 多个遗留系统取数，且是脆弱的点对点连接。它用 Salesforce Customer 360 + MuleSoft 建了 50 多个 API 收口成单一客户视图，API 复用率 75%，上市时间从约 12 个月缩到 6 周，每年省约 200 万工作小时。</li><li><strong>联想</strong>：多个分散的 Salesforce 实例换成 Dynamics 365 + Power Platform，整合 4 个地区 90 个流程。先把 Marketo 双向同步接进来取 MQL，再深度集成 SAP ERP，全球 70% 销售能实时记录客户互动，且系统更换没造成业务中断。</li><li><strong>可口可乐 HBC</strong>：28 国、7.5 亿消费者，用了十年以上的老 CRM 换成 D365 Sales/Service + Customer Insights，经 Dataverse 与 SAP 集成，坐席在单一工作台就能看促销、库存和交期。</li><li><strong>ARNOLD Group</strong>：德国紧固件厂，原来 CRM 与 SAP 双向接口、数据录两遍。上云到 D365 后<strong>重划职责</strong>——成本与售价在 SAP 算，单向流入 D365；夜间批跑同步。线索转化率从 19% 升到 78%。</li><li><strong>Enovos</strong>（卢森堡能源）：客户数据只在 SAP 且经缓存访问。用 MuleSoft API-led 建双向 API 实时读写，Salesforce 与 SAP 同步，处理时间省 40%，数据准确性约 3 倍。</li><li><strong>西门子 × Salesforce</strong>：2026 年 9 月官宣，把 Agentforce 与 Teamcenter SLM 连起来，数字孪生进销售与服务流程。西门子自身每月 2500 多条未筛选线索由此进入 Sales Cloud，经智能体触达、核验、路由，实现 132 个国家 100% 入站线索响应，服务 1.8 万名销售。</li></ul>
+<p>规律很清楚：<strong>做对的项目都在重新划分谁主什么数据，而不是买更多功能。</strong> AT&amp;T 是收口 API，联想是先换 CRM 再接 ERP，ARNOLD 是把双向改单向。产品只是这些决定的执行工具。</p>
+<h3 id="sec-10">怎么看这张图</h3>
+<p>图 5 按行读，每行三格：起点 → 边界怎么划 → 效果。看第二格就够了。最底下红字提醒要记住——所有百分比都是厂商自述，引用时注明来源，别当行业基准往外传。</p>
+<h2 id="sec-11">结语：上帝视角看到的其实是治理问题</h2>
+<p>从天上看完这一圈，CRM 的架构问题可以浓缩成三句话：</p>
+<ol><li><strong>位置</strong>：CRM 是前台与后台之间的桥，交互系统，不是记录系统。</li><li><strong>边界</strong>：每个字段必须有唯一主人；客户归 CRM，价格库存订单归 ERP，工程数据归 PLM。</li><li><strong>路线</strong>：技术选型（MuleSoft / dual-write / iFlow）是数据归属决策的下游产物，不是起点。</li></ol>
+<p>下次再有人问「我们该买哪个 CRM」，更该先问的是：<strong>你们的客户、价格、库存，现在分别归谁管？</strong></p>
+<h2 id="sec-12">术语小抄</h2>
+<table><thead><tr><th>术语</th><th>大白话</th></tr></thead><tbody><tr><td><strong>SoR（System of Record）</strong></td><td>记录系统，某类数据的唯一主人；有冲突以它为准</td></tr><tr><td><strong>System of Engagement</strong></td><td>交互系统，负责和人打交道、把关系经营起来</td></tr><tr><td><strong>CRM</strong></td><td>客户关系管理，管线索、商机、客户、服务</td></tr><tr><td><strong>ERP</strong></td><td>企业资源计划，管订单、库存、财务、生产</td></tr><tr><td><strong>PLM</strong></td><td>产品生命周期管理，管产品结构、工程配置、数字孪生</td></tr><tr><td><strong>MDM</strong></td><td>主数据管理，保证客户、物料等主数据全公司唯一</td></tr><tr><td><strong>MQL</strong></td><td>营销合格线索，营销觉得够格交给销售的那批</td></tr><tr><td><strong>CPQ</strong></td><td>配置、定价、报价，复杂产品的报价引擎</td></tr><tr><td><strong>LTC / Q2C</strong></td><td>从线索到现金 / 从报价到现金，一条完整生意链</td></tr><tr><td><strong>iFlow</strong></td><td>SAP Integration Suite 里的标准集成流程包</td></tr><tr><td><strong>dual-write</strong></td><td>微软的双向实时复制机制，强一致、点对点</td></tr><tr><td><strong>幂等</strong></td><td>同一条消息重送多次，结果跟送一次一样</td></tr><tr><td><strong>CDC</strong></td><td>变更数据捕获，只把变化的数据推给下游</td></tr><tr><td><strong>dead-letter queue</strong></td><td>死信队列，处理不了的消息先存起来，不丢</td></tr></tbody></table>
+<h2 id="sec-13">出处</h2>
+<p><strong>官方文档</strong></p>
+<ul><li>MuleSoft Accelerator for SAP — Use case 3: Order-to-cash（CIM 规范模型、S/4 是产品与库存 SoR、closed-won 触发建单）：https://anypoint.mulesoft.com/exchange/org.mule.examples/mulesoft-accelerator-for-sap/minor/1.3/pages/Use%20case%203%20-%20Order-to-cash/</li><li>Salesforce Integration Patterns（Data Virtualization / Batch Sync / Remote Process Invocation / Remote Call-In）：https://developer.salesforce.com/docs/platform/integration/guide/integration-patterns</li><li>SAP Help Portal — SAP Sales Cloud Version 2 Integration for Sales Processes with SAP S/4HANA（Simulate → Transfer 双步、SAP_COM_0109 / 0287、Public Edition 限制）</li><li>Microsoft Learn — Dual-write overview（OData 双向复制、强一致语义、受限表许可、异步 dual-write 预览）</li><li>Microsoft Learn — Virtual entities / Business events / Azure Integration Services</li></ul>
+<p><strong>厂商客户故事与公开案例</strong></p>
+<ul><li>联想与微软智能销售系统：https://m.10100.com/article/40678582</li><li>西门子与 Salesforce 深化 AI 合作（2026-09-15）：https://w1.siemens.com.cn/news/news_articles/21984.aspx</li><li>AT&amp;T Mobility、Unilever、Enovos：MuleSoft / Salesforce 官方客户故事与实施方 Cap4 Lab 公开案例页</li><li>可口可乐 HBC、ARNOLD Group：Microsoft 官方客户故事</li><li>迪拜地产开发商、美国工业分销商、35 条产线制造商：实施方公开案例页（自述口径）</li><li>东泰五金（用友 U9 cloud，10 大子系统、50+ 接口）：用友生态公开案例</li></ul>
+<p><strong>口径声明</strong>：文中所有效果百分比、时长与效率数字均来自厂商客户故事或实施方公开案例，多为自述且无对照组，不构成行业基准，也不代表普遍效果。引用时请保留来源标注。</p>
+  </div>
+  <div class="article-embeds">
+    <h2 id="sec-embeds">上帝视角看 CRM · 五张图讲清上下游</h2>
+<figure class="embed-figure"><figcaption><span>全景位置 / 数据主人 / 集成路线 / 订单旅程 / 真实案例（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/crm-god-view.html" data-modal-title="上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥 · 全景位置 / 数据主人 / 集成路线 / 订单旅程 / 真实案例（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="全景位置 / 数据主人 / 集成路线 / 订单旅程 / 真实案例（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;上帝视角看 CRM · 五张图讲清上下游&lt;/title&gt;
+&lt;style&gt;
+  :root{--blue:#007aff;--purple:#5856d6;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#0a3d91,#5856d6 52%,#ff9500);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,80,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#efefff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;hero&quot;&gt;
+  &lt;h1&gt;上帝视角看 CRM：它是企业 IT 版图上的一座桥&lt;/h1&gt;
+  &lt;p&gt;把镜头拉到天上，不看你买了什么功能，只看 CRM 卡在哪、谁给它喂数据、它把数据交给谁。五张图：全景位置、数据主人、集成路线、一条订单的旅程、真实案例对照。&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;单击图&lt;/b&gt; 进入缩放&lt;/span&gt;&lt;span&gt;&lt;b&gt;滚轮 / 双指&lt;/b&gt; 缩放&lt;/span&gt;&lt;span&gt;&lt;b&gt;拖拽&lt;/b&gt; 平移&lt;/span&gt;&lt;span&gt;&lt;b&gt;双击&lt;/b&gt; 复位&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;nav&quot;&gt;
+  &lt;a href=&quot;#c1&quot;&gt;全景位置&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;数据主人&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;集成路线&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;订单旅程&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;真实案例&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;!-- 1 全景位置 --&gt;
+&lt;div class=&quot;card&quot; id=&quot;c1&quot;&gt;
+  &lt;div class=&quot;card-head&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;上帝视角：CRM 卡在企业 IT 的哪一层 &lt;span class=&quot;tag&quot;&gt;全景&lt;/span&gt;&lt;/h2&gt;
+    &lt;p&gt;从上往下看，企业 IT 是一条「获客 → 经营 → 交付 → 记账」的链。CRM 站在中间，前接营销与渠道，后接 ERP 与履约。&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;svg viewBox=&quot;0 0 1040 600&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+    &lt;g font-family=&quot;-apple-system,PingFang SC,sans-serif&quot;&gt;
+      &lt;text x=&quot;40&quot; y=&quot;38&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;企业的钱是怎么流起来的：一条链，四个位置&lt;/text&gt;
+      &lt;text x=&quot;40&quot; y=&quot;60&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;镜头拉高之后，功能清单消失了，只剩「谁在给谁供货（数据）」&lt;/text&gt;
+
+      &lt;!-- 上游 --&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;960&quot; height=&quot;104&quot; rx=&quot;12&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;110&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;上游 · 获客层（把陌生人变成线索）&lt;/text&gt;
+      &lt;rect x=&quot;60&quot; y=&quot;122&quot; width=&quot;170&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;145&quot; y=&quot;143&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;官网 / 小程序&lt;/text&gt;
+      &lt;text x=&quot;145&quot; y=&quot;161&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;表单、在线咨询&lt;/text&gt;
+      &lt;rect x=&quot;246&quot; y=&quot;122&quot; width=&quot;170&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;331&quot; y=&quot;143&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;广告 / 投放&lt;/text&gt;
+      &lt;text x=&quot;331&quot; y=&quot;161&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;抖音、搜索、信息流&lt;/text&gt;
+      &lt;rect x=&quot;432&quot; y=&quot;122&quot; width=&quot;170&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;517&quot; y=&quot;143&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;营销自动化&lt;/text&gt;
+      &lt;text x=&quot;517&quot; y=&quot;161&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;Marketo、Customer Insights&lt;/text&gt;
+      &lt;rect x=&quot;618&quot; y=&quot;122&quot; width=&quot;170&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;703&quot; y=&quot;143&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;渠道 / 电商&lt;/text&gt;
+      &lt;text x=&quot;703&quot; y=&quot;161&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;经销商、天猫、Shopify&lt;/text&gt;
+      &lt;rect x=&quot;804&quot; y=&quot;122&quot; width=&quot;176&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;892&quot; y=&quot;143&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;客服 / 会话&lt;/text&gt;
+      &lt;text x=&quot;892&quot; y=&quot;161&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;微信、WhatsApp、呼叫中心&lt;/text&gt;
+
+      &lt;path d=&quot;M520 188 L520 214&quot; stroke=&quot;#007aff&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar)&quot;/&gt;
+      &lt;text x=&quot;534&quot; y=&quot;206&quot; font-size=&quot;10.5&quot; fill=&quot;#0a58ca&quot;&gt;线索 / MQL 灌进来&lt;/text&gt;
+
+      &lt;!-- 核心 CRM --&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;218&quot; width=&quot;960&quot; height=&quot;132&quot; rx=&quot;12&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#b9aef0&quot; stroke-width=&quot;1.5&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;244&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;核心 · CRM（经营客户关系：这里才是「客户和商机」的主场）&lt;/text&gt;
+      &lt;rect x=&quot;60&quot; y=&quot;256&quot; width=&quot;212&quot; height=&quot;74&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;166&quot; y=&quot;280&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;销售自动化&lt;/text&gt;
+      &lt;text x=&quot;166&quot; y=&quot;299&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;线索→商机→报价→赢单&lt;/text&gt;
+      &lt;text x=&quot;166&quot; y=&quot;317&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;Sales Cloud / Dynamics Sales&lt;/text&gt;
+      &lt;rect x=&quot;284&quot; y=&quot;256&quot; width=&quot;212&quot; height=&quot;74&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;390&quot; y=&quot;280&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;营销与电商&lt;/text&gt;
+      &lt;text x=&quot;390&quot; y=&quot;299&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;活动、画像、B2B 商城&lt;/text&gt;
+      &lt;text x=&quot;390&quot; y=&quot;317&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;客户 360 视图&lt;/text&gt;
+      &lt;rect x=&quot;508&quot; y=&quot;256&quot; width=&quot;212&quot; height=&quot;74&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;614&quot; y=&quot;280&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;客户服务&lt;/text&gt;
+      &lt;text x=&quot;614&quot; y=&quot;299&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;工单、知识库、自助门户&lt;/text&gt;
+      &lt;text x=&quot;614&quot; y=&quot;317&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;Service Cloud / 现场服务&lt;/text&gt;
+      &lt;rect x=&quot;732&quot; y=&quot;256&quot; width=&quot;248&quot; height=&quot;74&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;856&quot; y=&quot;280&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;流程与集成平台&lt;/text&gt;
+      &lt;text x=&quot;856&quot; y=&quot;299&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;CPQ 报价、低代码、事件总线&lt;/text&gt;
+      &lt;text x=&quot;856&quot; y=&quot;317&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;中间件 / API 网关&lt;/text&gt;
+
+      &lt;path d=&quot;M520 350 L520 376&quot; stroke=&quot;#34a853&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar)&quot;/&gt;
+      &lt;text x=&quot;534&quot; y=&quot;368&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;赢单 / 订单 / 工单交出去&lt;/text&gt;
+
+      &lt;!-- 下游 --&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;380&quot; width=&quot;960&quot; height=&quot;104&quot; rx=&quot;12&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;406&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;下游 · 交付与记账层（价格、库存、订单、发票的真正主人）&lt;/text&gt;
+      &lt;rect x=&quot;60&quot; y=&quot;418&quot; width=&quot;212&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;166&quot; y=&quot;439&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;ERP&lt;/text&gt;
+      &lt;text x=&quot;166&quot; y=&quot;457&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;SAP / 用友 / 金蝶&lt;/text&gt;
+      &lt;rect x=&quot;284&quot; y=&quot;418&quot; width=&quot;212&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;390&quot; y=&quot;439&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;财务与开票&lt;/text&gt;
+      &lt;text x=&quot;390&quot; y=&quot;457&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;应收、信用、发票&lt;/text&gt;
+      &lt;rect x=&quot;508&quot; y=&quot;418&quot; width=&quot;212&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;614&quot; y=&quot;439&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;供应链与履约&lt;/text&gt;
+      &lt;text x=&quot;614&quot; y=&quot;457&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;WMS 仓储、物流、交期&lt;/text&gt;
+      &lt;rect x=&quot;732&quot; y=&quot;418&quot; width=&quot;248&quot; height=&quot;50&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;856&quot; y=&quot;439&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;生产制造&lt;/text&gt;
+      &lt;text x=&quot;856&quot; y=&quot;457&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;MES 排产、产能校验&lt;/text&gt;
+
+      &lt;!-- 横向 --&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;504&quot; width=&quot;960&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fff8ec&quot; stroke=&quot;#f5cf94&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;528&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot;&gt;横向 · 贯穿全链（不隶属任何一层，但谁都离不开）&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;550&quot; font-size=&quot;11&quot; fill=&quot;#8a5a1a&quot;&gt;① 主数据 / MDM：客户、物料、价格只有一个真相　② PLM 工程数据：可制造性、备件、数字孪生（西门子 × Salesforce 的新战场）&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;569&quot; font-size=&quot;11&quot; fill=&quot;#8a5a1a&quot;&gt;③ 数据平台 / BI：数据仓库、数据集市，把 CRM 与 ERP 的数据合起来看　④ 身份与权限：统一账号、单点登录&lt;/text&gt;
+
+      &lt;defs&gt;
+        &lt;marker id=&quot;ar&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
+          &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
+        &lt;/marker&gt;
+      &lt;/defs&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;从上往下四块就是一条价值链——最上面把陌生人变成线索，第二块 CRM 把线索变成客户和商机，第三块 ERP 把商机变成订单和钱，最下面那一条横贯全链。看两条箭头：&lt;b&gt;蓝色向下&lt;/b&gt;是线索进 CRM，&lt;b&gt;绿色向下&lt;/b&gt;是赢单后交给 ERP。记住一个判断：CRM 是「交互系统」，ERP 是「记录系统」，中间那层平台是桥。&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 2 数据主人 --&gt;
+&lt;div class=&quot;card&quot; id=&quot;c2&quot;&gt;
+  &lt;div class=&quot;card-head&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;谁是数据的主人：CRM 集成的第一性问题 &lt;span class=&quot;tag&quot;&gt;SoR&lt;/span&gt;&lt;/h2&gt;
+    &lt;p&gt;每个字段都要有唯一的主人（System of Record）。定不清主人，接口写得再漂亮也会对不上账。&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;svg viewBox=&quot;0 0 1040 560&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+    &lt;g font-family=&quot;-apple-system,PingFang SC,sans-serif&quot;&gt;
+      &lt;text x=&quot;40&quot; y=&quot;38&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;一个字段，一个主人：三根柱子，别混着住&lt;/text&gt;
+      &lt;text x=&quot;40&quot; y=&quot;60&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;行业通行口径——客户与商机归 CRM；价格、库存、订单、发票归 ERP；工程数据归 PLM&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;290&quot; rx=&quot;12&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;40&quot; rx=&quot;12&quot; fill=&quot;#5856d6&quot;/&gt;
+      &lt;text x=&quot;193&quot; y=&quot;111&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;CRM 是主人&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;152&quot; font-size=&quot;11.5&quot; fill=&quot;#5b3a9e&quot;&gt;· 客户账户（组织层面）&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;179&quot; font-size=&quot;11.5&quot; fill=&quot;#5b3a9e&quot;&gt;· 联系人、商机、阶段&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;206&quot; font-size=&quot;11.5&quot; fill=&quot;#5b3a9e&quot;&gt;· 报价单、活动记录&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;233&quot; font-size=&quot;11.5&quot; fill=&quot;#5b3a9e&quot;&gt;· 服务工单、客户 360&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;268&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;它能改，别人来读：&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;291&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;销售改商机阶段 → 事件通知 ERP&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;312&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;赢单是「事件」，不是一个状态值&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#c62828&quot;&gt;坑：把价格也存一份在 CRM&lt;/text&gt;
+
+      &lt;rect x=&quot;367&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;290&quot; rx=&quot;12&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;rect x=&quot;367&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;40&quot; rx=&quot;12&quot; fill=&quot;#34a853&quot;/&gt;
+      &lt;text x=&quot;520&quot; y=&quot;111&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;ERP 是主人&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;152&quot; font-size=&quot;11.5&quot; fill=&quot;#1d7a45&quot;&gt;· 物料、产品、库存&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;179&quot; font-size=&quot;11.5&quot; fill=&quot;#1d7a45&quot;&gt;· 价格条件、折扣阈值&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;206&quot; font-size=&quot;11.5&quot; fill=&quot;#1d7a45&quot;&gt;· 销售订单、发货&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;233&quot; font-size=&quot;11.5&quot; fill=&quot;#1d7a45&quot;&gt;· 发票、回款、信用额度&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;268&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;实时查，不复制：&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;291&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;报价时问 ERP 净价与可用量&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;312&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;MuleSoft 官方：S/4 是定价 SoR&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#c62828&quot;&gt;坑：复制一份价格，迟早漂移&lt;/text&gt;
+
+      &lt;rect x=&quot;694&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;290&quot; rx=&quot;12&quot; fill=&quot;#fff8ec&quot; stroke=&quot;#f5cf94&quot;/&gt;
+      &lt;rect x=&quot;694&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;40&quot; rx=&quot;12&quot; fill=&quot;#ff9500&quot;/&gt;
+      &lt;text x=&quot;847&quot; y=&quot;111&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;PLM / 工程是主人&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;152&quot; font-size=&quot;11.5&quot; fill=&quot;#a35a00&quot;&gt;· 产品结构、工程配置&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;179&quot; font-size=&quot;11.5&quot; fill=&quot;#a35a00&quot;&gt;· 可制造性、工艺路线&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;206&quot; font-size=&quot;11.5&quot; fill=&quot;#a35a00&quot;&gt;· 设备序列号、适配备件&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;233&quot; font-size=&quot;11.5&quot; fill=&quot;#a35a00&quot;&gt;· 数字孪生（Teamcenter）&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;268&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot;&gt;新战场：&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;291&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;销售只报「技术上成立且能造」&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;312&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;的升级方案（西门子 × Salesforce）&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#c62828&quot;&gt;坑：让销售凭记忆承诺配置&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;396&quot; width=&quot;960&quot; height=&quot;140&quot; rx=&quot;12&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;422&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;三件套，缺一个就会出乱子&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;450&quot; font-size=&quot;11.5&quot; fill=&quot;#0a58ca&quot;&gt;① 幂等：每条消息带事件 ID；重送一次不能建出两张订单&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;475&quot; font-size=&quot;11.5&quot; fill=&quot;#0a58ca&quot;&gt;② 双向 ID 回写：SAP 的订单号留在 Salesforce，Salesforce 的 ID 也留在 SAP，出事能互相追溯&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;500&quot; font-size=&quot;11.5&quot; fill=&quot;#0a58ca&quot;&gt;③ 定期对账：不只对笔数，还要对关键字段哈希与长期卡住失败的消息&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;524&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;官方文档依据：MuleSoft Accelerator for SAP（CIM 规范模型 / MDM 全局 ID）；SAP Sales Cloud V2 集成内容；微软 dual-write 映射文档&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;先读三根柱子的标题，把字段按颜色归位——紫色归 CRM、绿色归 ERP、橙色归 PLM。再看每根柱子下面那句「坑」，那三条是实施里最常犯的错。最下面蓝色框是三件套：幂等、双向 ID 回写、定期对账，少任何一件，跨系统的数据迟早对不上。&lt;b&gt;关键结论&lt;/b&gt;：CRM 集成的难题不是接口技术，是数据归属治理。&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 3 集成路线 --&gt;
+&lt;div class=&quot;card&quot; id=&quot;c3&quot;&gt;
+  &lt;div class=&quot;card-head&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;三条集成路线：厂商默认假设不同 &lt;span class=&quot;tag&quot;&gt;选型&lt;/span&gt;&lt;/h2&gt;
+    &lt;p&gt;同样是打通 CRM 和 ERP，三家厂商给出的路径不一样，一致性、许可、维护成本差很多。&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;svg viewBox=&quot;0 0 1040 560&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+    &lt;g font-family=&quot;-apple-system,PingFang SC,sans-serif&quot;&gt;
+      &lt;text x=&quot;40&quot; y=&quot;38&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;三条路：API-led / dual-write / 标准 iFlow&lt;/text&gt;
+      &lt;text x=&quot;40&quot; y=&quot;60&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;没有最好的，只有跟你的栈最搭的；差别在「谁当中心」和「一致性怎么保证」&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;342&quot; rx=&quot;12&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;46&quot; rx=&quot;12&quot; fill=&quot;#007aff&quot;/&gt;
+      &lt;text x=&quot;193&quot; y=&quot;104&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;Salesforce + MuleSoft&lt;/text&gt;
+      &lt;text x=&quot;193&quot; y=&quot;122&quot; font-size=&quot;10.5&quot; fill=&quot;#dbeafe&quot; text-anchor=&quot;middle&quot;&gt;API-led · 事件驱动&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;158&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;默认假设：&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;179&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;交互层要独立的 API 治理&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;206&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;怎么连：&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;227&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;S/4：OData / SOAP&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;247&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;ECC / 本地：IDoc、BAPI over RFC&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;267&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;本地 SAP 要 Cloud Connector + JCo&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;294&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;一致性：&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;315&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;最终一致；消息可重放、死信队列&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;342&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#c62828&quot;&gt;许可坑：&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;363&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;SAP Connector 需单独授权&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;383&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Flow 用 S/4 连接器另有附加许可&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;408&quot; font-size=&quot;10.5&quot; fill=&quot;#0a58ca&quot;&gt;适合：异构栈、有 API 治理诉求&lt;/text&gt;
+
+      &lt;rect x=&quot;367&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;342&quot; rx=&quot;12&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;rect x=&quot;367&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;46&quot; rx=&quot;12&quot; fill=&quot;#5856d6&quot;/&gt;
+      &lt;text x=&quot;520&quot; y=&quot;104&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;微软 Dynamics 365&lt;/text&gt;
+      &lt;text x=&quot;520&quot; y=&quot;122&quot; font-size=&quot;10.5&quot; fill=&quot;#e9e4ff&quot; text-anchor=&quot;middle&quot;&gt;dual-write · 双向实时&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;158&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;默认假设：&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;179&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Dataverse 是中心&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;206&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;怎么连：&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;227&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Dataverse ↔ F&amp;O 走 OData&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;247&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;官方称「紧耦合点对点」&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;267&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;映射插件校验后双向复制&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;294&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;一致性：&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;315&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;同步强一致：一步错，两边都不落库&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;342&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#c62828&quot;&gt;许可坑：&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;363&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;写受限表（如发票流程）用户要单独许可&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;383&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;高并发可评估异步 dual-write&lt;/text&gt;
+      &lt;text x=&quot;387&quot; y=&quot;408&quot; font-size=&quot;10.5&quot; fill=&quot;#5b3a9e&quot;&gt;适合：深度绑定微软栈&lt;/text&gt;
+
+      &lt;rect x=&quot;694&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;342&quot; rx=&quot;12&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;rect x=&quot;694&quot; y=&quot;84&quot; width=&quot;306&quot; height=&quot;46&quot; rx=&quot;12&quot; fill=&quot;#34a853&quot;/&gt;
+      &lt;text x=&quot;847&quot; y=&quot;104&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;SAP Sales Cloud V2&lt;/text&gt;
+      &lt;text x=&quot;847&quot; y=&quot;122&quot; font-size=&quot;10.5&quot; fill=&quot;#dcfce7&quot; text-anchor=&quot;middle&quot;&gt;标准 iFlow · 同源&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;158&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;默认假设：&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;179&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;ERP 是绝对中心&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;206&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;怎么连：&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;227&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Integration Suite 标准集成包&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;247&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;报价走 Simulate → Transfer 两步&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;267&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;SAP 自己维护更新包&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;294&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;一致性：&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;315&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Simulate 后改单，Transfer 会被禁用&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;342&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#c62828&quot;&gt;能力坑：&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;363&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;V2 不支持 S/4 Public Cloud 模拟转移&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;383&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;不传交期行、不回写交货/开票状态&lt;/text&gt;
+      &lt;text x=&quot;714&quot; y=&quot;408&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;适合：已在跑 SAP 的集团&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;446&quot; width=&quot;960&quot; height=&quot;92&quot; rx=&quot;12&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#ffc9c9&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;473&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#b71c1c&quot;&gt;别在 iFlow 里写死定制映射&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;498&quot; font-size=&quot;11&quot; fill=&quot;#b71c1c&quot;&gt;一旦在标准 iFlow 内部塞自定义逻辑，SAP 后续更新包就无法自动套用——定制应放到 side-by-side 扩展里，守住 clean core。&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;522&quot; font-size=&quot;11&quot; fill=&quot;#b71c1c&quot;&gt;同理：Salesforce Connected Apps 支持将在 Summer &#39;27 终止；2026-11-04 起 refresh token 闲置 30 天过期，存量集成要提前改造。&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;三栏各看四行——默认假设、怎么连、一致性、坑。要抓的差别是&lt;b&gt;一致性&lt;/b&gt;：MuleSoft 走最终一致（消息可重放），微软 dual-write 走同步强一致（一步错两边都不落库），SAP iFlow 是标准包跟随升级。红色框是通用忠告：在标准集成包里写死定制，会把厂商升级的路堵死。选型结论看你的栈：已经在跑 SAP 就优先 SAP 包；深度用微软就 dual-write；异构栈就必须上中间层。&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 4 订单旅程 --&gt;
+&lt;div class=&quot;card&quot; id=&quot;c4&quot;&gt;
+  &lt;div class=&quot;card-head&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;一条订单的旅程：从线索到回款，跨了几个系统 &lt;span class=&quot;tag&quot;&gt;LTC&lt;/span&gt;&lt;/h2&gt;
+    &lt;p&gt;把「上帝视角」落到一个具体订单上。这是 quote-to-cash（报价到现金）全链路，也是所有 CRM 集成项目的主战场。&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;svg viewBox=&quot;0 0 1040 600&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+    &lt;g font-family=&quot;-apple-system,PingFang SC,sans-serif&quot;&gt;
+      &lt;text x=&quot;40&quot; y=&quot;38&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;一笔生意要走完这八步，中途在三个系统间换乘&lt;/text&gt;
+      &lt;text x=&quot;40&quot; y=&quot;60&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;颜色代表此刻数据落在谁手里：紫=CRM，绿=ERP，蓝=中间层，橙=PLM/工程&lt;/text&gt;
+
+      &lt;line x1=&quot;120&quot; y1=&quot;130&quot; x2=&quot;920&quot; y2=&quot;130&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;3&quot; fill=&quot;none&quot;/&gt;
+      &lt;circle cx=&quot;120&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#5856d6&quot;/&gt;
+      &lt;circle cx=&quot;234&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#5856d6&quot;/&gt;
+      &lt;circle cx=&quot;348&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#007aff&quot;/&gt;
+      &lt;circle cx=&quot;462&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#ff9500&quot;/&gt;
+      &lt;circle cx=&quot;576&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#34a853&quot;/&gt;
+      &lt;circle cx=&quot;690&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#34a853&quot;/&gt;
+      &lt;circle cx=&quot;804&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#34a853&quot;/&gt;
+      &lt;circle cx=&quot;918&quot; cy=&quot;130&quot; r=&quot;9&quot; fill=&quot;#34a853&quot;/&gt;
+
+      &lt;text x=&quot;120&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;① 线索&lt;/text&gt;
+      &lt;text x=&quot;234&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;② 商机&lt;/text&gt;
+      &lt;text x=&quot;348&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;③ 报价&lt;/text&gt;
+      &lt;text x=&quot;462&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot; text-anchor=&quot;middle&quot;&gt;④ 可制造&lt;/text&gt;
+      &lt;text x=&quot;576&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;⑤ 赢单建单&lt;/text&gt;
+      &lt;text x=&quot;690&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;⑥ 排产发货&lt;/text&gt;
+      &lt;text x=&quot;804&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;⑦ 开票&lt;/text&gt;
+      &lt;text x=&quot;918&quot; y=&quot;112&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;⑧ 回款&lt;/text&gt;
+
+      &lt;rect x=&quot;60&quot; y=&quot;156&quot; width=&quot;200&quot; height=&quot;82&quot; rx=&quot;9&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;160&quot; y=&quot;180&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;营销 / 渠道&lt;/text&gt;
+      &lt;text x=&quot;160&quot; y=&quot;201&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;官网、广告、Marketo&lt;/text&gt;
+      &lt;text x=&quot;160&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;联想：Marketo 双向同步取 MQL&lt;/text&gt;
+
+      &lt;rect x=&quot;270&quot; y=&quot;156&quot; width=&quot;220&quot; height=&quot;82&quot; rx=&quot;9&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#b9aef0&quot;/&gt;
+      &lt;text x=&quot;380&quot; y=&quot;180&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot; text-anchor=&quot;middle&quot;&gt;CRM 里经营&lt;/text&gt;
+      &lt;text x=&quot;380&quot; y=&quot;201&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;分派、跟进、阶段推进&lt;/text&gt;
+      &lt;text x=&quot;380&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;赢单是「事件」不是状态&lt;/text&gt;
+
+      &lt;rect x=&quot;500&quot; y=&quot;156&quot; width=&quot;220&quot; height=&quot;82&quot; rx=&quot;9&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#a9cdf5&quot;/&gt;
+      &lt;text x=&quot;610&quot; y=&quot;180&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot; text-anchor=&quot;middle&quot;&gt;中间层实时查价&lt;/text&gt;
+      &lt;text x=&quot;610&quot; y=&quot;201&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;问 ERP 净价、库存、交期&lt;/text&gt;
+      &lt;text x=&quot;610&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;不复制，防价格漂移&lt;/text&gt;
+
+      &lt;rect x=&quot;730&quot; y=&quot;156&quot; width=&quot;250&quot; height=&quot;82&quot; rx=&quot;9&quot; fill=&quot;#fff8ec&quot; stroke=&quot;#f5cf94&quot;/&gt;
+      &lt;text x=&quot;855&quot; y=&quot;180&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot; text-anchor=&quot;middle&quot;&gt;工程校验（PLM）&lt;/text&gt;
+      &lt;text x=&quot;855&quot; y=&quot;201&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;技术上成立、可制造吗&lt;/text&gt;
+      &lt;text x=&quot;855&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;西门子：数字孪生进商机&lt;/text&gt;
+
+      &lt;rect x=&quot;60&quot; y=&quot;270&quot; width=&quot;460&quot; height=&quot;86&quot; rx=&quot;9&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;290&quot; y=&quot;296&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;赢单 → 在 ERP 自动生成销售订单&lt;/text&gt;
+      &lt;text x=&quot;290&quot; y=&quot;319&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;MuleSoft 官方用例：Salesforce closed-won 触发 S/4HANA 建单&lt;/text&gt;
+      &lt;text x=&quot;290&quot; y=&quot;340&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;SAP 标准包：Simulate 问价/可用性 → Transfer 才真正建单&lt;/text&gt;
+
+      &lt;rect x=&quot;540&quot; y=&quot;270&quot; width=&quot;440&quot; height=&quot;86&quot; rx=&quot;9&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#a9e5bb&quot;/&gt;
+      &lt;text x=&quot;760&quot; y=&quot;296&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot; text-anchor=&quot;middle&quot;&gt;订单号双向回写，全程可追溯&lt;/text&gt;
+      &lt;text x=&quot;760&quot; y=&quot;319&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;SAP 订单号留在 Salesforce；Salesforce ID 留在 SAP&lt;/text&gt;
+      &lt;text x=&quot;760&quot; y=&quot;340&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot; text-anchor=&quot;middle&quot;&gt;发货、开票状态再回流到客户 360&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;382&quot; width=&quot;960&quot; height=&quot;192&quot; rx=&quot;12&quot; fill=&quot;#fff8ec&quot; stroke=&quot;#f5cf94&quot;/&gt;
+      &lt;text x=&quot;60&quot; y=&quot;409&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot;&gt;真实数字：打通之后到底省了什么&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;436&quot; font-size=&quot;11.5&quot; fill=&quot;#8a5a1a&quot;&gt;· 某 35 条产线制造商（实施方口径）：产能前置校验后，逾期交付降 40%，报价到现金周期改善 25%（+96 小时前置预警）&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;461&quot; font-size=&quot;11.5&quot; fill=&quot;#8a5a1a&quot;&gt;· 迪拜某地产开发商（上线 8 个月、约 1200 套单位）：锁定房源从 4.5 天缩到 45 分钟，重复锁房从 3.2% 降到 0&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;486&quot; font-size=&quot;11.5&quot; fill=&quot;#8a5a1a&quot;&gt;· 美国某工业分销商（1 亿美元营收）：报价时实时查 D365 库存与价格，开票/订单录入错误从每月 42 次降到 5 次（-88%）&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;511&quot; font-size=&quot;11.5&quot; fill=&quot;#8a5a1a&quot;&gt;· 东泰五金（用友 U9 cloud 生态）：CRM 客户与销售订单实时进 U9，串起 PLM/SRM/MES/WMS 等 10 大系统、50+ 接口&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;542&quot; font-size=&quot;10.5&quot; fill=&quot;#b71c1c&quot;&gt;注：以上百分比均为厂商或实施方自述，未披露测量方法与对照组，不可外推为行业基准。&lt;/text&gt;
+      &lt;text x=&quot;60&quot; y=&quot;561&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;链路通用名：Lead-to-Cash（LTC）/ Quote-to-Cash（Q2C），是 CRM 项目的第一优先级场景。&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;先顺着时间轴从左往右读八步，注意圆点颜色在换——紫（CRM）→蓝（中间层）→橙（PLM）→绿（ERP），这就是「换乘」。重点是第③步：报价时不要抄一份价格到 CRM，而是实时问 ERP，这是防止价格漂移的关键。再看第⑤步：赢单要当成「事件」，自动触发 ERP 建单，而不是让人去两个系统里录两遍。最下面四个真实数字是效果参照，但请注意红字口径提醒。&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 5 真实案例 --&gt;
+&lt;div class=&quot;card&quot; id=&quot;c5&quot;&gt;
+  &lt;div class=&quot;card-head&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;真实案例对照：谁在什么位置，怎么打通 &lt;span class=&quot;tag&quot;&gt;案例&lt;/span&gt;&lt;/h2&gt;
+    &lt;p&gt;六个公开案例，按「架构类型」分组。看它们怎么划系统边界，而不只看效果数字。&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;svg viewBox=&quot;0 0 1040 620&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+    &lt;g font-family=&quot;-apple-system,PingFang SC,sans-serif&quot;&gt;
+      &lt;text x=&quot;40&quot; y=&quot;38&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;六个案例：不同起点，同一套原则&lt;/text&gt;
+      &lt;text x=&quot;40&quot; y=&quot;60&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;第一列是企业与起点，第二列是边界怎么划，第三列是公开披露的效果&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;84&quot; width=&quot;960&quot; height=&quot;34&quot; rx=&quot;7&quot; fill=&quot;#1f2937&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;106&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot;&gt;企业 / 起点&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;106&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot;&gt;架构动作（边界怎么划）&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;106&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot;&gt;公开效果&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;118&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#dbeafe&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;142&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;AT&amp;T Mobility&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;162&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;50+ 遗留系统&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;182&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;点对点脆弱连接&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;142&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Salesforce Customer 360 + MuleSoft&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;162&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;建 50+ 个 API 聚合成单一客户视图&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;182&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;复用率 75%，不再点对点&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;142&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;上市 12 个月 → 6 周&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;162&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;年省约 200 万工作小时&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;182&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;覆盖 9000 坐席 / 1.8 亿客户&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;198&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#f3f0ff&quot; stroke=&quot;#e9e4ff&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;222&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#5b3a9e&quot;&gt;联想 Lenovo&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;242&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;多个分散 Salesforce 实例&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;262&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;4 个地区、90 个流程&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;换 Dynamics 365 + Power Platform&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;242&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Marketo ↔ D365 双向同步取 MQL&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;262&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;再深度集成 SAP ERP&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;全球 70% 销售实时记录互动&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;242&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;系统更换未造成业务中断&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;262&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;微软官方口径&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;278&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#f2fff5&quot; stroke=&quot;#dcfce7&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;302&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#1d7a45&quot;&gt;可口可乐 HBC&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;322&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;28 国、7.5 亿消费者&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;老 CRM 用了 10 年以上&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;302&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;D365 Sales/Service + Customer Insights&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;322&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;经 Dataverse 与 SAP 集成&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;单一工作台看促销、库存&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;302&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;15 万家小企业客户线上下单&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;322&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;数字化营销跑到 21 个国家&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;342&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;未披露量化节省比例&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;358&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#fff8ec&quot; stroke=&quot;#fef3c7&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;382&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#a35a00&quot;&gt;ARNOLD Group&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;402&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;德国紧固件厂、约 1500 人&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;422&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;CRM 与 SAP 双向接口、重复录入&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;382&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;上云 D365，重划职责边界&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;402&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;成本/售价在 SAP 算，单向流入 D365&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;422&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;夜间批跑同步，消除重复录入&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;382&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;线索转化 19% → 78%&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;402&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;云上集成稳定性大幅提升&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;422&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;微软官方口径&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;438&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#eef6ff&quot; stroke=&quot;#dbeafe&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;462&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#0a58ca&quot;&gt;Enovos（卢森堡能源）&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;482&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;客户数据只在 SAP&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;502&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;经缓存访问、不实时&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;462&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;MuleSoft API-led Connectivity&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;482&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;SAP 与客户门户之间建双向 API&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;502&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Salesforce 与 SAP 实时同步&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;462&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;处理时间省 40%&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;482&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;数据准确性约 3 倍&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;502&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;实施方口径&lt;/text&gt;
+
+      &lt;rect x=&quot;40&quot; y=&quot;518&quot; width=&quot;960&quot; height=&quot;80&quot; rx=&quot;7&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#fee2e2&quot;/&gt;
+      &lt;text x=&quot;56&quot; y=&quot;542&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; fill=&quot;#b71c1c&quot;&gt;西门子 × Salesforce&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;562&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;每月 2500+ 条未筛选线索&lt;/text&gt;
+      &lt;text x=&quot;56&quot; y=&quot;582&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;工程知识与服务现场割裂&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;542&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;Agentforce ↔ Teamcenter SLM&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;562&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;数字孪生进销售/服务流程&lt;/text&gt;
+      &lt;text x=&quot;318&quot; y=&quot;582&quot; font-size=&quot;10.5&quot; fill=&quot;#334155&quot;&gt;智能体过滤、核验、路由线索&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;542&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;132 国 100% 入站线索响应&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;562&quot; font-size=&quot;10.5&quot; fill=&quot;#1d7a45&quot;&gt;服务 1.8 万名销售&lt;/text&gt;
+      &lt;text x=&quot;742&quot; y=&quot;582&quot; font-size=&quot;10.5&quot; fill=&quot;#6e6e73&quot;&gt;2026-09 官宣&lt;/text&gt;
+
+      &lt;text x=&quot;40&quot; y=&quot;614&quot; font-size=&quot;10.5&quot; fill=&quot;#b71c1c&quot;&gt;口径提醒：全部效果数字来自厂商客户故事或实施方公开案例页，多为自述、无对照组；引用时应注明来源，不能当行业基准。&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;按行读，每行三格：起点 → 边界怎么划 → 效果。重点看第二格，而不是第三格的数字——AT&amp;T 是「50 个系统收口成 API」，联想是「先换 CRM 再接 ERP」，ARNOLD 是「重划职责、改双向为单向」。你会发现一个规律：&lt;b&gt;做对的项目都在重新划分谁主什么数据&lt;/b&gt;，而不是买更多功能。最下面红字必须记住：这些百分比是厂商自述，不是可外推的行业基准。&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
+  svgs.forEach(function(svg){
+    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
+    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
+    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
+    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
+    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);
+    vp.appendChild(bar);
+    var scale=1,tx=0,ty=0,dragging=false,lastX=0,lastY=0;
+    var pointers={},pinch=null,zoomMode=false,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();});
+    svg.addEventListener(&#39;wheel&#39;,function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener(&#39;pointerdown&#39;,function(e){
+      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
+      lastType=e.pointerType;downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+      try{svg.setPointerCapture(e.pointerId);}catch(x){}
+      if(ids().length===1){dragging=true;lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);}
+      else if(ids().length===2){
+        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener(&#39;pointermove&#39;,function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;4)moved=true;
+      if(ids().length===2&amp;&amp;pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&amp;&amp;dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length&lt;2)pinch=null;
+      if(k.length===1){dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);}
+      else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
+    }
+    svg.addEventListener(&#39;pointerup&#39;,end);svg.addEventListener(&#39;pointercancel&#39;,end);
+    svg.addEventListener(&#39;click&#39;,function(){
+      if(lastType!==&#39;mouse&#39;||moved)return;
+      zoomMode=!zoomMode;vp.classList.toggle(&#39;zooming&#39;,zoomMode);
+    });
+    svg.addEventListener(&#39;dblclick&#39;,function(){scale=1;tx=0;ty=0;apply();});
+  });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" sandbox="allow-scripts" loading="lazy" style="height:1400px"></iframe></figure>
+  </div>
+</article>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先看清位置：四条链路，CRM 站在中间</a><a href="#sec-2" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-3" class="">二、桥上第一性问题：谁是数据的主人</a><a href="#sec-4" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-5" class="">三、桥怎么修：三条官方路线，默认假设各不相同</a><a href="#sec-6" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-7" class="">四、落到一笔订单：从线索到回款跨了几个系统</a><a href="#sec-8" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-9" class="">五、六个真实案例：它们做对的不是买功能</a><a href="#sec-10" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-11" class="">结语：上帝视角看到的其实是治理问题</a></div><div class="toc-group"><a href="#sec-12" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-13" class="">出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">上帝视角看 CRM · 五张图讲清上下游</a></div></nav>
+</div>
+</main>
+<div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
+  <div class="toc-backdrop" data-toc-close></div>
+  <div class="toc-panel">
+    <div class="toc-panel-head"><span>本页目录 · 14 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先看清位置：四条链路，CRM 站在中间</a><a href="#sec-2" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-3" class="">二、桥上第一性问题：谁是数据的主人</a><a href="#sec-4" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-5" class="">三、桥怎么修：三条官方路线，默认假设各不相同</a><a href="#sec-6" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-7" class="">四、落到一笔订单：从线索到回款跨了几个系统</a><a href="#sec-8" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-9" class="">五、六个真实案例：它们做对的不是买功能</a><a href="#sec-10" class="lv3">怎么看这张图</a></div><div class="toc-group"><a href="#sec-11" class="">结语：上帝视角看到的其实是治理问题</a></div><div class="toc-group"><a href="#sec-12" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-13" class="">出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">上帝视角看 CRM · 五张图讲清上下游</a></div></nav>
+  </div>
+</div>
+
+<script>
+(function(){
+  var fab = document.getElementById('toc-fab');
+  var sheet = document.getElementById('toc-sheet');
+
+  function openSheet(){
+    if (!sheet) return;
+    sheet.classList.add('on');
+    fab.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet(){
+    if (!sheet || !sheet.classList.contains('on')) return;
+    sheet.classList.remove('on');
+    fab.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+  }
+
+  if (fab && sheet) {
+    fab.addEventListener('click', openSheet);
+    sheet.addEventListener('click', function(e){
+      if (e.target.closest('[data-toc-close]') || e.target.closest('a')) closeSheet();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeSheet();
+    });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (!links.length) return;
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(e){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      e.preventDefault();
+      closeSheet();
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      if (history.replaceState) history.replaceState(null, '', a.getAttribute('href'));
+    });
+  });
+  function update(){
+    var y = window.scrollY + 90, idx = 0;
+    for (var i=0;i<targets.length;i++){ if (targets[i] && targets[i].getBoundingClientRect().top + window.scrollY <= y) idx = i; }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+<script>
+(function(){
+  function fallbackCopy(text, done){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-2000px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    }else{ fallbackCopy(text, done); }
+  }
+  [].forEach.call(document.querySelectorAll('.code-block'), function(block){
+    var pre=block.querySelector('pre');
+    var toggle=block.querySelector('.code-toggle');
+    var copy=block.querySelector('.code-copy');
+    var label=block.getAttribute('data-expand-label')||'展开全部';
+    // 行数够长但实际没超高，就不必折叠，免得短代码也顶着「展开」
+    if(block.classList.contains('is-collapsed') && pre && pre.scrollHeight<=340){
+      block.classList.remove('is-collapsed');
+      if(toggle){ toggle.parentNode.removeChild(toggle); toggle=null; }
+    }
+    if(toggle){
+      toggle.addEventListener('click', function(){
+        var collapsed=block.classList.toggle('is-collapsed');
+        toggle.textContent = collapsed ? label : '收起';
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    }
+    if(copy){
+      copy.addEventListener('click', function(){
+        var code=block.querySelector('code');
+        copyText(code ? code.textContent : '', function(){
+          copy.textContent='已复制';
+          copy.classList.add('done');
+          setTimeout(function(){ copy.textContent='复制'; copy.classList.remove('done'); }, 1600);
+        });
+      });
+    }
+  });
+})();
+</script>
+<div class="modal-overlay" id="imgModal" role="dialog" aria-modal="true" aria-label="嵌入内容预览">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">嵌入内容</span>
+      <button type="button" class="modal-btn modal-landscape" data-modal-landscape>横屏查看</button>
+      <button type="button" class="modal-btn" data-modal-newtab>新标签页打开</button>
+      <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+  </div>
+  <div class="land-tools">
+    <button type="button" data-modal-landscape>退出横屏</button>
+    <button type="button" data-modal-close aria-label="关闭">×</button>
+  </div>
+  <div class="rotate-hint" data-rotate-hint aria-hidden="true">
+    <div class="rh-icon">▭↻</div>
+    <div class="rh-title">请旋转手机至横屏</div>
+    <div class="rh-sub">图会自动铺满屏幕，看得更清楚</div>
+  </div>
+</div>
+<script>
+
+(function(){
+  var overlay = document.getElementById('imgModal');
+  if (!overlay) return;
+  var frame = overlay.querySelector('iframe');
+  var titleEl = overlay.querySelector('.modal-title');
+  var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
+  var hint = overlay.querySelector('[data-rotate-hint]');
+  var currentUrl = '';
+  var hintTimer = null;
+
+  function showHint(){
+    if (!hint) return;
+    hint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 4000);
+  }
+  function hideHint(){
+    if (hint) hint.classList.remove('show');
+  }
+  function isFullscreen(){
+    return document.fullscreenElement === overlay || document.webkitFullscreenElement === overlay;
+  }
+  function orient(){
+    return window.screen && (window.screen.orientation || window.screen.mozOrientation);
+  }
+  function enterLandscape(){
+    overlay.classList.add('landscape-mode');
+    if (landBtn) landBtn.textContent = '退出横屏';
+    /* 真全屏：Android Chrome / Edge 支持，iPhone Safari 会静默失败 */
+    var req = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+    if (req) {
+      try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
+    }
+    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
+    var o = orient(), locked = false;
+    if (o && o.lock) {
+      try {
+        var p = o.lock('landscape');
+        if (p && typeof p.then === 'function') {
+          p.then(function(){ locked = true; hideHint(); }).catch(function(){ showHint(); });
+        } else { locked = true; }
+      } catch(e){}
+    }
+    if (!locked) setTimeout(function(){
+      if (overlay.classList.contains('landscape-mode') && window.innerWidth < window.innerHeight) showHint();
+    }, 350);
+  }
+  function exitLandscape(){
+    if (!overlay.classList.contains('landscape-mode')) return;
+    overlay.classList.remove('landscape-mode');
+    hideHint();
+    if (landBtn) landBtn.textContent = '横屏查看';
+    var o = orient();
+    if (o && o.unlock) { try { o.unlock(); } catch(e){} }
+    if (isFullscreen()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { Promise.resolve(ex.call(document)).catch(function(){}); } catch(e){} }
+    }
+  }
+  window.addEventListener('resize', function(){
+    if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
+  });
+
+  function open(src, doc, title){
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = src || '';
+    frame.removeAttribute('srcdoc');
+    if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
+    else frame.src = src || 'about:blank';
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    exitLandscape();
+    overlay.classList.remove('open');
+    frame.removeAttribute('srcdoc');
+    frame.src = 'about:blank';
+    currentUrl = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.embed-open');
+    if (btn){
+      e.preventDefault();
+      var fig = btn.closest('.embed-figure');
+      var srcFrame = fig ? fig.querySelector('iframe') : null;
+      if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
+        open('', srcFrame.getAttribute('srcdoc'), btn.getAttribute('data-modal-title'));
+      } else {
+        open(btn.getAttribute('data-modal-src'), null, btn.getAttribute('data-modal-title'));
+      }
+      return;
+    }
+    if (e.target.closest('[data-modal-landscape]')){
+      e.preventDefault();
+      if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
+      return;
+    }
+    if (e.target.closest('[data-modal-newtab]')){
+      if (frame.hasAttribute('srcdoc')){
+        var blob = new Blob([frame.getAttribute('srcdoc')], {type:'text/html'});
+        window.open(URL.createObjectURL(blob), '_blank');
+      } else if (currentUrl){ window.open(currentUrl, '_blank'); }
+      return;
+    }
+    if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
+  });
+})();
+</script>
+
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="切换显示模式" aria-haspopup="true" aria-expanded="false" title="显示模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></button>
+<div class="theme-menu" id="themeMenu" role="menu" aria-label="显示模式">
+  <button type="button" data-mode="normal" role="menuitemradio" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><span>默认</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="eye" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg><span>护眼</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="parchment" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 0-2 2v10"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>羊皮纸</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="dark" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg><span>深色</span><i class="tick">✓</i></button>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('themeToggle'), menu=document.getElementById('themeMenu');
+  if(!btn||!menu) return;
+  var root=document.documentElement;
+  function current(){ return root.getAttribute('data-mode')||'normal'; }
+  function sync(){
+    var m=current();
+    [].forEach.call(menu.querySelectorAll('button[data-mode]'), function(b){
+      var on=b.getAttribute('data-mode')===m;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-checked',on?'true':'false');
+    });
+    var names={normal:'默认',eye:'护眼',parchment:'羊皮纸',dark:'深色'};
+    btn.setAttribute('title','显示模式：'+(names[m]||'默认'));
+  }
+  function setMode(m){
+    if(m==='normal') root.removeAttribute('data-mode'); else root.setAttribute('data-mode',m);
+    try{ localStorage.setItem('blog-theme-mode',m); localStorage.removeItem('blog-eye-care'); }catch(e){}
+    sync();
+  }
+  function close(){ menu.classList.remove('on'); btn.setAttribute('aria-expanded','false'); }
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=!menu.classList.contains('on');
+    menu.classList.toggle('on',open);
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  menu.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-mode]'); if(!b) return;
+    setMode(b.getAttribute('data-mode')); close();
+  });
+  document.addEventListener('click',function(e){ if(!menu.contains(e.target)&&e.target!==btn) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  sync();
+})();
+</script>
+</body>
+</html>
