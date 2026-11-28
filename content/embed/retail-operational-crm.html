@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零售操作型CRM · 四张图讲清它是什么</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#0a3d91,#2f63e1 52%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,80,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#efefff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>银行的零售操作型 CRM 到底是什么</h1>
+  <p>管人不管钱，是手脚不是大脑。四张图：三类CRM分工、客户单一视图、客户经理的一天、产生背景与重要性。</p>
+</div>
+<div class="hint"><span><b>单击图</b> 进入缩放</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>拖拽</b> 平移</span><span><b>双击</b> 复位</span></div>
+<div class="nav">
+  <a href="#c1">三类CRM分工</a><a href="#c2">客户单一视图</a><a href="#c3">客户经理的一天</a><a href="#c4">背景与重要性</a>
+</div>
+
+<div class="card" id="c1">
+  <div class="card-head">
+    <h2><span class="num">1</span>三类 CRM 分工：手脚、大脑、神经 <span class="tag">定位</span></h2>
+    <p>CRM 按功能分三类。操作型是把一线干活规范化的「手脚」，分析型是做洞察的「大脑」，协作型是打通渠道的「神经」。零售操作型 CRM 就在手脚这一格。</p>
+  </div>
+  <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">CRM 三类：先认清「它管哪一段」</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">操作型在客户现场干活，分析型在后台算账，协作型在中间传话。三者配合，不是三选一。</text>
+
+      <g>
+        <rect x="40" y="96" width="310" height="330" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.2"/>
+        <rect x="40" y="96" width="310" height="46" rx="14" fill="#185fa5"/>
+        <text x="195" y="124" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">操作型 Operational</text>
+        <circle cx="90" cy="176" r="18" fill="#185fa5"/>
+        <text x="90" y="181" font-size="13" text-anchor="middle" fill="#fff">手脚</text>
+        <text x="62" y="222" font-size="12.5" fill="#334155">让一线把活干规范：</text>
+        <text x="62" y="250" font-size="12.5" fill="#334155">· 客户管理 · 跟进记录</text>
+        <text x="62" y="276" font-size="12.5" fill="#334155">· 营销活动 · 服务处理</text>
+        <text x="62" y="302" font-size="12.5" fill="#334155">· 商机追踪 · 绩效考核</text>
+        <line x1="62" y1="322" x2="328" y2="322" stroke="#185fa5" stroke-width=".6"/>
+        <text x="62" y="350" font-size="12" font-weight="700" fill="#0c447c">用户：客户经理、理财经理</text>
+        <text x="62" y="378" font-size="12" font-weight="700" fill="#0c447c">比喻：手脚（动手干活）</text>
+        <text x="62" y="408" font-size="11.5" fill="#185fa5">★ 本篇讲的就是这一格</text>
+      </g>
+
+      <g>
+        <rect x="365" y="96" width="310" height="330" rx="14" fill="#eaf3de" stroke="#3b6d11" stroke-width="1"/>
+        <rect x="365" y="96" width="310" height="46" rx="14" fill="#3b6d11"/>
+        <text x="520" y="124" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">分析型 Analytical</text>
+        <circle cx="415" cy="176" r="18" fill="#3b6d11"/>
+        <text x="415" y="181" font-size="13" text-anchor="middle" fill="#fff">大脑</text>
+        <text x="387" y="222" font-size="12.5" fill="#334155">挖数据做洞察：</text>
+        <text x="387" y="250" font-size="12.5" fill="#334155">· 客户画像 · 价值评分</text>
+        <text x="387" y="276" font-size="12.5" fill="#334155">· 流失预测 · 产品推荐</text>
+        <text x="387" y="302" font-size="12.5" fill="#334155">· 数据仓库 · 数据挖掘</text>
+        <line x1="387" y1="322" x2="653" y2="322" stroke="#3b6d11" stroke-width=".6"/>
+        <text x="387" y="350" font-size="12" font-weight="700" fill="#173404">用户：管理层、数据分析师</text>
+        <text x="387" y="378" font-size="12" font-weight="700" fill="#173404">比喻：大脑（动脑分析）</text>
+      </g>
+
+      <g>
+        <rect x="690" y="96" width="310" height="330" rx="14" fill="#f1efe8" stroke="#5f5e5a" stroke-width="1"/>
+        <rect x="690" y="96" width="310" height="46" rx="14" fill="#5f5e5a"/>
+        <text x="845" y="124" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">协作型 Collaborative</text>
+        <circle cx="740" cy="176" r="18" fill="#5f5e5a"/>
+        <text x="740" y="181" font-size="13" text-anchor="middle" fill="#fff">神经</text>
+        <text x="712" y="222" font-size="12.5" fill="#334155">打通渠道信息：</text>
+        <text x="712" y="250" font-size="12.5" fill="#334155">· 电话 · 网点 · App</text>
+        <text x="712" y="276" font-size="12.5" fill="#334155">· 服务记录互通</text>
+        <text x="712" y="302" font-size="12.5" fill="#334155">· 一致连贯的体验</text>
+        <line x1="712" y1="322" x2="978" y2="322" stroke="#5f5e5a" stroke-width=".6"/>
+        <text x="712" y="350" font-size="12" font-weight="700" fill="#2c2c2a">用户：客服、全渠道</text>
+        <text x="712" y="378" font-size="12" font-weight="700" fill="#2c2c2a">比喻：神经（传递信息）</text>
+      </g>
+
+      <rect x="40" y="456" width="960" height="126" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="64" y="488" font-size="14" font-weight="700" fill="#1d1d1f">一句话记住</text>
+      <text x="64" y="518" font-size="13" fill="#334155">零售操作型 CRM = 给零售条线一线人员用的「作战系统」，管的是「怎么服务客户」这个执行过程。</text>
+      <text x="64" y="548" font-size="13" fill="#334155">它管的是人（客户关系），不是钱（账务核算）——后者是核心系统的活。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>先看三张卡片顶部的比喻——手脚 / 大脑 / 神经。操作型在「手脚」这一格，是一线人员的工具，不是老板看报表的仪表盘，也不是后台算模型的引擎。记住「管人不管钱」这条边界。</div>
+</div>
+
+<div class="card" id="c2">
+  <div class="card-head">
+    <h2><span class="num">2</span>客户单一视图：把破碎的张三拼成完整的人 <span class="tag">核心能力</span></h2>
+    <p>早年的银行看见的是一个个账户，不是完整的人。操作型 CRM 通过 ECIF 把散落各系统的账号拼成唯一客户号，形成单一视图——这是「以客户为中心」的地基。</p>
+  </div>
+  <svg viewBox="0 0 1040 640" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="arc2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#185fa5"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">以账户为中心 → 以客户为中心</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">同一个客户在不同系统里是不同账号，ECIF 把它们合并成唯一客户号。</text>
+
+      <text x="40" y="100" font-size="13" font-weight="700" fill="#a32d2d">过去：一个客户，三副面孔（账是清楚的，人是模糊的）</text>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="60" y="118" width="220" height="70" rx="10" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+        <text x="170" y="146" fill="#501313">储蓄系统</text><text x="170" y="170" font-size="11.5" fill="#a32d2d">账号 6222…01</text>
+        <rect x="300" y="118" width="220" height="70" rx="10" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+        <text x="410" y="146" fill="#501313">信用卡系统</text><text x="410" y="170" font-size="11.5" fill="#a32d2d">卡号 5187…02</text>
+        <rect x="540" y="118" width="220" height="70" rx="10" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+        <text x="650" y="146" fill="#501313">理财系统</text><text x="650" y="170" font-size="11.5" fill="#a32d2d">客户 ID 003…03</text>
+        <text x="800" y="150" font-size="13" fill="#a32d2d" text-anchor="start">三个身份</text>
+        <text x="800" y="172" font-size="13" fill="#a32d2d" text-anchor="start">拼不到一起</text>
+      </g>
+
+      <line x1="520" y1="196" x2="520" y2="230" stroke="#185fa5" stroke-width="2" marker-end="url(#arc2)"/>
+      <rect x="380" y="234" width="280" height="56" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="520" y="256" font-size="14" font-weight="700" text-anchor="middle" fill="#0c447c">ECIF 企业级客户信息整合</text>
+      <text x="520" y="278" font-size="11.5" text-anchor="middle" fill="#185fa5">用身份证号等关键键，合并成唯一客户号</text>
+
+      <line x1="520" y1="290" x2="520" y2="324" stroke="#185fa5" stroke-width="2" marker-end="url(#arc2)"/>
+
+      <text x="40" y="350" font-size="13" font-weight="700" fill="#1d9e75">现在：一个完整的人（客户单一视图）</text>
+      <rect x="300" y="366" width="440" height="216" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <circle cx="360" cy="410" r="22" fill="#1d9e75"/>
+      <text x="360" y="415" font-size="14" text-anchor="middle" fill="#fff">张</text>
+      <text x="396" y="408" font-size="15" font-weight="700" fill="#04342c">张三 · 唯一客户号</text>
+      <text x="396" y="428" font-size="11.5" fill="#0f6e56">一个完整的客户，不再破碎</text>
+      <line x1="322" y1="446" x2="718" y2="446" stroke="#1d9e75" stroke-width=".6"/>
+      <text x="322" y="476" font-size="12.5" fill="#334155">· 储蓄：日均资产 50 万</text>
+      <text x="322" y="502" font-size="12.5" fill="#334155">· 信用卡：年消费 12 万，无逾期</text>
+      <text x="322" y="528" font-size="12.5" fill="#334155">· 理财：持有 2 只产品，明日到期</text>
+      <text x="322" y="554" font-size="12.5" fill="#334155">· 渠道：手机银行活跃，网点办过房贷</text>
+
+      <rect x="770" y="400" width="230" height="150" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="885" y="432" font-size="13" font-weight="700" text-anchor="middle" fill="#04342c">这才是「以客户为中心」的地基</text>
+      <text x="885" y="462" font-size="12" text-anchor="middle" fill="#334155">看得清一个人，</text>
+      <text x="885" y="486" font-size="12" text-anchor="middle" fill="#334155">才谈得上经营他。</text>
+      <text x="885" y="518" font-size="11.5" text-anchor="middle" fill="#0f6e56">数据大集中让这件事成为可能</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>从上往下读。上半部分是「过去」——同一个客户的三个身份拼不到一起；中间 ECIF 是关键一步，把三个账号合并成唯一客户号；下半部分是「现在」的完整视图。记住：账是清楚的，人是模糊的——CRM 就是来把「人」拼完整的。</div>
+</div>
+
+<div class="card" id="c3">
+  <div class="card-head">
+    <h2><span class="num">3</span>客户经理的一天：从提醒到记录的闭环 <span class="tag">场景</span></h2>
+    <p>没有 CRM，客户信息在个人笔记本里，人走关系就断。有了 CRM，工作台每天弹出任务，每次接触都沉淀下来，让下一次更聪明。</p>
+  </div>
+  <svg viewBox="0 0 1040 680" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="arc3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#185fa5"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">客户经理小张的一天：操作型 CRM 的闭环</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">从系统提醒开始，到客户接触、系统记录、沉淀视图，再支撑下一次行动。</text>
+
+      <g>
+        <rect x="40" y="92" width="440" height="200" rx="12" fill="#f1efe8" stroke="#5f5e5a" stroke-width="1"/>
+        <text x="62" y="122" font-size="14" font-weight="700" fill="#2c2c2a">没有 CRM：全靠笔记和记性</text>
+        <text x="62" y="152" font-size="12.5" fill="#334155">· 客户信息在 Excel / 笔记本里</text>
+        <text x="62" y="180" font-size="12.5" fill="#334155">· 谁理财到期、谁生日，靠自己记</text>
+        <text x="62" y="208" font-size="12.5" fill="#334155">· 请假了客户就没人跟</text>
+        <text x="62" y="236" font-size="12.5" font-weight="700" fill="#a32d2d">· 离职了，客户关系跟着消失</text>
+        <text x="62" y="266" font-size="11.5" fill="#5f5e5a">行长想知道做了多少？只能开会口头问</text>
+      </g>
+
+      <g>
+        <rect x="500" y="92" width="500" height="200" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.2"/>
+        <text x="522" y="122" font-size="14" font-weight="700" fill="#0c447c">有 CRM：工作台弹出今天的清单</text>
+        <text x="522" y="152" font-size="12.5" fill="#334155">· 3 位客户理财明天到期 → 提醒续投</text>
+        <text x="522" y="180" font-size="12.5" fill="#334155">· 5 位客户本周生日 → 安排回访</text>
+        <text x="522" y="208" font-size="12.5" fill="#334155">· 2 条商机到关键节点 → 该推进了</text>
+        <text x="522" y="236" font-size="12.5" fill="#334155">· 1 条投诉待处理 → 今天回访确认</text>
+        <text x="522" y="266" font-size="11.5" font-weight="700" fill="#185fa5">打开工作台，今天该干什么一目了然</text>
+      </g>
+
+      <text x="40" y="330" font-size="14" font-weight="700" fill="#1d1d1f">每次接触都进系统，沉淀成闭环</text>
+
+      <g>
+        <rect x="40" y="352" width="200" height="110" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <text x="140" y="386" font-size="14" font-weight="700" text-anchor="middle" fill="#0c447c">① 系统提醒</text>
+        <text x="140" y="414" font-size="12" text-anchor="middle" fill="#334155">该联系谁</text>
+        <text x="140" y="438" font-size="12" text-anchor="middle" fill="#334155">该做什么</text>
+      </g>
+      <line x1="244" y1="407" x2="292" y2="407" stroke="#185fa5" stroke-width="1.8" marker-end="url(#arc3)"/>
+
+      <g>
+        <rect x="296" y="352" width="200" height="110" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <text x="396" y="386" font-size="14" font-weight="700" text-anchor="middle" fill="#0c447c">② 联系客户</text>
+        <text x="396" y="414" font-size="12" text-anchor="middle" fill="#334155">电话 / 上门</text>
+        <text x="396" y="438" font-size="12" text-anchor="middle" fill="#334155">厅堂 / 微信</text>
+      </g>
+      <line x1="500" y1="407" x2="548" y2="407" stroke="#185fa5" stroke-width="1.8" marker-end="url(#arc3)"/>
+
+      <g>
+        <rect x="552" y="352" width="200" height="110" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <text x="652" y="386" font-size="14" font-weight="700" text-anchor="middle" fill="#0c447c">③ 系统记录</text>
+        <text x="652" y="414" font-size="12" text-anchor="middle" fill="#334155">聊了什么</text>
+        <text x="652" y="438" font-size="12" text-anchor="middle" fill="#334155">什么意向</text>
+      </g>
+      <line x1="756" y1="407" x2="804" y2="407" stroke="#185fa5" stroke-width="1.8" marker-end="url(#arc3)"/>
+
+      <g>
+        <rect x="808" y="352" width="192" height="110" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+        <text x="904" y="386" font-size="14" font-weight="700" text-anchor="middle" fill="#04342c">④ 沉淀视图</text>
+        <text x="904" y="414" font-size="12" text-anchor="middle" fill="#334155">客户单一视图</text>
+        <text x="904" y="438" font-size="12" text-anchor="middle" fill="#334155">越来越完整</text>
+      </g>
+
+      <path d="M904 466 Q904 500 520 500 Q140 500 140 466" fill="none" stroke="#1d9e75" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arc3)"/>
+      <text x="520" y="522" font-size="12" text-anchor="middle" fill="#0f6e56">沉淀的视图，反过来让下一次提醒更准、行动更聪明</text>
+
+      <rect x="40" y="546" width="960" height="104" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="64" y="578" font-size="14" font-weight="700" fill="#1d1d1f">这就是「操作型」的意义</text>
+      <text x="64" y="608" font-size="12.5" fill="#334155">不只是记流水账——让一线的每个动作都规范、可追溯、能复用。客户关系从「个人资产」变成「银行资产」。</text>
+      <text x="64" y="634" font-size="12.5" fill="#334155">常见模块：工作台 / 客户管理 / 客户服务 / 产品管理 / 营销管理 / 绩效考核 / 报表管理。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>先对比上面左右两块——没有 CRM 是「笔记和记性」，有 CRM 是「工作台清单」。再看下面四个方框的闭环：提醒 → 联系 → 记录 → 沉淀，最后虚线箭头绕回起点。重点看那条虚线：每一次客户接触都让下一次更聪明，这就是操作型 CRM 的核心价值。</div>
+</div>
+
+<div class="card" id="c4">
+  <div class="card-head">
+    <h2><span class="num">4</span>产生背景与重要性：为什么它被推上舞台 <span class="tag">全景</span></h2>
+    <p>理念要转、竞争逼迫、技术就绪——三股力量交汇催生了操作型 CRM。而它的重要性，最终体现在「手脚与大脑」的数据闭环里。</p>
+  </div>
+  <svg viewBox="0 0 1040 700" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="arc4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#185fa5"/></marker>
+        <marker id="arc4g" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1d9e75"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">上半：为什么会产生　下半：为什么重要</text>
+
+      <text x="40" y="72" font-size="12.5" font-weight="700" fill="#a32d2d">三股力量（前两个是「想做」，第三个是「能做」）</text>
+
+      <g>
+        <rect x="40" y="88" width="290" height="120" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+        <text x="185" y="118" font-size="13.5" font-weight="700" text-anchor="middle" fill="#501313">① 经营理念变了</text>
+        <text x="185" y="146" font-size="12" text-anchor="middle" fill="#334155">从「以账户为中心」</text>
+        <text x="185" y="170" font-size="12" text-anchor="middle" fill="#334155">转向「以客户为中心」</text>
+        <text x="185" y="192" font-size="11" text-anchor="middle" fill="#a32d2d">想做 · 根本动力</text>
+      </g>
+      <g>
+        <rect x="350" y="88" width="290" height="120" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+        <text x="495" y="118" font-size="13.5" font-weight="700" text-anchor="middle" fill="#501313">② 竞争逼的</text>
+        <text x="495" y="146" font-size="12" text-anchor="middle" fill="#334155">利率市场化压利差</text>
+        <text x="495" y="170" font-size="12" text-anchor="middle" fill="#334155">互联网金融抢客户</text>
+        <text x="495" y="192" font-size="11" text-anchor="middle" fill="#a32d2d">想做 · 外部倒逼</text>
+      </g>
+      <g>
+        <rect x="660" y="88" width="340" height="120" rx="12" fill="#eaf3de" stroke="#3b6d11" stroke-width="1"/>
+        <text x="830" y="118" font-size="13.5" font-weight="700" text-anchor="middle" fill="#173404">③ 技术就绪</text>
+        <text x="830" y="146" font-size="12" text-anchor="middle" fill="#334155">数据大集中：把散落的数据收拢</text>
+        <text x="830" y="170" font-size="12" text-anchor="middle" fill="#334155">才有条件拼出完整客户</text>
+        <text x="830" y="192" font-size="11" text-anchor="middle" fill="#3b6d11">能做 · 技术前提</text>
+      </g>
+
+      <line x1="185" y1="208" x2="480" y2="244" stroke="#185fa5" stroke-width="1.5" marker-end="url(#arc4)"/>
+      <line x1="495" y1="208" x2="520" y2="244" stroke="#185fa5" stroke-width="1.5" marker-end="url(#arc4)"/>
+      <line x1="830" y1="208" x2="560" y2="244" stroke="#185fa5" stroke-width="1.5" marker-end="url(#arc4)"/>
+
+      <rect x="380" y="250" width="280" height="52" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="520" y="282" font-size="15" font-weight="700" text-anchor="middle" fill="#0c447c">零售操作型 CRM 登场</text>
+
+      <line x1="520" y1="302" x2="520" y2="338" stroke="#1d9e75" stroke-width="1.8" marker-end="url(#arc4g)"/>
+
+      <text x="40" y="360" font-size="13" font-weight="700" fill="#1d9e75">重要性：手脚与大脑的闭环（银行客户经营体系）</text>
+
+      <g>
+        <rect x="40" y="376" width="380" height="150" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.2"/>
+        <text x="230" y="408" font-size="14" font-weight="700" text-anchor="middle" fill="#0c447c">操作型 CRM（手脚）</text>
+        <text x="230" y="438" font-size="12" text-anchor="middle" fill="#334155">一线规范服务、记录每次接触</text>
+        <text x="230" y="466" font-size="12" text-anchor="middle" fill="#334155">把客户关系变成银行资产</text>
+        <text x="230" y="494" font-size="12" text-anchor="middle" fill="#334155">沉淀数据 → 喂给大脑</text>
+        <text x="230" y="516" font-size="11.5" text-anchor="middle" fill="#185fa5">数据入口 + 执行末端</text>
+      </g>
+
+      <line x1="424" y1="430" x2="608" y2="430" stroke="#1d9e75" stroke-width="2" marker-end="url(#arc4g)"/>
+      <text x="516" y="420" font-size="11" text-anchor="middle" fill="#0f6e56">数据</text>
+      <line x1="608" y1="472" x2="424" y2="472" stroke="#185fa5" stroke-width="2" marker-end="url(#arc4)"/>
+      <text x="516" y="490" font-size="11" text-anchor="middle" fill="#185fa5">策略</text>
+
+      <g>
+        <rect x="612" y="376" width="388" height="150" rx="12" fill="#eaf3de" stroke="#3b6d11" stroke-width="1.2"/>
+        <text x="806" y="408" font-size="14" font-weight="700" text-anchor="middle" fill="#173404">分析型 CRM（大脑）</text>
+        <text x="806" y="438" font-size="12" text-anchor="middle" fill="#334155">客户画像、价值评分、流失预测</text>
+        <text x="806" y="466" font-size="12" text-anchor="middle" fill="#334155">算出「该重点经营谁、推什么」</text>
+        <text x="806" y="494" font-size="12" text-anchor="middle" fill="#334155">结论回灌到一线任务清单</text>
+        <text x="806" y="516" font-size="11.5" text-anchor="middle" fill="#3b6d11">没有手脚喂数据，大脑无米之炊</text>
+      </g>
+
+      <rect x="40" y="552" width="960" height="122" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="64" y="584" font-size="14" font-weight="700" fill="#1d1d1f">三句话讲透价值</text>
+      <text x="64" y="614" font-size="12.5" fill="#334155">1 · 把客户关系从「个人资产」变成「银行资产」——人走关系不断。</text>
+      <text x="64" y="640" font-size="12.5" fill="#334155">2 · 让「以客户为中心」从口号变成可执行的动作——单一视图 + 主动提醒 + 精准营销。</text>
+      <text x="64" y="666" font-size="12.5" fill="#334155">3 · 它是分析型 CRM 的数据入口——手脚不动，大脑空转。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>上半部分三条箭头汇到「零售操作型 CRM 登场」——前两条（理念、竞争）是「想做」，第三条（数据大集中）是「能做」，这个「想做+能做」框架以后看任何系统背景都能套。下半部分重点是两条反向箭头：操作型往上送「数据」，分析型往下回「策略」，循环转动才让客户经营从凭经验变成凭数据。</div>
+</div>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.15)';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+
+    var scale=1,tx=0,ty=0;
+    var pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0;
+    var moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+    }
+    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    svg.addEventListener('click',function(){
+      if(lastType==='mouse'&&!moved){zoomMode=!zoomMode;vp.classList.toggle('zooming',zoomMode);}
+    });
+    svg.addEventListener('dblclick',function(){
+      if(Date.now()-lastTouchT<700)return;
+      scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');
+    });
+  });
+})();
+</script>
+</body>
+</html>
