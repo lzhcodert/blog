@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好RAG · 五张图走完从痛点到边界</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#4c1d95,#7c3aed 52%,#2563eb);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(90,50,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好RAG：从大模型为什么胡说开始</h1>
+  <p>不背定义。五张图走完：三个毛病 → 开卷考试 → 双链路骨架 → 三个失败点 → 优化地图 → 能力边界。</p>
+</div>
+<div class="hint"><span><b>手机双击图</b> 解锁单指拖动</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>双击</b> 退出或复位</span></div>
+<div class="nav">
+  <a href="#c1">三个毛病</a><a href="#c2">双链路骨架</a><a href="#c3">三个失败点</a><a href="#c4">优化地图</a><a href="#c5">能力边界</a>
+</div>
+
+<div class="card" id="c1">
+  <div class="card-head"><h2><span class="num">1</span>开场别背定义，先讲三个毛病 <span class="tag">为什么需要</span></h2><p>听众记住的是自己遇到过的问题，不是一个名词。</p></div>
+  <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#a32d2d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">闭卷考试不够用了</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">左边三个毛病，都指向同一个结论</text>
+    <g>
+      <rect x="40" y="92" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="122" font-size="17" font-weight="700" fill="#791f1f">① 知识过期</text>
+      <text x="62" y="148" font-size="13.5" fill="#791f1f">训练那一刻就冻住了</text>
+      <text x="62" y="170" font-size="13.5" fill="#791f1f">新规定、新事件它不知道</text>
+    </g>
+    <g>
+      <rect x="40" y="196" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="226" font-size="17" font-weight="700" fill="#791f1f">② 没读过你家的文档</text>
+      <text x="62" y="252" font-size="13.5" fill="#791f1f">制度、手册、合同</text>
+      <text x="62" y="274" font-size="13.5" fill="#791f1f">私有知识不在训练数据里</text>
+    </g>
+    <g>
+      <rect x="40" y="300" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="330" font-size="17" font-weight="700" fill="#791f1f">③ 一本正经地编</text>
+      <text x="62" y="356" font-size="13.5" fill="#791f1f">不知道也不说不知道</text>
+      <text x="62" y="378" font-size="13.5" fill="#791f1f">引用格式都对，内容是假的</text>
+    </g>
+    <path d="M340 138 L470 215" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#a1)"/>
+    <path d="M340 242 L470 242" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#a1)"/>
+    <path d="M340 346 L470 269" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#a1)"/>
+    <g>
+      <rect x="480" y="180" width="220" height="124" rx="16" fill="#f3efff" stroke="#5856d6" stroke-width="1.4"/>
+      <text x="590" y="224" text-anchor="middle" font-size="18" font-weight="700" fill="#3c3489">闭卷不够用</text>
+      <text x="590" y="252" text-anchor="middle" font-size="13.5" fill="#3c3489">全靠脑子里的知识</text>
+      <text x="590" y="276" text-anchor="middle" font-size="13.5" fill="#3c3489">三个毛病治不了</text>
+    </g>
+    <path d="M700 242 L770 242" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#a2)"/>
+    <g>
+      <rect x="780" y="164" width="180" height="156" rx="16" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.4"/>
+      <text x="870" y="204" text-anchor="middle" font-size="18" font-weight="700" fill="#085041">开卷考试</text>
+      <text x="870" y="232" text-anchor="middle" font-size="13.5" fill="#085041">资料摆上桌</text>
+      <text x="870" y="256" text-anchor="middle" font-size="13.5" fill="#085041">边查边答</text>
+      <text x="870" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e56">= RAG</text>
+    </g>
+    <rect x="40" y="412" width="920" height="42" rx="10" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="439" font-size="13.5" fill="#6e6e73">RAG 的出发点不是「让模型更聪明」，而是「让模型能带着资料答题」。</text>
+  </svg>
+  <div class="foot"><b>怎么看：</b>左边三张卡片是三个毛病，箭头汇到「闭卷不够用」，再指向「开卷考试 = RAG」。整张图一句话——先讲听众自己遇到过的问题，再给名字。</div>
+</div>
+
+<div class="card" id="c2">
+  <div class="card-head"><h2><span class="num">2</span>第一个该画出来的图：双链路骨架 <span class="tag">是什么</span></h2><p>两条链路，一个交接点。骨架立住，后面所有细节都有位置。</p></div>
+  <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">RAG 的骨架：离线建库 + 在线问答</text>
+    <rect x="40" y="62" width="920" height="180" rx="16" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+    <text x="62" y="90" font-size="14" font-weight="700" fill="#0c447c">离线 · 建库（只做一次，资料变动时重跑）</text>
+    <g>
+      <rect x="62" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="152" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">原始文档</text>
+      <text x="152" y="168" text-anchor="middle" font-size="13" fill="#185fa5">手册 · 制度 · 工单</text>
+    </g>
+    <g>
+      <rect x="282" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="372" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">切块</text>
+      <text x="372" y="168" text-anchor="middle" font-size="13" fill="#185fa5">切成够小的一段段</text>
+    </g>
+    <g>
+      <rect x="502" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="592" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">向量化</text>
+      <text x="592" y="168" text-anchor="middle" font-size="13" fill="#185fa5">每段变成一组坐标</text>
+    </g>
+    <g>
+      <rect x="722" y="110" width="216" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="830" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">向量库</text>
+      <text x="830" y="168" text-anchor="middle" font-size="13" fill="#185fa5">存好待查</text>
+    </g>
+    <path d="M242 153 L282 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <path d="M462 153 L502 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <path d="M682 153 L722 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <path d="M830 196 L830 250 L180 250 L180 306" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a3)"/>
+    <text x="505" y="240" text-anchor="middle" font-size="13" fill="#6e6e73">交接点：建好的库在这里被查询</text>
+    <rect x="40" y="306" width="920" height="180" rx="16" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1"/>
+    <text x="62" y="334" font-size="14" font-weight="700" fill="#085041">在线 · 问答（用户每问一次，跑一遍）</text>
+    <g>
+      <rect x="62" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="152" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">用户问题</text>
+      <text x="152" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">也变成向量</text>
+    </g>
+    <g>
+      <rect x="282" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="372" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">检索</text>
+      <text x="372" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">捞最像的几段</text>
+    </g>
+    <g>
+      <rect x="502" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="592" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">拼进提示词</text>
+      <text x="592" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">问题 + 资料</text>
+    </g>
+    <g>
+      <rect x="722" y="354" width="216" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="830" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">大模型回答</text>
+      <text x="830" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">照着资料作答</text>
+    </g>
+    <path d="M242 397 L282 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <path d="M462 397 L502 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <path d="M682 397 L722 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a3)"/>
+    <text x="40" y="524" font-size="13" fill="#6e6e73">开卷考试：上行是「提前把资料摆上桌」，下行是「带着问题翻资料再作答」。离线和在线是分开的。</text>
+  </svg>
+  <div class="foot"><b>怎么看：</b>上面一行离线建库一次到位，下面一行在线问答每次都跑，中间虚线是两条链路的唯一交接点。新手最容易混的就是「每问一次都要重读文档」——不是的，文档提前就位了。</div>
+</div>
+
+<div class="card" id="c3">
+  <div class="card-head"><h2><span class="num">3</span>骨架讲完立刻讲：哪里会坏 <span class="tag">失败模式</span></h2><p>三个失败点，正好落在骨架的三个环节上。</p></div>
+  <svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">RAG 效果不好？按三个环节顺序排查</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">别跳过前两步直接调提示词——那是在错误的楼层装修</text>
+    <g>
+      <rect x="40" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="140" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">建库</text>
+      <text x="140" y="158" text-anchor="middle" font-size="13" fill="#185fa5">切块 · 向量化 · 存入</text>
+    </g>
+    <g>
+      <rect x="400" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="500" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">检索</text>
+      <text x="500" y="158" text-anchor="middle" font-size="13" fill="#185fa5">捞最像的 Top-K</text>
+    </g>
+    <g>
+      <rect x="760" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="860" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">生成</text>
+      <text x="860" y="158" text-anchor="middle" font-size="13" fill="#185fa5">拼提示词 · 作答</text>
+    </g>
+    <path d="M240 142 L400 142" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a4)"/>
+    <path d="M600 142 L760 142" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#a4)"/>
+    <g>
+      <rect x="40" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="140" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败① 检索不到</text>
+      <text x="140" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">库里根本没有</text>
+      <text x="140" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">一句话切成两半</text>
+      <text x="140" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">简称对不上全称</text>
+    </g>
+    <g>
+      <rect x="400" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="500" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败② 检索错了</text>
+      <text x="500" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">捞回看着像</text>
+      <text x="500" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">其实无关的段落</text>
+      <text x="500" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">模型照单全收</text>
+    </g>
+    <g>
+      <rect x="760" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="860" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败③ 生成答偏</text>
+      <text x="860" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">资料彼此矛盾</text>
+      <text x="860" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">或没按资料说</text>
+      <text x="860" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">凭记忆作答</text>
+    </g>
+    <path d="M140 184 L140 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M500 184 L500 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M860 184 L860 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <rect x="40" y="392" width="920" height="66" rx="12" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="418" font-size="13.5" font-weight="700" fill="#1d1d1f">Anthropic Contextual Retrieval 实测：</text>
+    <text x="60" y="442" font-size="13" fill="#6e6e73">检索失败率 5.7% → 加上下文嵌入和 BM25 混合 → 3.7% → 再加重排 → 1.9%（相对降低 67%）。检索的改进远比调提示词值钱。</text>
+  </svg>
+  <div class="foot"><b>怎么看：</b>上排是骨架环节，下排是对应的失败点，虚线一一对齐。排查顺序就是从左到右：先问「库里有没有」，再问「捞回来对不对」，最后才问「模型答得对不对」。</div>
+</div>
+
+<div class="card" id="c4">
+  <div class="card-head"><h2><span class="num">4</span>按图索骥：每个优化对应一个失败点 <span class="tag">怎么修</span></h2><p>优化不是炫技，每一招都治前面一个具体的病。</p></div>
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">从失败点到优化的地图</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">效果不好时先定位失败点，再沿箭头找对应的那一招</text>
+    <g>
+      <rect x="40" y="100" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="130" font-size="15" font-weight="700" fill="#791f1f">切块切坏、语义散了</text>
+      <text x="62" y="156" font-size="12.5" fill="#791f1f">失败① 的病根</text>
+    </g>
+    <g>
+      <rect x="40" y="196" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="226" font-size="15" font-weight="700" fill="#791f1f">检索捞错、混进无关段</text>
+      <text x="62" y="252" font-size="12.5" fill="#791f1f">失败② 的病根</text>
+    </g>
+    <g>
+      <rect x="40" y="292" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="322" font-size="15" font-weight="700" fill="#791f1f">提示词乱、答得不对</text>
+      <text x="62" y="348" font-size="12.5" fill="#791f1f">失败③ 的病根</text>
+    </g>
+    <path d="M320 138 L520 138" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#a5)"/>
+    <path d="M320 234 L520 234" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#a5)"/>
+    <path d="M320 330 L520 330" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#a5)"/>
+    <g>
+      <rect x="530" y="100" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="130" font-size="15" font-weight="700" fill="#085041">语义分块 · 父子分块 · 重叠窗口</text>
+      <text x="552" y="156" font-size="12.5" fill="#1d9e75">让每一段语义完整，别把一句话切两半</text>
+    </g>
+    <g>
+      <rect x="530" y="196" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="226" font-size="15" font-weight="700" fill="#085041">混合检索 · 元数据过滤 · 重排</text>
+      <text x="552" y="252" font-size="12.5" fill="#1d9e75">向量 + BM25 取长补短，重排挑出真正相关的</text>
+    </g>
+    <g>
+      <rect x="530" y="292" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="322" font-size="15" font-weight="700" fill="#085041">压缩上下文 · 只留 Top-5 · 查询改写</text>
+      <text x="552" y="348" font-size="12.5" fill="#1d9e75">让模型一眼看到重点，别在长文里迷路</text>
+    </g>
+    <rect x="40" y="398" width="920" height="82" rx="12" fill="#f3efff" stroke="#5856d6" stroke-width="1.2"/>
+    <text x="62" y="426" font-size="15" font-weight="700" fill="#3c3489">底座：评测集（横切所有环节）</text>
+    <text x="62" y="452" font-size="13" fill="#5856d6">从历史问答标 100-200 条，量 Hit@5（前 5 有没有捞对）、忠实度、答案正确率。每次改动跑一遍，才知道改好了还是改坏了。</text>
+    <text x="62" y="472" font-size="12.5" fill="#6e6e73">没有评测集，所有优化都是凭感觉。</text>
+  </svg>
+  <div class="foot"><b>怎么看：</b>左边三个失败点，右边对应三招，箭头一一连起来。底下紫色那条评测集是横切所有环节的底座——按图索骥才不会从头到尾乱试。</div>
+</div>
+
+<div class="card" id="c5">
+  <div class="card-head"><h2><span class="num">5</span>收尾讲边界：RAG 不是万能的 <span class="tag">能力边界</span></h2><p>只解决「模型不知道」的问题，别的毛病各有归属。</p></div>
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">判断一句话：答案是不是本来就写在文档里？</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">是 → RAG；不是 → 找别的手段</text>
+    <g>
+      <rect x="390" y="120" width="220" height="180" rx="18" fill="#f3efff" stroke="#5856d6" stroke-width="1.6"/>
+      <text x="500" y="158" text-anchor="middle" font-size="19" font-weight="700" fill="#3c3489">RAG 的主场</text>
+      <text x="500" y="190" text-anchor="middle" font-size="13.5" fill="#5856d6">知识型问题</text>
+      <text x="500" y="216" text-anchor="middle" font-size="13" fill="#5856d6">制度问答</text>
+      <text x="500" y="238" text-anchor="middle" font-size="13" fill="#5856d6">手册 · 合同</text>
+      <text x="500" y="260" text-anchor="middle" font-size="13" fill="#5856d6">历史工单</text>
+      <text x="500" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3c3489">答案在文档里</text>
+    </g>
+    <g>
+      <rect x="40" y="110" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="140" font-size="15" font-weight="700" fill="#0c447c">要执行动作 → Tools</text>
+      <text x="62" y="166" font-size="12.5" fill="#185fa5">查库存、下单、改工单：要改系统状态</text>
+    </g>
+    <g>
+      <rect x="40" y="204" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="234" font-size="15" font-weight="700" fill="#0c447c">要精确计算 → 代码 / SQL</text>
+      <text x="62" y="260" font-size="12.5" fill="#185fa5">汇总、对账、规则判定：要确定性结果</text>
+    </g>
+    <g>
+      <rect x="40" y="298" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="328" font-size="15" font-weight="700" fill="#0c447c">要跨会话记住人 → Memory</text>
+      <text x="62" y="354" font-size="12.5" fill="#185fa5">用户偏好、谈过什么：那是记忆系统</text>
+    </g>
+    <g>
+      <rect x="660" y="110" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="140" font-size="15" font-weight="700" fill="#791f1f">权限隔离 → 检索前过滤</text>
+      <text x="682" y="166" font-size="12.5" fill="#a32d2d">向量库不知道「谁在问」，靠提示词事后拦没用</text>
+    </g>
+    <g>
+      <rect x="660" y="204" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="234" font-size="15" font-weight="700" fill="#791f1f">OWASP LLM08（2025）</text>
+      <text x="682" y="260" font-size="12.5" fill="#a32d2d">向量与嵌入弱点：越权泄露、跨租户、数据投毒</text>
+    </g>
+    <g>
+      <rect x="660" y="298" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="328" font-size="15" font-weight="700" fill="#791f1f">知识进 RAG，行为进微调</text>
+      <text x="682" y="354" font-size="12.5" fill="#a32d2d">风格、格式、固定输出靠微调或提示工程</text>
+    </g>
+    <rect x="40" y="410" width="920" height="70" rx="12" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="438" font-size="13.5" fill="#1d1d1f">RAG 只治「模型不知道」，治不了「做不了」「算不准」「不该看」。</text>
+    <text x="60" y="462" font-size="13" fill="#6e6e73">它是一块基础设施，不是 Agent 架构本身——权限、工具、记忆、规划各有各的位置。</text>
+  </svg>
+  <div class="foot"><b>怎么看：</b>中间紫色是 RAG 能覆盖的一小块——答案本来就写在文档里的知识型问题；四周是工具、代码、记忆、权限各有归属。右侧红色那块最危险：权限必须在检索前按用户身份过滤，不能靠提示词事后拦。</div>
+</div>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+    }
+    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    svg.addEventListener('click',function(){
+      if(lastType==='mouse'&&!moved){zoomMode=!zoomMode;vp.classList.toggle('zooming',zoomMode);}
+    });
+    svg.addEventListener('dblclick',function(){
+      if(Date.now()-lastTouchT<700)return;
+      scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');
+    });
+  });
+})();
+</script>
+</body>
+</html>
