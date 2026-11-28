@@ -1,5 +1,27 @@
 [
   {
+    "title": "讲好MCP：从对接地狱讲起",
+    "date": "2026-11-29",
+    "category": "AI工程",
+    "summary": "不背协议定义，从 M×N 对接地狱讲起：AI 世界的 USB-C、Host-Client-Server 三层骨架、三类能力各归其主、与 Skill 的分工、工具过载与安全边界。",
+    "tags": [
+      "MCP",
+      "Model Context Protocol",
+      "Agent开发",
+      "Skill",
+      "工具调用",
+      "上下文工程",
+      "Anthropic",
+      "协议标准"
+    ],
+    "readingMinutes": 20,
+    "url": "posts/2026-11-29-18ad66.html",
+    "embeds": [
+      "embed/mcp-storyline.html"
+    ],
+    "body": "讲好MCP：从对接地狱讲起\n\n如果让你给别人讲 Agent 里的 MCP，你会从哪开口？\n\n大多数人的第一句是\"MCP 是一个开放协议，全名 Model Context Protocol\"——然后对方的眼睛就黯了。这句话没错，但它是给已经懂的人写的。听的人脑子里没有挂钩点，后面 Host、Client、Server、stdio 全是漂浮的名词。\n\n正确的开场，是让对方先认领自己的痛。\n\n 一、先讲痛点：15 根线的对接地狱\n\n开场先出一道算术题：\n\n假设你有 3 个 AI 应用（比如一个智能客服、一个 IDE 助手、一个自研 Agent），要接 5 个内部系统（文件系统、数据库、GitHub、工单系统、日历）。要让每个应用都能用上每个系统，得写多少套对接？\n\n3 × 5 = 15 套。\n\n这 15 套里，每一套都要自己处理：怎么认证、怎么把数据格式对上、出错怎么重试、工具怎么描述给模型听。更糟的是，明天加一个应用，又是 5 套；后天加一个系统，又是 3 套。这就是 M×N 的碎片化集成——连接数随着两边各自增长而爆炸。\n\n而且还有一层隐痛：换客户端，工具全废。你为 Claude Desktop 写的那套 GitHub 对接，换到 Cursor、换到自研 Agent，得从头再来。Anthropic 在 2024 年 11 月开源 MCP 时的官方公告把这件事说得很直白：\"Every new data source requires its own custom implementation, making truly connected systems difficult to scale.\"（每个新数据源都需要自己定制实现，真正互联的系统很难扩展。）模型再聪明，也被锁在数据孤岛后面。\n\n（见图 1）怎么看这张图：左半边是\"没有 MCP\"的世界——3 个应用、5 个系统之间拉了 15 条线，线多到打成乱麻，每根线都是一套私有对接；右半边是\"有 MCP\"的世界——所有应用只连到一条标准总线上，所有系统也只按一个标准暴露能力，15 根线塌缩成 3 + 5 = 8 根。讲图时强调这个账：MCP 的价值不是让某根线更好看，而是让线不再随两边数量相乘。这就是它值得成为一个标准的原因。\n\n 二、一句话直觉：AI 世界的 USB-C\n\n痛点摆完，给一句话直觉：\n\nMCP 就是给 AI 世界定的 USB-C。\n\nUSB-C 之前，每种设备一根线——充电一个口、传数据一个口、接显示器又一个口。USB-C 之后，一个口通吃。MCP 干的是同一件事：应用这边按一个标准做（MCP Client），系统那边按一个标准暴露（MCP Server），中间用一套协议对话，谁也不用再为谁单独写对接。\n\n现在才可以给定义了，而且一句话就够：MCP（Model Context Protocol）是一个开放标准，让 AI 应用和外部数据源、工具之间建立标准化的双向连接。 注意两个词：一是\"开放\"——它不属于某一家，2024 年底由 Anthropic 开源，后来成了事实标准；二是\"双向\"——不只是 AI 读数据，也能让 Server 反向请求用户输入、甚至请求模型帮忙（这些细节后面讲）。\n\nAnthropic 在发布时就已经准备好了 Google Drive、Slack、GitHub、Git、Postgres、Puppeteer 等现成的 Server，Block、Apollo 这些公司早期接入，Zed、Replit、Codeium、Sourcegraph 这些开发工具公司也跟着支持——一个协议能不能立住，看的就是有没有生态，这一点讲的时候顺带提一句即可。\n\n 三、画出骨架：Host、Client、Server 三层分开\n\n讲 MCP 如果只让人记住一张图，就应该是这张。\n\n（见图 2）怎么看这张图：从左到右三层。左边 Host 是用户真正用的那个应用——Claude、IDE、Cursor、你自己写的 Agent，它管的是用户体验、编排多个连接、掌握授权确认。中间 Client 是协议层的连接组件，一个 Client 只连一个 Server，跑协议握手、发请求收结果。右边 Server 是能力提供方，把自己手里的数据和操作按标准暴露出来，背后才是文件系统、数据库、GitHub 这些真东西。图里请求往右走、结果往左回。讲的时候一定要点破一个高频误解：Host 和 Client 不是一回事——Host 是应用，Client 是它内部负责某一路连接的组件；一个 Host 底下可以同时挂好几个 Client，各连各的 Server。\n\n骨架立住之后，两个技术细节就顺理成章了：\n\n- 怎么连？ 本地跑的用 stdio（标准输入输出，进程间通信），远程的用 HTTP。官方规范对这"
+  },
+  {
     "title": "讲好Skill：从长提示词的崩溃讲起",
     "date": "2026-11-29",
     "category": "AI工程",

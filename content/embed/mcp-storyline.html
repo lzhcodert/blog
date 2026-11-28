@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好MCP · 五张图走完从痛点到边界</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#7f1d1d,#b45309 55%,#1d4ed8);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(120,40,20,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好MCP：从对接地狱讲起</h1>
+  <p>五张图走完：M×N 对接地狱 → AI 世界的 USB-C → Host/Client/Server 三层骨架 → 三类能力各归其主 → Skill 辨析 → 工具过载与安全边界。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">1 M×N 地狱</a><a href="#c2">2 三层骨架</a><a href="#c3">3 三类能力</a><a href="#c4">4 Skill 辨析</a><a href="#c5">5 工具过载</a></div>
+
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>先讲痛点：15 根线的对接地狱 <span class="tag">M×N → M+N</span></h2><p>3 个应用 × 5 个系统 = 15 套私有对接；统一协议后塌缩成 3 + 5 = 8 根线。</p></div>
+<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="没有MCP的15根乱线与有MCP的8根标准线对比">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">没有 MCP：线随两边数量相乘</text>
+<text x="540" y="34" font-size="19" font-weight="600" fill="#1d1d1f">有 MCP：一条标准总线，8 根线</text>
+<rect x="20" y="52" width="470" height="462" rx="16" fill="#fff5f5" stroke="#fecaca" stroke-width="1.5"/>
+<rect x="510" y="52" width="470" height="462" rx="16" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+<g font-size="14" fill="#7f1d1d" text-anchor="middle">
+<rect x="44" y="76" width="88" height="34" rx="8" fill="#fecaca"/><text x="88" y="98">客服助手</text>
+<rect x="212" y="76" width="88" height="34" rx="8" fill="#fecaca"/><text x="256" y="98">IDE 助手</text>
+<rect x="380" y="76" width="88" height="34" rx="8" fill="#fecaca"/><text x="424" y="98">自研 Agent</text>
+</g>
+<g font-size="14" fill="#7f1d1d" text-anchor="middle">
+<rect x="44" y="448" width="78" height="34" rx="8" fill="#fecaca"/><text x="83" y="470">文件系统</text>
+<rect x="136" y="448" width="78" height="34" rx="8" fill="#fecaca"/><text x="175" y="470">数据库</text>
+<rect x="228" y="448" width="78" height="34" rx="8" fill="#fecaca"/><text x="267" y="470">GitHub</text>
+<rect x="320" y="448" width="78" height="34" rx="8" fill="#fecaca"/><text x="359" y="470">工单系统</text>
+<rect x="412" y="448" width="78" height="34" rx="8" fill="#fecaca"/><text x="451" y="470">日历</text>
+</g>
+<g stroke="#dc2626" stroke-width="1.4" fill="none" opacity="0.62">
+<path d="M88 110 L83 448"/><path d="M88 110 L175 448"/><path d="M88 110 L267 448"/><path d="M88 110 L359 448"/><path d="M88 110 L451 448"/>
+<path d="M256 110 L83 448"/><path d="M256 110 L175 448"/><path d="M256 110 L267 448"/><path d="M256 110 L359 448"/><path d="M256 110 L451 448"/>
+<path d="M424 110 L83 448"/><path d="M424 110 L175 448"/><path d="M424 110 L267 448"/><path d="M424 110 L359 448"/><path d="M424 110 L451 448"/>
+</g>
+<text x="255" y="290" font-size="34" font-weight="700" fill="#dc2626" text-anchor="middle" opacity="0.9">15 套</text>
+<text x="255" y="318" font-size="14" fill="#991b1b" text-anchor="middle">每套都要单独处理认证、格式、重试</text>
+<g font-size="14" fill="#14532d" text-anchor="middle">
+<rect x="534" y="76" width="88" height="34" rx="8" fill="#bbf7d0"/><text x="578" y="98">客服助手</text>
+<rect x="702" y="76" width="88" height="34" rx="8" fill="#bbf7d0"/><text x="746" y="98">IDE 助手</text>
+<rect x="870" y="76" width="88" height="34" rx="8" fill="#bbf7d0"/><text x="914" y="98">自研 Agent</text>
+</g>
+<rect x="540" y="266" width="410" height="54" rx="12" fill="#16a34a"/>
+<text x="745" y="293" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">MCP 标准协议总线</text>
+<g font-size="14" fill="#14532d" text-anchor="middle">
+<rect x="534" y="448" width="78" height="34" rx="8" fill="#bbf7d0"/><text x="573" y="470">文件系统</text>
+<rect x="626" y="448" width="78" height="34" rx="8" fill="#bbf7d0"/><text x="665" y="470">数据库</text>
+<rect x="718" y="448" width="78" height="34" rx="8" fill="#bbf7d0"/><text x="757" y="470">GitHub</text>
+<rect x="810" y="448" width="78" height="34" rx="8" fill="#bbf7d0"/><text x="849" y="470">工单系统</text>
+<rect x="902" y="448" width="78" height="34" rx="8" fill="#bbf7d0"/><text x="941" y="470">日历</text>
+</g>
+<g stroke="#16a34a" stroke-width="2" fill="none">
+<path d="M578 110 L578 266"/><path d="M746 110 L746 266"/><path d="M914 110 L914 266"/>
+<path d="M573 320 L573 448"/><path d="M665 320 L665 448"/><path d="M757 320 L757 448"/><path d="M849 320 L849 448"/><path d="M941 320 L941 448"/>
+</g>
+<text x="745" y="396" font-size="30" font-weight="700" fill="#16a34a" text-anchor="middle">3 + 5 = 8 根</text>
+<text x="745" y="422" font-size="14" fill="#166534" text-anchor="middle">新增应用或系统，只加一根线</text>
+</svg>
+<div class="foot"><b>怎么看：</b>左边 15 条红线打成乱麻，右边 8 条绿线清清爽爽。关键不是线好看，而是<b>连接数不再相乘</b>——这就是 MCP 值得成为标准的原因。</div>
+</section>
+
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>第一张骨架图：Host → Client → Server <span class="tag">三层分开</span></h2><p>用户用的应用、协议连接、能力提供方三层各司其职；请求往右走，结果往左回。</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP的Host、Client、Server三层架构骨架">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">三层骨架：Host 管体验，Client 管连接，Server 管能力</text>
+<rect x="20" y="56" width="290" height="400" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+<text x="165" y="88" font-size="18" font-weight="600" fill="#1e3a8a" text-anchor="middle">Host 应用</text>
+<text x="165" y="112" font-size="13" fill="#1d4ed8" text-anchor="middle">用户真正用的那一层</text>
+<rect x="44" y="132" width="242" height="42" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="165" y="158" font-size="14" fill="#1e3a8a" text-anchor="middle">Claude / IDE / Cursor</text>
+<rect x="44" y="184" width="242" height="42" rx="9" fill="#dbeafe" stroke="#3b82f6"/>
+<text x="165" y="210" font-size="14" fill="#1e3a8a" text-anchor="middle">你自己写的 Agent</text>
+<g font-size="14" fill="#1d4ed8">
+<text x="44" y="290">· 管用户体验</text><text x="44" y="320">· 编排多个 Client</text><text x="44" y="350">· 掌握授权与确认</text><text x="44" y="380">· 决定上下文放什么</text>
+</g>
+<rect x="350" y="56" width="250" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="475" y="88" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">Client</text>
+<text x="475" y="112" font-size="13" fill="#475569" text-anchor="middle">协议层的连接组件</text>
+<rect x="378" y="150" width="194" height="56" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+<text x="475" y="172" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">1 个 Client</text>
+<text x="475" y="193" font-size="13" fill="#334155" text-anchor="middle">只连 1 个 Server</text>
+<g font-size="14" fill="#475569">
+<text x="378" y="280">· 跑协议握手</text><text x="378" y="310">· 发请求、收结果</text><text x="378" y="340">· stdio 或 HTTP</text><text x="378" y="370">· 报协议版本与能力</text>
+</g>
+<rect x="640" y="56" width="340" height="400" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+<text x="810" y="88" font-size="18" font-weight="600" fill="#064e3b" text-anchor="middle">MCP Server</text>
+<text x="810" y="112" font-size="13" fill="#047857" text-anchor="middle">能力提供方</text>
+<rect x="664" y="138" width="292" height="52" rx="10" fill="#d1fae5" stroke="#10b981"/>
+<text x="810" y="169" font-size="14" fill="#064e3b" text-anchor="middle">Tools / Resources / Prompts</text>
+<g font-size="14" fill="#047857">
+<text x="664" y="232">背后才是真东西：</text><text x="664" y="266">· 文件系统</text><text x="664" y="296">· 数据库</text><text x="664" y="326">· GitHub / 工单 / 日历</text><text x="664" y="370">按标准暴露能力</text><text x="664" y="400">不碰用户交互</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#ar)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<path d="M310 240 L350 240"/><path d="M600 240 L640 240"/>
+</g>
+<g stroke="#94a3b8" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+<path d="M350 270 L310 270"/><path d="M640 270 L600 270"/>
+</g>
+<text x="330" y="230" font-size="12" fill="#475569" text-anchor="middle">请求</text>
+<text x="620" y="230" font-size="12" fill="#475569" text-anchor="middle">请求</text>
+<text x="500" y="495" font-size="14" fill="#64748b" text-anchor="middle">高频误解：Host 是应用，Client 是它内部某一路连接；一个 Host 底下可以挂多个 Client</text>
+</svg>
+<div class="foot"><b>怎么看：</b>Host 是用户用的应用，Client 是协议连接，Server 是能力提供方。<b>请求往右、结果往左</b>。记住那句：一个 Host 编排多个 Client，每个 Client 只连一个 Server。</div>
+</section>
+
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>拆开 Server：三类能力，各归其主 <span class="tag">Tools / Resources / Prompts</span></h2><p>最妙的不是三类能力本身，而是每一块归谁控制。</p></div>
+<svg viewBox="0 0 1000 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP Server提供的三类能力及各自控制者">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">三类能力：能写能改的、只读的、固定套路的三分开</text>
+<rect x="20" y="58" width="300" height="320" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="170" y="94" font-size="20" font-weight="600" fill="#991b1b" text-anchor="middle">Tools</text>
+<text x="170" y="120" font-size="13" fill="#b91c1c" text-anchor="middle">工具 · 能干活的一块</text>
+<g font-size="14" fill="#7f1d1d">
+<text x="48" y="166">· 查航班、发消息、改数据库</text><text x="48" y="196">· 带 JSON Schema 入参出参</text><text x="48" y="226">· Server 可要求先确认再执行</text><text x="48" y="256">· 模型自己决定何时调用</text>
+</g>
+<rect x="48" y="302" width="244" height="48" rx="9" fill="#fecaca"/>
+<text x="170" y="332" font-size="15" font-weight="600" fill="#7f1d1d" text-anchor="middle">控制者：模型</text>
+<rect x="350" y="58" width="300" height="320" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+<text x="500" y="94" font-size="20" font-weight="600" fill="#1e3a8a" text-anchor="middle">Resources</text>
+<text x="500" y="120" font-size="13" fill="#1d4ed8" text-anchor="middle">资源 · 只读的上下文</text>
+<g font-size="14" fill="#1e3a8a">
+<text x="378" y="166">· 文件内容、数据库 schema</text><text x="378" y="196">· API 文档、知识条目</text><text x="378" y="226">· 只"给"数据，不"做"事</text><text x="378" y="256">· 由应用决定是否塞进上下文</text>
+</g>
+<rect x="378" y="302" width="244" height="48" rx="9" fill="#dbeafe"/>
+<text x="500" y="332" font-size="15" font-weight="600" fill="#1e3a8a" text-anchor="middle">控制者：应用</text>
+<rect x="680" y="58" width="300" height="320" rx="16" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+<text x="830" y="94" font-size="20" font-weight="600" fill="#4c1d95" text-anchor="middle">Prompts</text>
+<text x="830" y="120" font-size="13" fill="#6d28d9" text-anchor="middle">提示词 · 预置的套路</text>
+<g font-size="14" fill="#4c1d95">
+<text x="708" y="166">· "规划一次旅行"</text><text x="708" y="196">· "总结我的会议"</text><text x="708" y="226">· "起草一封邮件"</text><text x="708" y="256">· 用户主动挑一个用</text>
+</g>
+<rect x="708" y="302" width="244" height="48" rx="9" fill="#ede9fe"/>
+<text x="830" y="332" font-size="15" font-weight="600" fill="#4c1d95" text-anchor="middle">控制者：用户</text>
+<text x="500" y="420" font-size="14" fill="#64748b" text-anchor="middle">能写能改交给模型决定 · 只读数据交给应用取 · 固定套路交给人挑</text>
+</svg>
+<div class="foot"><b>怎么看：</b>三张卡片下面三行控制者——<b>Tools 归模型、Resources 归应用、Prompts 归用户</b>。这个"各归其主"让权限和责任从协议层就分清了，MCP 才没变成一团乱麻。</div>
+</section>
+
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>最容易混的一对：MCP 和 Skill <span class="tag">够得着 vs 知道怎么做</span></h2><p>MCP 是 USB 驱动，Skill 是应用软件；再加 RAG，凑成 Agent 开发三件套。</p></div>
+<svg viewBox="0 0 1000 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP与Skill与RAG的分工对比">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">MCP 铺路，Skill 带路：驱动 + 应用 = 能干活的 Agent</text>
+<rect x="20" y="58" width="290" height="300" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+<text x="165" y="96" font-size="20" font-weight="600" fill="#064e3b" text-anchor="middle">MCP</text>
+<text x="165" y="124" font-size="14" fill="#047857" text-anchor="middle">够得着 · USB 驱动</text>
+<g font-size="14" fill="#065f46">
+<text x="52" y="172">· 连数据库、文件系统</text><text x="52" y="202">· 连 GitHub、工单、API</text><text x="52" y="232">· 提供工具和数据源</text><text x="52" y="262">· 解决"路通不通"</text>
+</g>
+<text x="165" y="324" font-size="14" font-weight="600" fill="#059669" text-anchor="middle">没有它，脚本无处发力</text>
+<rect x="350" y="58" width="290" height="300" rx="16" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+<text x="495" y="96" font-size="20" font-weight="600" fill="#4c1d95" text-anchor="middle">Agent</text>
+<text x="495" y="124" font-size="14" fill="#6d28d9" text-anchor="middle">汇合处</text>
+<circle cx="495" cy="228" r="62" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="495" y="224" font-size="17" font-weight="600" fill="#4c1d95" text-anchor="middle">驱动 + 应用</text>
+<text x="495" y="250" font-size="14" fill="#5b21b6" text-anchor="middle">= 能干活</text>
+<text x="495" y="330" font-size="13" fill="#6d28d9" text-anchor="middle">两条路在这里汇合</text>
+<rect x="680" y="58" width="290" height="300" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+<text x="825" y="96" font-size="20" font-weight="600" fill="#1e3a8a" text-anchor="middle">Skill</text>
+<text x="825" y="124" font-size="14" fill="#1d4ed8" text-anchor="middle">知道怎么做 · 应用软件</text>
+<g font-size="14" fill="#1e3a8a">
+<text x="712" y="172">· 流程规范、判断标准</text><text x="712" y="202">· 组织上下文、随附脚本</text><text x="712" y="232">· 教它怎么组合工具</text><text x="712" y="262">· 解决"路怎么走"</text>
+</g>
+<text x="825" y="324" font-size="14" font-weight="600" fill="#2563eb" text-anchor="middle">没有它，工具堆着不会用</text>
+<g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#ar2)">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<path d="M310 200 L350 200"/><path d="M680 200 L640 200"/>
+</g>
+<rect x="20" y="386" width="950" height="80" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="44" y="418" font-size="15" font-weight="600" fill="#0f172a">三件套一句话记住：</text>
+<text x="44" y="448" font-size="14" fill="#334155">RAG 管「知不知道」　·　MCP 管「够不够得着」　·　Skill 管「会不会做」——谁也替代不了谁</text>
+</svg>
+<div class="foot"><b>怎么看：</b>左边 MCP 提供连接、右边 Skill 提供流程，中间在 Agent 汇合。顺带把三件套一次讲清：<b>RAG 管知不知道，MCP 管够不够得着，Skill 管会不会做。</b></div>
+</section>
+
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>失败模式：工具接得越多，Agent 越笨 <span class="tag">Code execution with MCP</span></h2><p>工具定义撑爆上下文、中间结果反复穿过模型——解法是让模型写代码。</p></div>
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="直接工具调用与代码执行两种MCP使用方式的上下文消耗对比">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">上半：笨办法（直接工具调用）　下半：聪明办法（代码执行）</text>
+<rect x="20" y="56" width="960" height="216" rx="16" fill="#fff5f5" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="44" y="88" font-size="16" font-weight="600" fill="#991b1b">所有工具定义一次性进上下文</text>
+<rect x="44" y="104" width="250" height="120" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+<text x="169" y="132" font-size="14" font-weight="600" fill="#7f1d1d" text-anchor="middle">工具定义堆</text>
+<g font-size="12" fill="#991b1b" text-anchor="middle"><text x="169" y="158">gdrive.getDocument …</text><text x="169" y="180">salesforce.updateRecord …</text><text x="169" y="202">上千个工具 → 几十万 token</text></g>
+<rect x="380" y="104" width="190" height="120" rx="10" fill="#fecaca" stroke="#ef4444"/>
+<text x="475" y="140" font-size="15" font-weight="600" fill="#7f1d1d" text-anchor="middle">模型上下文</text>
+<text x="475" y="170" font-size="13" fill="#991b1b" text-anchor="middle">还没读请求</text>
+<text x="475" y="194" font-size="13" fill="#991b1b" text-anchor="middle">就被工具说明占满</text>
+<rect x="656" y="104" width="300" height="120" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+<text x="806" y="132" font-size="14" font-weight="600" fill="#7f1d1d" text-anchor="middle">中间结果反复穿过模型</text>
+<g font-size="12" fill="#991b1b" text-anchor="middle"><text x="806" y="158">网盘读出会议转录 → 进上下文</text><text x="806" y="180">再写进 CRM → 又进一遍</text><text x="806" y="202">一场两小时会议多烧 5 万 token</text></g>
+<g stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar3)">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<path d="M294 164 L380 164"/><path d="M570 164 L656 164"/>
+</g>
+<rect x="20" y="296" width="960" height="216" rx="16" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="44" y="328" font-size="16" font-weight="600" fill="#166534">工具变成代码 API，模型写脚本，沙箱里过滤去重</text>
+<rect x="44" y="344" width="250" height="120" rx="10" fill="#dcfce7" stroke="#22c55e"/>
+<text x="169" y="372" font-size="14" font-weight="600" fill="#14532d" text-anchor="middle">代码 API 文件树</text>
+<g font-size="12" fill="#166534" text-anchor="middle"><text x="169" y="398">google-drive/getDocument.ts</text><text x="169" y="420">salesforce/updateRecord.ts</text><text x="169" y="442">用到哪个加载哪个</text></g>
+<rect x="380" y="344" width="290" height="120" rx="10" fill="#bbf7d0" stroke="#22c55e"/>
+<text x="525" y="372" font-size="15" font-weight="600" fill="#14532d" text-anchor="middle">沙箱执行脚本</text>
+<g font-size="12" fill="#166534" text-anchor="middle"><text x="525" y="398">过滤、去重、拼接都在沙箱</text><text x="525" y="420">凭据由 Host 攥着</text><text x="525" y="442">代码接触不到密钥</text></g>
+<rect x="756" y="344" width="200" height="120" rx="10" fill="#dcfce7" stroke="#22c55e"/>
+<text x="856" y="380" font-size="14" font-weight="600" fill="#14532d" text-anchor="middle">模型上下文</text>
+<text x="856" y="412" font-size="13" fill="#166534" text-anchor="middle">只收到一行摘要</text>
+<text x="856" y="438" font-size="13" fill="#166534" text-anchor="middle">数据留在沙箱</text>
+<g stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#ar3)">
+<path d="M294 404 L380 404"/><path d="M670 404 L756 404"/>
+</g>
+<text x="500" y="542" font-size="15" font-weight="600" fill="#166534" text-anchor="middle">关键一句：让数据留在沙箱，别让它穿过模型</text>
+</svg>
+<div class="foot"><b>怎么看：</b>上半红线是笨办法——定义塞满上下文、结果反复穿过模型；下半绿线是代码执行——过滤去重在沙箱，凭据由 Host 保管，模型只收一行摘要。<b>数据留在沙箱，别穿过模型。</b></div>
+</section>
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>
