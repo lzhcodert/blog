@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>架构的几种切法 · 四张图讲清安全架构的位置</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#0a3d91,#2f63e1 52%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,80,180,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#efefff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:none;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>架构到底分几种？安全架构算哪一类</h1>
+  <p>四种架构是按「管什么对象」切出来的纵向分层；安全架构是横切在四层之上的属性。四张图：四层纵向、三种切法、安全横切、安全落点。</p>
+</div>
+<div class="hint"><span><b>单击图</b> 进入缩放</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>拖拽</b> 平移</span><span><b>双击</b> 复位</span></div>
+<div class="nav">
+  <a href="#c1">四种架构纵向分层</a><a href="#c2">三种「四种」口径</a><a href="#c3">安全横切四层</a><a href="#c4">安全在每层落点</a>
+</div>
+
+<div class="card" id="c1">
+  <div class="card-head">
+    <h2><span class="num">1</span>四种架构：从上到下层层支撑 <span class="tag">分层</span></h2>
+    <p>业务定目标、应用定系统、数据定资产、技术定底座。这是一条从上到下的依赖链——上层是意图，下层是支撑。右边那条红线先记住它的存在，第三节再讲。</p>
+  </div>
+  <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="ar1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#64748b"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">TOGAF 四域：按「管什么对象」切成四层</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">灰色箭头 = 支撑关系：上层要落地，就得靠下一层。越往下越具体。</text>
+
+      <g>
+        <rect x="60" y="90" width="800" height="96" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <rect x="60" y="90" width="6" height="96" rx="3" fill="#185fa5"/>
+        <text x="88" y="122" font-size="17" font-weight="700" fill="#0c447c">业务架构</text>
+        <text x="88" y="150" font-size="12.5" fill="#334155">企业靠什么赚钱：战略、组织结构、业务流程、业务能力</text>
+        <text x="88" y="172" font-size="11.5" fill="#64748b">最上层 · 定目标</text>
+        <rect x="726" y="112" width="112" height="50" rx="8" fill="#fff" stroke="#185fa5" stroke-width=".8"/>
+        <text x="782" y="142" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0c447c">Business</text>
+      </g>
+      <line x1="460" y1="186" x2="460" y2="212" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar1)"/>
+
+      <g>
+        <rect x="60" y="214" width="800" height="96" rx="12" fill="#f1efe8" stroke="#5f5e5a" stroke-width="1"/>
+        <rect x="60" y="214" width="6" height="96" rx="3" fill="#5f5e5a"/>
+        <text x="88" y="246" font-size="17" font-weight="700" fill="#2c2c2a">应用架构</text>
+        <text x="88" y="274" font-size="12.5" fill="#334155">用哪些系统干活：有哪些应用、各自干什么、彼此怎么协作</text>
+        <text x="88" y="296" font-size="11.5" fill="#64748b">第二层 · 定系统</text>
+        <rect x="726" y="236" width="112" height="50" rx="8" fill="#fff" stroke="#5f5e5a" stroke-width=".8"/>
+        <text x="782" y="266" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#2c2c2a">Application</text>
+      </g>
+      <line x1="460" y1="310" x2="460" y2="336" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar1)"/>
+
+      <g>
+        <rect x="60" y="338" width="800" height="96" rx="12" fill="#eaf3de" stroke="#3b6d11" stroke-width="1"/>
+        <rect x="60" y="338" width="6" height="96" rx="3" fill="#3b6d11"/>
+        <text x="88" y="370" font-size="17" font-weight="700" fill="#173404">数据架构</text>
+        <text x="88" y="398" font-size="12.5" fill="#334155">数据怎么组织：数据模型、数据资产、怎么存怎么流</text>
+        <text x="88" y="420" font-size="11.5" fill="#64748b">第三层 · 定资产</text>
+        <rect x="726" y="360" width="112" height="50" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/>
+        <text x="782" y="390" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#173404">Data</text>
+      </g>
+      <line x1="460" y1="434" x2="460" y2="460" stroke="#64748b" stroke-width="1.5" marker-end="url(#ar1)"/>
+
+      <g>
+        <rect x="60" y="462" width="800" height="96" rx="12" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+        <rect x="60" y="462" width="6" height="96" rx="3" fill="#854f0b"/>
+        <text x="88" y="494" font-size="17" font-weight="700" fill="#412402">技术架构</text>
+        <text x="88" y="522" font-size="12.5" fill="#334155">拿什么撑：服务器、网络、中间件、操作系统、部署方式</text>
+        <text x="88" y="544" font-size="11.5" fill="#64748b">最底层 · 当地基</text>
+        <rect x="726" y="484" width="112" height="50" rx="8" fill="#fff" stroke="#854f0b" stroke-width=".8"/>
+        <text x="782" y="514" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#412402">Technology</text>
+      </g>
+
+      <line x1="912" y1="90" x2="912" y2="558" stroke="#a32d2d" stroke-width="2.5"/>
+      <circle cx="912" cy="90" r="5" fill="#a32d2d"/>
+      <circle cx="912" cy="558" r="5" fill="#a32d2d"/>
+      <text x="912" y="590" font-size="12" text-anchor="middle" fill="#a32d2d">这条红线：安全（第三节讲）</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>从上往下读，每一步都是「上一步要落地，就得靠我这一层」。业务在最上面因为它是目的，技术在最下面因为它是地基。右边那条红线没有被任何一层挡住，先记住它。</div>
+</div>
+
+<div class="card" id="c2">
+  <div class="card-head">
+    <h2><span class="num">2</span>三种「四种架构」：先认清坐标轴 <span class="tag">切法</span></h2>
+    <p>你听过的「架构分四种」可能不是同一套。它们按不同的轴切出来，互不冲突。关键先看每组标题——按什么切，再看切出哪些格子。</p>
+  </div>
+  <svg viewBox="0 0 1040 640" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">「架构分几种」没有唯一答案，要先问「按什么切」</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">三组是三根不同的坐标轴。注意：三组格子里都没有「安全」——它不在这三根轴上。</text>
+
+      <g>
+        <rect x="40" y="88" width="960" height="150" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <text x="62" y="118" font-size="14" font-weight="700" fill="#0c447c">按「管什么对象」切 → TOGAF 四域</text>
+        <text x="62" y="138" font-size="11.5" fill="#185fa5">企业架构管的是哪几类东西</text>
+        <g font-size="12.5" text-anchor="middle" fill="#0c447c">
+          <rect x="62" y="158" width="210" height="56" rx="8" fill="#fff" stroke="#185fa5" stroke-width=".8"/><text x="167" y="190" dominant-baseline="central">业务架构</text>
+          <rect x="286" y="158" width="210" height="56" rx="8" fill="#fff" stroke="#185fa5" stroke-width=".8"/><text x="391" y="190" dominant-baseline="central">应用架构</text>
+          <rect x="510" y="158" width="210" height="56" rx="8" fill="#fff" stroke="#185fa5" stroke-width=".8"/><text x="615" y="190" dominant-baseline="central">数据架构</text>
+          <rect x="734" y="158" width="244" height="56" rx="8" fill="#fff" stroke="#185fa5" stroke-width=".8"/><text x="856" y="190" dominant-baseline="central">技术架构</text>
+        </g>
+      </g>
+
+      <g>
+        <rect x="40" y="254" width="960" height="150" rx="12" fill="#f1efe8" stroke="#5f5e5a" stroke-width="1"/>
+        <text x="62" y="284" font-size="14" font-weight="700" fill="#2c2c2a">按「什么套路」切 → 软件架构风格</text>
+        <text x="62" y="304" font-size="11.5" fill="#5f5e5a">代码怎么组织（数量远不止四种，这里只举几个）</text>
+        <g font-size="12.5" text-anchor="middle" fill="#2c2c2a">
+          <rect x="62" y="324" width="210" height="56" rx="8" fill="#fff" stroke="#5f5e5a" stroke-width=".8"/><text x="167" y="356" dominant-baseline="central">分层架构</text>
+          <rect x="286" y="324" width="210" height="56" rx="8" fill="#fff" stroke="#5f5e5a" stroke-width=".8"/><text x="391" y="356" dominant-baseline="central">微服务架构</text>
+          <rect x="510" y="324" width="210" height="56" rx="8" fill="#fff" stroke="#5f5e5a" stroke-width=".8"/><text x="615" y="356" dominant-baseline="central">事件驱动</text>
+          <rect x="734" y="324" width="244" height="56" rx="8" fill="#fff" stroke="#5f5e5a" stroke-width=".8"/><text x="856" y="356" dominant-baseline="central">管道过滤器 …</text>
+        </g>
+      </g>
+
+      <g>
+        <rect x="40" y="420" width="960" height="150" rx="12" fill="#eaf3de" stroke="#3b6d11" stroke-width="1"/>
+        <text x="62" y="450" font-size="14" font-weight="700" fill="#173404">按「从哪个角度看」切 → 4+1 视图</text>
+        <text x="62" y="470" font-size="11.5" fill="#3b6d11">同一个系统的五个观察视角</text>
+        <g font-size="12.5" text-anchor="middle" fill="#173404">
+          <rect x="62" y="490" width="175" height="56" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/><text x="149" y="522" dominant-baseline="central">逻辑视图</text>
+          <rect x="249" y="490" width="175" height="56" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/><text x="336" y="522" dominant-baseline="central">进程视图</text>
+          <rect x="436" y="490" width="175" height="56" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/><text x="523" y="522" dominant-baseline="central">开发视图</text>
+          <rect x="623" y="490" width="175" height="56" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/><text x="710" y="522" dominant-baseline="central">物理视图</text>
+          <rect x="810" y="490" width="168" height="56" rx="8" fill="#fff" stroke="#3b6d11" stroke-width=".8"/><text x="894" y="522" dominant-baseline="central">+ 场景</text>
+        </g>
+      </g>
+      <text x="40" y="606" font-size="12" fill="#a32d2d">安全不在这三根轴的任何一根上——它是第四根轴上的东西。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>先看每组标题（按对象 / 按套路 / 按视角），确认坐标轴，再看轴上的格子。三组里一次都没出现「安全」——因为它不在这三根轴上，而是第四根轴（下一张图）。</div>
+</div>
+
+<div class="card" id="c3">
+  <div class="card-head">
+    <h2><span class="num">3</span>安全架构：横切四层的那一刀 <span class="tag">核心</span></h2>
+    <p>一条红线从上到下穿过所有四层，没有被任何一层拦住——这就是 cross-cutting（横切）。安全不是第五层，是穿在所有层里的一套要求。</p>
+  </div>
+  <svg viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <defs>
+        <marker id="arc" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#a32d2d"/></marker>
+      </defs>
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">安全架构贯穿四层，不占任何一层</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">TOGAF 官方原话：The Security Architecture interacts with all four of them and is therefore called cross-cutting.</text>
+
+      <rect x="60" y="92" width="640" height="78" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="84" y="137" font-size="16" font-weight="700" fill="#0c447c">业务架构</text>
+      <text x="230" y="137" font-size="12.5" fill="#475569">合规要求 · 权限分级 · 风险偏好</text>
+
+      <rect x="60" y="186" width="640" height="78" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="84" y="231" font-size="16" font-weight="700" fill="#2c2c2a">应用架构</text>
+      <text x="230" y="231" font-size="12.5" fill="#475569">接口鉴权 · 防注入 · 防越权</text>
+
+      <rect x="60" y="280" width="640" height="78" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="84" y="325" font-size="16" font-weight="700" fill="#173404">数据架构</text>
+      <text x="230" y="325" font-size="12.5" fill="#475569">加密 · 脱敏 · 分级分类</text>
+
+      <rect x="60" y="374" width="640" height="78" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="84" y="419" font-size="16" font-weight="700" fill="#412402">技术架构</text>
+      <text x="230" y="419" font-size="12.5" fill="#475569">DMZ · 防火墙 · 堡垒机 · 网络分区</text>
+
+      <line x1="792" y1="96" x2="792" y2="430" stroke="#a32d2d" stroke-width="3"/>
+      <path d="M792,86 L784,102 L800,102 z" fill="#a32d2d"/>
+      <path d="M792,442 L784,426 L800,426 z" fill="#a32d2d"/>
+      <rect x="826" y="216" width="170" height="94" rx="10" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="911" y="250" font-size="15" font-weight="700" text-anchor="middle" fill="#501313">安全架构</text>
+      <text x="911" y="276" font-size="12" text-anchor="middle" fill="#a32d2d">横切关注点</text>
+      <text x="911" y="296" font-size="11" text-anchor="middle" fill="#a32d2d">cross-cutting</text>
+
+      <text x="60" y="500" font-size="13" font-weight="700" fill="#1d1d1f">打个比方：一栋楼有四层，消防系统不占任何一层，但每层都有烟感、喷淋、逃生通道。</text>
+      <rect x="60" y="520" width="936" height="112" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="84" y="552" font-size="12.5" fill="#334155">你不会问「消防系统算第几层」——它是穿在所有层里的一套要求。</text>
+      <text x="84" y="580" font-size="12.5" fill="#334155">同理，你也不该问「安全架构算第几种」——它每一层都沾，但不独占任何一层。</text>
+      <text x="84" y="608" font-size="12.5" font-weight="700" fill="#a32d2d">安全不是架构里的一层，而是贯穿所有层的一个属性。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>盯住那条红线——它没被任何一层拦住，一路穿到底。这就是「横切」的含义：安全同时作用在四层上，不是某一层的专属。回想图 1 右边那条悬着的红线，到这里就对上了。</div>
+</div>
+
+<div class="card" id="c4">
+  <div class="card-head">
+    <h2><span class="num">4</span>安全落到四层，具体长什么样 <span class="tag">落地</span></h2>
+    <p>同一件事（安全）在四层里有四种完全不同的形态。最右边技术架构那层，你会看到熟悉的 DMZ 和堡垒机——就是前两篇文章的主角。</p>
+  </div>
+  <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <text x="40" y="36" font-size="16" font-weight="700" fill="#1d1d1f">同样是「安全」，在四层的落点完全不同</text>
+      <text x="40" y="60" font-size="11.5" fill="#6e6e73">从左到右读。最右边那层，就是 DMZ 和安全域所在的位置。</text>
+
+      <g>
+        <rect x="40" y="96" width="224" height="300" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+        <text x="152" y="130" font-size="15" font-weight="700" text-anchor="middle" fill="#0c447c">业务架构</text>
+        <text x="152" y="152" font-size="11.5" text-anchor="middle" fill="#185fa5">定规则</text>
+        <line x1="60" y1="168" x2="244" y2="168" stroke="#185fa5" stroke-width=".6"/>
+        <text x="60" y="200" font-size="12.5" fill="#334155">· 哪些业务要合规</text>
+        <text x="60" y="232" font-size="12.5" fill="#334155">· 谁能做哪些操作</text>
+        <text x="60" y="264" font-size="12.5" fill="#334155">· 风险偏好多大</text>
+        <text x="60" y="296" font-size="12.5" fill="#334155">· 职责如何分离</text>
+      </g>
+
+      <g>
+        <rect x="284" y="96" width="224" height="300" rx="12" fill="#f1efe8" stroke="#5f5e5a" stroke-width="1"/>
+        <text x="396" y="130" font-size="15" font-weight="700" text-anchor="middle" fill="#2c2c2a">应用架构</text>
+        <text x="396" y="152" font-size="11.5" text-anchor="middle" fill="#5f5e5a">管入口</text>
+        <line x1="304" y1="168" x2="488" y2="168" stroke="#5f5e5a" stroke-width=".6"/>
+        <text x="304" y="200" font-size="12.5" fill="#334155">· 接口鉴权</text>
+        <text x="304" y="232" font-size="12.5" fill="#334155">· 防 SQL 注入</text>
+        <text x="304" y="264" font-size="12.5" fill="#334155">· 防越权访问</text>
+        <text x="304" y="296" font-size="12.5" fill="#334155">· 审计日志</text>
+      </g>
+
+      <g>
+        <rect x="528" y="96" width="224" height="300" rx="12" fill="#eaf3de" stroke="#3b6d11" stroke-width="1"/>
+        <text x="640" y="130" font-size="15" font-weight="700" text-anchor="middle" fill="#173404">数据架构</text>
+        <text x="640" y="152" font-size="11.5" text-anchor="middle" fill="#3b6d11">护资产</text>
+        <line x1="548" y1="168" x2="732" y2="168" stroke="#3b6d11" stroke-width=".6"/>
+        <text x="548" y="200" font-size="12.5" fill="#334155">· 数据分级分类</text>
+        <text x="548" y="232" font-size="12.5" fill="#334155">· 存储加密</text>
+        <text x="548" y="264" font-size="12.5" fill="#334155">· 展示脱敏</text>
+        <text x="548" y="296" font-size="12.5" fill="#334155">· 访问控制</text>
+      </g>
+
+      <g>
+        <rect x="772" y="96" width="224" height="300" rx="12" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+        <text x="884" y="130" font-size="15" font-weight="700" text-anchor="middle" fill="#412402">技术架构</text>
+        <text x="884" y="152" font-size="11.5" text-anchor="middle" fill="#854f0b">筑边界</text>
+        <line x1="792" y1="168" x2="976" y2="168" stroke="#854f0b" stroke-width=".6"/>
+        <text x="792" y="200" font-size="12.5" fill="#334155">· DMZ 分区</text>
+        <text x="792" y="232" font-size="12.5" fill="#334155">· 防火墙</text>
+        <text x="792" y="264" font-size="12.5" fill="#334155">· 堡垒机</text>
+        <text x="792" y="296" font-size="12.5" fill="#334155">· WAF / 网络隔离</text>
+      </g>
+
+      <rect x="40" y="424" width="956" height="146" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="64" y="456" font-size="14" font-weight="700" fill="#501313">这里接上前两篇：DMZ 和银行安全域，就落在「技术架构」这一层</text>
+      <text x="64" y="488" font-size="12.5" fill="#334155">· 从「管什么对象」看：DMZ 是技术架构里网络拓扑的一部分</text>
+      <text x="64" y="516" font-size="12.5" fill="#334155">· 从「保证什么属性」看：DMZ 是安全架构在物理网络上的落地</text>
+      <text x="64" y="548" font-size="12.5" font-weight="700" fill="#a32d2d">两个说法都对，不矛盾——就像消防通道既是建筑结构，也是消防系统的一部分。</text>
+    </g>
+  </svg>
+  <div class="foot"><b>怎么看：</b>从左到右读四层，体会同一件事（安全）竟然有四种完全不同的形态。最右边「技术架构 · 筑边界」那张卡片里的 DMZ 和堡垒机，就是《银行的网络为什么被切成八个区》那篇的主角——安全架构在这里落到了具体的技术形态上。</div>
+</div>
+
+<script>
+(function(){
+  function wrap(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var zin=document.createElement('button');zin.textContent='+';zin.title='放大';
+    var zout=document.createElement('button');zout.textContent='−';zout.title='缩小';
+    var rst=document.createElement('button');rst.textContent='↺';rst.title='复位';
+    bar.appendChild(zin);bar.appendChild(zout);bar.appendChild(rst);vp.appendChild(bar);
+    var scale=1,tx=0,ty=0,active=false;
+    function apply(){svg.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}
+    function zoomAt(f,cx,cy){var ns=Math.min(5,Math.max(1,scale*f));var r=cx-(cx-tx)*(ns/scale);var b=cy-(cy-ty)*(ns/scale);scale=ns;tx=r;ty=b;apply();}
+    zin.onclick=function(e){e.stopPropagation();active=true;vp.classList.add('zooming');zoomAt(1.25,vp.clientWidth/2,vp.clientHeight/2);};
+    zout.onclick=function(e){e.stopPropagation();active=true;vp.classList.add('zooming');zoomAt(0.8,vp.clientWidth/2,vp.clientHeight/2);};
+    rst.onclick=function(e){e.stopPropagation();active=false;scale=1;tx=0;ty=0;vp.classList.remove('zooming','dragging');apply();};
+    vp.addEventListener('click',function(){if(!active){active=true;vp.classList.add('zooming');}});
+    vp.addEventListener('dblclick',function(e){e.preventDefault();active=false;scale=1;tx=0;ty=0;vp.classList.remove('zooming','dragging');apply();});
+    vp.addEventListener('wheel',function(e){e.preventDefault();active=true;vp.classList.add('zooming');var r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:0.89,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+    var dragging=false,sx=0,sy=0,ox=0,oy=0;
+    vp.addEventListener('pointerdown',function(e){if(!active)return;dragging=true;sx=e.clientX;sy=e.clientY;ox=tx;oy=ty;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId);});
+    vp.addEventListener('pointermove',function(e){if(!dragging)return;tx=ox+(e.clientX-sx);ty=oy+(e.clientY-sy);apply();});
+    vp.addEventListener('pointerup',function(){dragging=false;vp.classList.remove('dragging');});
+    vp.addEventListener('pointercancel',function(){dragging=false;vp.classList.remove('dragging');});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.card > svg'),wrap);
+})();
+</script>
+</body>
+</html>

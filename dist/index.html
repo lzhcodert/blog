@@ -264,6 +264,8 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 
 <noscript>
   <ul class="post-list">
+    <li class="post-item"><span class="pl-dot" style="background:#cf7184"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-674407.html">上帝视角看腾讯云TSF：一张全景图讲清微服务平台的所有零件</a><span class="pl-em">1 图</span><span class="pl-cat">技术调研</span></li>
+    <li class="post-item"><span class="pl-dot" style="background:#007590"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-b2dac1.html">架构到底分几种？安全架构算哪一类</a><span class="pl-em">1 图</span><span class="pl-cat">网络安全</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#007590"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-a92968.html">银行的网络，为什么被切成八个「区」</a><span class="pl-em">1 图</span><span class="pl-cat">网络安全</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#419bd4"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-aef01d.html">银行的前置系统：门口那个「传达室」，为什么至今拆不掉</a><span class="pl-em">1 图</span><span class="pl-cat">架构</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#c82708"></span><span class="pl-date">11.28</span><a class="pl-title" href="posts/2026-11-28-879355.html">上帝视角看 CRM：它不是一个软件，是企业 IT 版图上的一座桥</a><span class="pl-em">1 图</span><span class="pl-cat">行业观察</span></li>
@@ -320,6 +322,12 @@ window.__CATS__ = [
   { id:'c1ih4boj', n:'网络安全', color:'#007590' }
 ];
 window.__POSTS__ = [
+  { url:'posts/2026-11-28-674407.html', c:'c1dzlobv',
+    t:"上帝视角看腾讯云TSF：一张全景图讲清微服务平台的所有零件", date:'2026-11-28', stamp:'2026-11-28T22:30', m:28, em:1,
+    ex:"TSF 是腾讯云一个围绕应用和微服务的 PaaS 平台。本文从上帝视角把它拆成三层：最上面是你用的控制台，中间是被托管的各种组件（北极星、网关、配置中心），下面才是你写的微服务。逐个讲清注册中心、配置中心、网关、服务治理、可观测、制品与弹性这些零件各干什么、彼此怎么配合，并指出官方文档里的三个重要现状：老注册中心组件转内测不再新接入、北极星成为主推、双注册用于平滑迁移。" },
+  { url:'posts/2026-11-28-b2dac1.html', c:'c1ih4boj',
+    t:"架构到底分几种？安全架构算哪一类", date:'2026-11-28', stamp:'2026-11-28T22:30', m:22, em:1,
+    ex:"常听说架构分四种——业务、应用、数据、技术。可又冒出一个「安全架构」，它到底算第几种？答案有点反直觉：安全架构不属于任何一种，因为它根本不是沿着「分几层」这根轴切出来的，而是横切在四层之上的关注点。本文用一栋楼和消防系统的比喻，把架构的几种切法、安全架构的真实位置、它在每层落地的样子讲清楚，所有结论都能在 TOGAF 官方文档里找到原话。" },
   { url:'posts/2026-11-28-a92968.html', c:'c1ih4boj',
     t:"银行的网络，为什么被切成八个「区」", date:'2026-11-28', stamp:'2026-11-28T21:45', m:32, em:1,
     ex:"银行的图纸上总画着一堆「区」——DMZ、外联区、生产区、核心数据区、办公区、运维区、测试区。这些区到底是物理房间还是逻辑分组？为什么非切不可？本文从「一笔取款怎么从外面走到核心」讲起，把八个区分成主链路和支撑区两条线，讲清每个区放什么、怕什么、区与区之间怎么隔离，以及它和「两地三中心」有什么区别。所有说法都能在等保 2.0、JR/T 0071、JR/T 0068、JR/T 0265 这些公开标准里找到出处。" },
