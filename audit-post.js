@@ -39,6 +39,25 @@ function sourceSection(text) {
 const srcInfo = sourceSection(body);
 const src = srcInfo.text;
 
+// 去掉空白与标点，图上的「自回归 · 只会猜下一个词」与引文才能对上
+const PUNCT = /[\s\u3000，。、；：·「」“”"'‘’（）()\[\]①②③④⑤⑥⑦⑧⑨⑩]/g;
+function bare(s) { return s.replace(PUNCT, ''); }
+// 图解文本：引图上标签不算“无出处引语”，它引的是自家图，不是外部来源
+function embedText() {
+  if (!fm) return '';
+  const m = fm[1].match(/^embed:\s*(.+)$/m);
+  if (!m) return '';
+  return m[1].split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (rel) {
+    const fp = path.join(path.dirname(target), rel);
+    if (!fs.existsSync(fp)) return '';
+    return fs.readFileSync(fp, 'utf8')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, '');
+  }).join('\n').replace(PUNCT, '');
+}
+const figText = embedText();
+
 // 判断一行是不是「在陈述可核实的事实」：有官方/公开/公告类触发词，或点名了机构
 const TRIGGER = /(官方|公开|披露|数据显示|公告|财报|年报|白皮书|报告|论文|研究|统计|投产|上线|迁移|完成)/;
 const ORG = /([\u4e00-\u9fa5]{2,8}(?:银行|公司|集团|研究院|大学|委员会|总局))/;
@@ -132,11 +151,16 @@ items.forEach(function (i) {
 merged.forEach(function (i) {
   const key = i.text.match(/\d[\d,]*(?:\.\d+)?/);
   i.inSource = key ? src.indexOf(key[0]) >= 0 : src.indexOf(i.text) >= 0;
+  // 出处里没有、但图里有：这是引用自家图解，按“有痕迹”处理，标成 [图]
+  if (!i.inSource && figText) {
+    const t = bare(i.text);
+    if (t.length >= 3 && figText.indexOf(t) >= 0) i.inFig = true;
+  }
 });
 
 const high = merged.filter(function (i) { return i.priority === 'high'; });
 const low = merged.filter(function (i) { return i.priority === 'low'; });
-const miss = high.filter(function (i) { return !i.inSource; });
+const miss = high.filter(function (i) { return !i.inSource && !i.inFig; });
 const urlCount = (src.match(/https?:\/\/[^\s)）]+/g) || []).length;
 const srcCount = src.split(/\r?\n/).filter(function (l) { return /^\s*(?:\d+[.、)]|-)\s/.test(l); }).length;
 
@@ -155,7 +179,8 @@ if (!src) console.log('注意：没找到「出处 / 参考资料」章节，全
 
 function show(list) {
   list.forEach(function (i) {
-    console.log('  ' + (i.inSource ? '[ ]' : '[!]') + ' L' + pad(i.line, 4) + pad(i.kind, 5) + pad(i.text, 20) +
+    const tag = i.inSource ? '[ ]' : (i.inFig ? '[图]' : '[!]');
+    console.log('  ' + tag + ' L' + pad(i.line, 4) + pad(i.kind, 5) + pad(i.text, 20) +
       (i.times > 1 ? '×' + i.times : '') + '｜' + i.ctx);
   });
 }
@@ -165,7 +190,7 @@ if (!miss.length) console.log('  （无）');
 show(miss);
 
 console.log('\n--- 出处章节有对应字样（仍要确认是不是同一件事） ---');
-const hit = high.filter(function (i) { return i.inSource; });
+const hit = high.filter(function (i) { return i.inSource || i.inFig; });
 if (!hit.length) console.log('  （无）');
 show(hit.slice(0, 30));
 if (hit.length > 30) console.log('  … 另有 ' + (hit.length - 30) + ' 项');

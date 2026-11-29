@@ -183,7 +183,7 @@
 
 <text x="24" y="492" font-size="13" fill="#1d1d1f">左边内核占了大半张图，右边「内核」小到只剩一个协调者——这就是两种哲学的全部区别</text>
 </svg>
-<div class="foot"><b>怎么看：</b>左右两边插件数量差不多，差别全在中间那块的大小。左边内核是实心红块，把「循环、上下文、工具调度」三件事包在源码里，外面四个钩子只能挂小零件；右下角那两行字是真正的成本——改内核就要 fork，fork 就欠下每次升级都要重打的补丁。右边中心只剩一个 r=46 的小圆，六个插件等大。<b>注意右边不是「更松散」，是把「装配」这件事单独抽了出来。</b></div>
+<div class="foot"><b>怎么看：</b>左右两边插件数量差不多，差别全在中间那块的大小。左边内核是实心红块，把「循环、上下文、工具调度」三件事包在源码里，外面四个钩子只能挂小零件；左下那两行红字是真正的成本——改内核就要 fork，fork 就欠下每次升级都要重打的补丁。右边中心只剩一个 r=46 的小圆，六个插件等大。<b>注意右边不是「更松散」，是把「装配」这件事单独抽了出来。</b></div>
 </section>
 
 <section class="card" id="c3">
@@ -253,58 +253,55 @@
 </section>
 
 <section class="card" id="c4">
-<div class="card-head"><h2><span class="num">4</span>四种模式不是开关，是四份插件清单 <span class="tag">标准 / PTC / 极简 / 创造</span></h2><p>切模式 = 换一份清单重开一局。极简模式的存在意义是测模型，不是省资源。</p></div>
-<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种运行模式各自装载的插件能力对照表">
-<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一套插件，配出四种模式</text>
+<div class="card-head"><h2><span class="num">4</span>「模式」不是开关，是几份组装清单 <span class="tag">五个随附 profile</span></h2><p>选哪份，就等于在空根上叠哪几层。sdk-minimal 是刻意不装底座的例外。</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五个随附 profile 各自叠加的层，sdk-minimal 不应用 dsh-base">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">同一块底座，叠出五种形态</text>
+<text x="24" y="58" font-size="12.5" fill="#6e6e73">配置树以空根为起点：组合包 patch → profile patch → home patch → --patch</text>
 
-<text x="60" y="86" font-size="12.5" font-weight="600" fill="#6e6e73">能力 / 插件</text>
-<text x="420" y="86" font-size="13" font-weight="600" fill="#0f6e56" text-anchor="middle">标准</text>
-<text x="570" y="86" font-size="13" font-weight="600" fill="#185fa5" text-anchor="middle">PTC</text>
-<text x="720" y="86" font-size="13" font-weight="600" fill="#8a4b0f" text-anchor="middle">极简</text>
-<text x="870" y="86" font-size="13" font-weight="600" fill="#3c3489" text-anchor="middle">创造</text>
+<text x="40" y="96" font-size="12" font-weight="600" fill="#8a8780">随附 profile</text>
+<text x="210" y="96" font-size="12" font-weight="600" fill="#8a8780">叠上去的层</text>
+<text x="640" y="96" font-size="12" font-weight="600" fill="#8a8780">跑起来是什么</text>
 
-<line x1="60" y1="98" x2="940" y2="98" stroke="#e5e5ea" stroke-width="1.5"/>
+<text x="40" y="146" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">web</text>
+<rect x="210" y="120" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="143" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="120" width="160" height="36" rx="6" fill="#cfe6dc" stroke="#8fb9a8"/>
+<text x="476" y="143" font-size="12.5" fill="#25514a" text-anchor="middle">web-app</text>
+<text x="640" y="143" font-size="12.5" fill="#6e6e73">浏览器界面 + RPC 与流</text>
 
-<text x="60" y="126" font-size="13" fill="#1d1d1f">工具调用</text>
-<circle cx="420" cy="121" r="5" fill="#1d9e75"/><circle cx="570" cy="121" r="5" fill="#185fa5"/><line x1="710" y1="121" x2="730" y2="121" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="121" r="5" fill="#5856d6"/>
-<line x1="60" y1="138" x2="940" y2="138" stroke="#f1f0ec"/>
+<text x="40" y="198" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">headless</text>
+<rect x="210" y="172" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="195" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="172" width="160" height="36" rx="6" fill="#d6e4f0" stroke="#9db8cc"/>
+<text x="476" y="195" font-size="12.5" fill="#1e3d52" text-anchor="middle">headless</text>
+<text x="640" y="195" font-size="12.5" fill="#6e6e73">跑一次、打印答案、退出</text>
 
-<text x="60" y="166" font-size="13" fill="#1d1d1f">文件编辑</text>
-<circle cx="420" cy="161" r="5" fill="#1d9e75"/><circle cx="570" cy="161" r="5" fill="#185fa5"/><circle cx="720" cy="161" r="5" fill="#ba7517"/><circle cx="870" cy="161" r="5" fill="#5856d6"/>
-<line x1="60" y1="178" x2="940" y2="178" stroke="#f1f0ec"/>
+<text x="40" y="250" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">sdk</text>
+<rect x="210" y="224" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="247" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="224" width="160" height="36" rx="6" fill="#e6dcf5" stroke="#b3a2d4"/>
+<text x="476" y="247" font-size="12.5" fill="#3c3489" text-anchor="middle">sdk-app</text>
+<text x="640" y="247" font-size="12.5" fill="#6e6e73">JSON-RPC 服务器</text>
 
-<text x="60" y="206" font-size="13" fill="#1d1d1f">Shell</text>
-<circle cx="420" cy="201" r="5" fill="#1d9e75"/><circle cx="570" cy="201" r="5" fill="#185fa5"/><circle cx="720" cy="201" r="5" fill="#ba7517"/><circle cx="870" cy="201" r="5" fill="#5856d6"/>
-<line x1="60" y1="218" x2="940" y2="218" stroke="#f1f0ec"/>
+<text x="40" y="302" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">acp</text>
+<rect x="210" y="276" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="299" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="276" width="160" height="36" rx="6" fill="#f5e6cf" stroke="#cfae7c"/>
+<text x="476" y="299" font-size="12.5" fill="#6b4410" text-anchor="middle">acp-app</text>
+<text x="640" y="299" font-size="12.5" fill="#6e6e73">只给自动化客户端用</text>
 
-<text x="60" y="246" font-size="13" fill="#1d1d1f">文件与网页检索</text>
-<circle cx="420" cy="241" r="5" fill="#1d9e75"/><circle cx="570" cy="241" r="5" fill="#185fa5"/><line x1="710" y1="241" x2="730" y2="241" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="241" r="5" fill="#5856d6"/>
-<line x1="60" y1="258" x2="940" y2="258" stroke="#f1f0ec"/>
+<text x="40" y="354" font-size="14" font-weight="600" fill="#ba7517" font-family="ui-monospace,Menlo,monospace">sdk-minimal</text>
+<rect x="210" y="328" width="346" height="36" rx="6" fill="#ba7517" stroke="#8a4b0f" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="383" y="351" font-size="12.5" fill="#ffffff" text-anchor="middle">完整显式配置树（不应用 dsh-base）</text>
+<text x="640" y="351" font-size="12.5" fill="#8a4b0f">独立的极简配置树</text>
 
-<text x="60" y="286" font-size="13" fill="#1d1d1f">Skills</text>
-<circle cx="420" cy="281" r="5" fill="#1d9e75"/><circle cx="570" cy="281" r="5" fill="#185fa5"/><line x1="710" y1="281" x2="730" y2="281" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="281" r="5" fill="#5856d6"/>
-<line x1="60" y1="298" x2="940" y2="298" stroke="#f1f0ec"/>
+<line x1="40" y1="392" x2="960" y2="392" stroke="#e5e5ea" stroke-width="1.2"/>
 
-<text x="60" y="326" font-size="13" fill="#1d1d1f">计划与目标</text>
-<circle cx="420" cy="321" r="5" fill="#1d9e75"/><circle cx="570" cy="321" r="5" fill="#185fa5"/><line x1="710" y1="321" x2="730" y2="321" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="321" r="5" fill="#5856d6"/>
-<line x1="60" y1="338" x2="940" y2="338" stroke="#f1f0ec"/>
-
-<text x="60" y="366" font-size="13" fill="#1d1d1f">子代理</text>
-<circle cx="420" cy="361" r="5" fill="#1d9e75"/><circle cx="570" cy="361" r="5" fill="#185fa5"/><line x1="710" y1="361" x2="730" y2="361" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="361" r="5" fill="#5856d6"/>
-<line x1="60" y1="378" x2="940" y2="378" stroke="#f1f0ec"/>
-
-<text x="60" y="406" font-size="13" fill="#1d1d1f">Code Mode SDK</text>
-<line x1="410" y1="401" x2="430" y2="401" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="570" cy="401" r="5" fill="#185fa5"/><line x1="710" y1="401" x2="730" y2="401" stroke="#d3d1c7" stroke-width="1.5"/><line x1="860" y1="401" x2="880" y2="401" stroke="#d3d1c7" stroke-width="1.5"/>
-<line x1="60" y1="418" x2="940" y2="418" stroke="#f1f0ec"/>
-
-<text x="60" y="446" font-size="13" fill="#1d1d1f">运行时检查</text>
-<line x1="410" y1="441" x2="430" y2="441" stroke="#d3d1c7" stroke-width="1.5"/><line x1="560" y1="441" x2="580" y2="441" stroke="#d3d1c7" stroke-width="1.5"/><line x1="710" y1="441" x2="730" y2="441" stroke="#d3d1c7" stroke-width="1.5"/><circle cx="870" cy="441" r="5" fill="#5856d6"/>
-<line x1="60" y1="458" x2="940" y2="458" stroke="#e5e5ea" stroke-width="1.5"/>
-
-<text x="60" y="486" font-size="12.5" fill="#6e6e73">实心圆＝这份清单里有；灰色短横＝没有</text>
-<text x="60" y="508" font-size="13" font-weight="600" fill="#1d1d1f">极简那列只有两个点：这是给模型做基准测试用的干净台面</text>
+<text x="40" y="424" font-size="13" fill="#1d1d1f">前四行都从 dsh-base 开始：模型适配器、工具、持久化、沙箱与审批、设置、凭据、遥测</text>
+<text x="40" y="450" font-size="13" fill="#8a4b0f">sdk-minimal 是刻意保留的例外：它有完整的显式配置树，不应用 dsh-base</text>
+<text x="40" y="486" font-size="13" font-weight="600" fill="#1d1d1f">形态不是开关，是清单——选哪份，就等于在空根上叠哪几层</text>
 </svg>
-<div class="foot"><b>怎么看：</b>一张表读三个差异：标准列几乎全满；极简列只有「文件编辑」和「Shell」两个点，其余全是灰色短横——它把 harness 的能力剥到最低，剩下的成绩才接近模型本身；PTC 只在多出的那一行亮起，那是让模型写一段程序来编排多步调用的入口；创造比标准多的同样是最后一行。<b>结论就在表的形状里：模式之间不是加开关，是整份清单换掉。</b></div>
+<div class="foot"><b>怎么看：</b>五行，每行一个随附 profile，右边那条色带是它叠上的层。前三件事：<b>前四行同色</b>，都从深色那块 dsh-base 起步，差别只在后面接了哪个 app 层；<b>第五行单独一条</b>，颜色和描边都不一样，它就是那个「不应用 dsh-base」的例外；<b>右列不是功能表</b>，是「这套组装跑起来长什么样」，所以同一套底座能长成浏览器、一次性任务、服务器三种东西。<b>结论就在图的形状里：形态不是开关，是清单——换形态等于换一份叠加顺序。</b></div>
 </section>
 
 <section class="card" id="c5">

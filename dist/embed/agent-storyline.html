@@ -136,7 +136,7 @@
 <text x="820" y="410" font-size="12" fill="#166534">第 3 轮 广州</text>
 <text x="44" y="466" font-size="13" fill="#15803d">每绕一圈，历史长一截；成本按「重读前面所有轮」算</text>
 </svg>
-<div class="foot"><b>怎么看：</b>上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端写着"一次吐完，中间不可验"。下栏那条青色虚线才是关键——<b>它把结果送回模型，让模型看着真实结果决定下一步</b>。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。</div>
+<div class="foot"><b>怎么看：</b>上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端三行红字——中间结果不可验证、一步错后面全歪、一次吐不完。下栏那条青色虚线才是关键——<b>它把结果送回模型，让模型看着真实结果决定下一步</b>。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。</div>
 </section>
 
 <section class="card" id="c3">
@@ -186,7 +186,7 @@
 </section>
 
 <section class="card" id="c4">
-<div class="card-head"><h2><span class="num">4</span>自主性是条光谱：不是要不要，是放哪一格 <span class="tag">五种形态 + 分界线</span></h2><p>前四格虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。</p></div>
+<div class="card-head"><h2><span class="num">4</span>自主性是条光谱：不是要不要，是放哪一格 <span class="tag">五种形态 + 分界线</span></h2><p>虚线左边那五种虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。</p></div>
 <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从提示链到agent的自主性光谱与workflow agent分界线">
 <defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">自主性不是开关，是一根滑杆</text>
@@ -236,7 +236,7 @@
 <text x="60" y="425" font-size="13" fill="#1d1d1f">分界线左边：流程人定，跑得稳、算得清 → 叫 workflow</text>
 <text x="60" y="449" font-size="13" fill="#1d1d1f">分界线右边：流程自己定，灵活但贵、会跑偏 → 才叫 agent</text>
 </svg>
-<div class="foot"><b>怎么看：</b>轴从左到右是自主性递增，四个档位对应"谁决定下一步"。<b>紫色虚线是官方口径的分界：左边四格流程仍由人编排，属于 workflow；只有最右那格才叫 agent。</b>市面上把左边这些也叫"智能体"，多半是营销话术。</div>
+<div class="foot"><b>怎么看：</b>轴从左到右是自主性递增，四格对应"谁决定下一步"，第一格里其实挤着三种固定流程。<b>紫色虚线是官方口径的分界：虚线左边这些格子里流程仍由人编排，五种模式都算 workflow；只有最右那格才叫 agent。</b>市面上把左边这些也叫"智能体"，多半是营销话术。</div>
 </section>
 
 <section class="card" id="c5">

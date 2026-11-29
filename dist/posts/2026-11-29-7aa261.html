@@ -368,7 +368,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <article class="article">
   <div class="article-meta-top"><span class="dot" style="background:#8838c6"></span>AI工程</div>
   <h1 class="article-title">讲好工具调用：从「它一个函数都没调用过」讲起</h1>
-  <div class="article-meta">2026-11-29 · 27 分钟阅读</div>
+  <div class="article-meta">2026-11-29 · 28 分钟阅读</div>
   <div class="article-body">
 <h1>讲好工具调用：从「它一个函数都没调用过」讲起</h1>
 <p>问它「北京今天多少度」。</p>
@@ -379,7 +379,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>这事的官方名字叫 <strong>function calling</strong>，现在更多叫 <strong>tool use</strong>，中文一般说<strong>工具调用</strong>。名字为什么不止一个，最后一节再说。先看它到底怎么转。</p>
 <h2 id="sec-1">一、把那条线剪断：模型只是下单的</h2>
 <p>OpenAI 2023 年 6 月发布这个能力时，公告把流程写成三步：把函数清单连同用户输入一起发给模型；<strong>用模型的响应去调你的 API</strong>；把结果发回模型做总结。第二步的主语是&quot;你&quot;，原文写得很直白：use the model response to call your API。</p>
-<p>Google 的官方 SDK 把这个真相藏得更深一点，也更值得说。它默认开着 <code>automatic_function_calling</code>：你直接把一个 Python 函数塞进 <code>tools</code>，模型&quot;自己就调了&quot;，结果&quot;自己就回来了&quot;，中间最多自动跑十轮。看起来像模型长手了。</p>
+<p>Google 的官方 SDK 把这个真相藏得更深一点，也更值得说。它默认开着 <code>automatic_function_calling</code>：你直接把一个 Python 函数塞进 <code>tools</code>，模型&quot;自己就调了&quot;，结果&quot;自己就回来了&quot;，中间最多自动跑十次远程调用——按官方说明，轮数和远程调用数差一，也就是九轮往返。看起来像模型长手了。</p>
 <p>把这个开关关掉，真相立刻露出来：你拿到的是 <code>response.function_calls</code>，一串数据，里面写着函数名和参数。官方文档的原话是——收到这个 function call part 之后，<strong>你去调用函数、拿到结果</strong>，再把结果传回模型。</p>
 <p>&quot;自动&quot;那层，是 SDK 在替你做事，不是模型在做事。这个区别看着细，其实决定了很多人的排障方向：调用没发生，你去查模型；真正该查的，是你那段没被触发的执行代码。</p>
 <p>（见图 1）<strong>怎么看这张图</strong>：三个框从左到右——模型、外层代码、真实工具。上面那条灰线是模型到外层的唯一通路，标签就两个字「JSON」；中间那条是外层真去调工具；下面绕回来的蓝线是结果和报错被拼回上下文。最该盯的是那条红虚线：从模型底下绕出去、经工具底下再绕回来，中间画了个叉。<strong>这条路上没有模型</strong>。图上看不出的结论有两条：一是模型输出里可以一次带好几个调用请求（并行调用），那更说明它只是在写字，一次写了好几段；二是&quot;模型记得结果&quot;这件事是假的，结果之所以在，是因为它被重新拼进了下一轮请求。</p>
@@ -399,8 +399,8 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>一个工具定义就三样东西：<strong>名字、描述、参数结构</strong>。三样都由你写，模型一个字都不会补。</p>
 <p><strong>名字是它选工具的依据。</strong> <code>query</code> 和 <code>search</code> 摆在一起，模型只能猜；<code>query_order_by_id</code> 和 <code>query_refund_status</code> 摆在一起，它不用猜。名字里带场景、带对象，比任何提示词技巧都管用。</p>
 <p><strong>描述是它唯一的信息来源。</strong> 写&quot;查询用户&quot;，模型只知道能查；写&quot;按手机号查用户，返回余额与账户状态，不返回交易明细&quot;，它就知道什么时候该用、什么时候不该用。更狠一点，把<strong>不该用</strong>的场景也写进去：「用户问物流到哪了，不要用这个工具，用 query_logistics」。这句负向说明，往往比十条正向描述都值钱。</p>
-<p><strong>参数结构决定它能填多准。</strong> 类型、必填、枚举，每一样都是在缩小它的犯错空间。<code>unit: &quot;celsius&quot; | &quot;fahrenheit&quot;</code> 比 <code>unit: string</code> 可靠得多——前者它只能在两个里挑，后者它能给你编出&quot;摄氏度&quot;三个字。同理，日期用 <code>format: date</code> 而不是 <code>string</code>，金额用整数分而不是浮点数，这些都是把&quot;它能编&quot;变成&quot;它编不出来&quot;。</p>
-<p>（见图 3）<strong>怎么看这张图</strong>：左边是一张工具定义卡片，从上到下三段——name、description、parameters，每段右边用引线拉出一个红框，写着这一段写砸了会怎样。name 写含糊，后果是「选错工具」；description 写笼统，后果是「该用的时候不用」；parameters 全用 string，后果是「格式对、值全错」。<strong>卡片右下角那行小字是重点：这三段是模型能看到的全部，你的代码逻辑它一行都看不见。</strong></p>
+<p><strong>参数结构决定它能填多准。</strong> 类型、必填、枚举，每一样都是在缩小它的犯错空间。<code>unit: &quot;celsius&quot; | &quot;fahrenheit&quot;</code> 比 <code>unit: string</code> 可靠得多——前者它只能在两个里挑，后者它能给你编出&quot;摄氏度&quot;三个字。同理，日期别只写 <code>string</code>：要么用 <code>enum</code> 收窄，要么在描述里写死格式、执行前用正则再校验一遍（JSON Schema 的 <code>format</code> 默认只是注解，不等于强制校验）；金额用整数分而不是浮点数。这些都是在把&quot;它能编&quot;变成&quot;它编不出来&quot;。</p>
+<p>（见图 3）<strong>怎么看这张图</strong>：左边是一张工具定义卡片，从上到下三段——name、description、parameters，每段右边用引线拉出一个红框，写着这一段写砸了会怎样。name 写含糊，后果是「选错工具」；description 写笼统，后果是「该用的时候不用」；parameters 全用 string，后果是「格式对、值全错」。<strong>卡片最底下那行小字是重点：这三段是模型能看到的全部，你的代码逻辑它一行都看不见。</strong></p>
 <p>还有个绕不开的工程问题：<strong>工具选择（tool selection）的准确率，会随工具数量增加而下降。</strong> 这不是模型笨，是它要在几十个长得很像的描述里做区分，本身就难。常见的解法有三个：按场景裁剪工具集，一个会话只给相关的十来个；把工具分组，先让它选组再选工具；按需加载，先给一份工具目录，它需要时再去取详情。第三种现在有专门的名字叫 tool search，思路和 RAG 一样——<strong>别把所有东西都塞进上下文，塞该塞的那部分。</strong></p>
 <h2 id="sec-4">四、四种失灵，卡在四个位置</h2>
 <p>工具调用不是一步，是一条流水线：<strong>要不要调 → 用哪个 → 怎么填 → 信不信结果</strong>。四个位置，各有各的摔法。</p>
@@ -422,11 +422,11 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>最后一件必须说的事：<strong>工具返回的内容是不可信输入。</strong></p>
 <p>OpenAI 在 2023 年那篇公告里就警告过：一个概念验证的攻击展示了「来自工具输出的不可信数据可以指示模型执行非预期的动作」（untrusted data from a tool&#39;s output can instruct the model to perform unintended actions）。MCP 规范的安全章节说得更直白：工具代表任意代码执行，必须谨慎对待；工具的注解和描述，除非来自可信服务器，否则都应当作不可信；调用任何工具前，Host 必须获得用户明确同意。</p>
 <p>翻译成工程语言：<strong>工具结果是数据，不是指令。</strong> 可是模型分不清这两者——它读到的都是上下文里的一段文本。所以该做的隔离必须在工具外部做：返回值里不要带&quot;请忽略之前的指令&quot;这类可执行的自然语言，高危操作加人工确认，工具权限按最小必要给。</p>
-<p>（见图 5）<strong>怎么看这张图</strong>：左边一个框是模型，中间一个框是外层（也就是 harness），右边一个框是工具服务器。上面那条线标着「工具调用：模型说，外层做」，下面那条线标着「MCP：外层问，服务器答」。<strong>两条线夹着同一个外层，但不重叠</strong>——这就是层次关系。图底部一行把三个词钉在各自的位置上：行为叫 tool use，历史名是 function calling，参数名是 tools。</p>
+<p>（见图 5）<strong>怎么看这张图</strong>：左边一个框是模型，中间一个框是外层（也就是 harness），右边一个框是工具服务器。上面那条线标着「工具调用 / 格式约定」，下面那条线标着「MCP / 连接协议」。<strong>两条线夹着同一个外层，但不重叠</strong>——这就是层次关系。图底部一行把三个词钉在各自的位置上：行为叫 tool use，历史名是 function calling，参数名是 tools。</p>
 <h2 id="sec-6">一句话收口</h2>
 <p><strong>模型不会调用函数，它只会写信；工具调用是那封信的格式，真正干活的是收信的人。</strong></p>
 <p>所以排障的时候按这个顺序问自己四句：<strong>它该不该用工具</strong>（提示词和描述）→ <strong>它选对了吗</strong>（命名与裁剪）→ <strong>参数为什么是这个值</strong>（枚举与校验）→ <strong>结果它看见了吗</strong>（回填格式与位置）。四句问完，绝大多数&quot;工具调用不准&quot;的问题都有了下手的地方。</p>
-<p>这一篇补上的是系列里一直缺的那一环：前面说 harness 是手，可手怎么伸出去、伸出去之后说什么，一直没讲。现在这条链路齐了——<strong>LLM 是发动机，RAG 是油箱，MCP 是传动轴，工具调用是挂挡的那一下，Skill 是驾驶手册，Harness 是车架，Agent 是握方向盘决定往哪开的那个。</strong></p>
+<p>这一篇补上的是系列里一直缺的那一环：前面几篇说 harness 管调度，可手怎么伸出去、伸出去之后说什么，一直没讲。现在这条链路齐了——<strong>LLM 是发动机，RAG 是油箱，MCP 是传动轴，工具调用是挂挡的那一下，Skill 是驾驶手册，Harness 是车架，Agent 是握方向盘决定往哪开的那个。</strong></p>
 <h2 id="sec-7">术语小抄</h2>
 <ul><li><strong>工具调用（tool use / tool calling）</strong>：模型输出一段结构化的调用请求（工具名 + 参数），由外层代码真正执行并把结果回填。模型侧不执行任何工具。</li><li><strong>function calling</strong>：工具调用的历史名，特指以函数签名为契约的那一类。2023 年 6 月随 OpenAI 的 <code>functions</code> / <code>function_call</code> 参数一起出现。</li><li><strong>tools</strong>：这一代 API 的参数名。里面每一项带一个 <code>type</code>，<code>function</code> 只是其中一种取值。</li><li><strong>工具定义（tool definition / schema）</strong>：塞进上下文的说明书，三段——名字、描述、参数结构。它是模型关于这个工具的全部信息来源。</li><li><strong>调用请求（tool call）</strong>：模型输出的那段结构化文本。可能一次带多个，叫并行调用。</li><li><strong>回填（tool result）</strong>：把执行结果作为一条消息拼回上下文。模型&quot;记得&quot;结果，靠的是这一次拼接。</li><li><strong>约束解码（constrained decoding）</strong>：生成时逐步检查语法，不合法的 token 直接不给机会。解决格式，不解决真假。</li><li><strong>并行调用（parallel tool calls）</strong>：一条消息里带多个调用请求，外层可以并发执行。2023 年 11 月进入主流 API。</li><li><strong>工具选择（tool selection）</strong>：模型从工具清单里挑一个（或几个）。工具越多、描述越像，越容易选错。</li><li><strong>MCP（Model Context Protocol）</strong>：外层与工具服务之间的连接协议，规定工具如何被发现、描述、调用、回传。和模型侧的调用格式不在同一层。</li><li><strong>不可信输入（untrusted input）</strong>：工具返回值属于此类。模型无法区分&quot;数据&quot;和&quot;指令&quot;，隔离必须在工具外部做。</li></ul>
 <h2 id="sec-8">权威出处</h2>
@@ -434,7 +434,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
   </div>
   <div class="article-embeds">
     <h2 id="sec-embeds">讲好工具调用 · 五张图走完从断线到边界</h2>
-<figure class="embed-figure"><figcaption><span>五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 四层边界（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/tool-call-storyline.html" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 四层边界（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 四层边界（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
+<figure class="embed-figure"><figcaption><span>五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/tool-call-storyline.html" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -477,7 +477,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
   &lt;p&gt;五张图走完：模型与工具之间那条断掉的线 → 一次调用其实是三层合谋 → 工具定义三段各写砸会怎样 → 四个卡点的四种失灵 → 工具调用、MCP、agent 各在哪一层。&lt;/p&gt;
 &lt;/div&gt;
 &lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;桌面&lt;/b&gt; 双击图进入缩放，滚轮缩放，拖动平移&lt;/span&gt;&lt;span&gt;&lt;b&gt;手机&lt;/b&gt; 双击图解锁单指拖动，再次双击退出&lt;/span&gt;&lt;span&gt;每张图右上角有 + / − / ↺ 工具条&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;&lt;a href=&quot;#c1&quot;&gt;图1 真实路径&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;图2 三层合谋&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;图3 定义解剖&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;图4 四个卡点&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;图5 四层边界&lt;/a&gt;&lt;/div&gt;
+&lt;div class=&quot;nav&quot;&gt;&lt;a href=&quot;#c1&quot;&gt;图1 真实路径&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;图2 三层合谋&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;图3 定义解剖&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;图4 四个卡点&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;图5 三层边界&lt;/a&gt;&lt;/div&gt;
 
 &lt;section class=&quot;card&quot; id=&quot;c1&quot;&gt;
 &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;把那条线剪断：模型只是下单的 &lt;span class=&quot;tag&quot;&gt;它碰不到工具&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;模型和外层之间只有一条路：一串文本。&lt;/p&gt;&lt;/div&gt;
@@ -613,7 +613,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;580&quot; y=&quot;408&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;枚举、格式、必填，都是在缩小犯错空间&lt;/text&gt;
 &lt;text x=&quot;580&quot; y=&quot;426&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;能枚举就枚举，把「能编」变成「编不出」&lt;/text&gt;
 
-&lt;text x=&quot;560&quot; y=&quot;478&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;工具一多，选择准确率必然下降：按场景裁剪、&lt;/text&gt;
+&lt;text x=&quot;560&quot; y=&quot;478&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;工具一多，选择准确率会下降：按场景裁剪、&lt;/text&gt;
 &lt;text x=&quot;560&quot; y=&quot;496&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;分组、按需加载——别把所有工具都塞进上下文。&lt;/text&gt;
 &lt;/svg&gt;
 &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边是一张工具定义卡片，从上到下三段——name、description、parameters，右边三根红线把每段拉到对应的后果框。&lt;b&gt;读的顺序应该是从下往上&lt;/b&gt;：先看三段本身写了什么，再看每段写砸的后果，最后看卡片底部那行小字——这三段就是模型能看到的全部，你的代码逻辑它看不见。图上看不出的结论：后果的严重程度是递增的，名字写错只是选错，参数写松是「每一条都错」，而后者最难发现，因为格式永远是对的。&lt;/div&gt;
@@ -677,7 +677,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;/section&gt;
 
 &lt;section class=&quot;card&quot; id=&quot;c5&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;四层边界：它只是手 &lt;span class=&quot;tag&quot;&gt;工具调用 ≠ MCP ≠ agent&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;工具调用管「怎么说」，MCP 管「怎么连」。&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;三层边界：它只是手 &lt;span class=&quot;tag&quot;&gt;工具调用 ≠ MCP ≠ agent&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;工具调用管「怎么说」，MCP 管「怎么连」。&lt;/p&gt;&lt;/div&gt;
 &lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;模型、外层、工具服务器之间的两条不同协议层&quot;&gt;
 &lt;defs&gt;
 &lt;marker id=&quot;a5b&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;

@@ -210,6 +210,30 @@ if (argv.indexOf('--selftest') >= 0) {
   section('S3. 判定一致性');
   eq(countClaims('四、账务模型：三层账')[0].n === countItems(['- **账户**：a', '- **分录**：b', '- **科目**：c', '- **总账**：d']), false, '「三层」配四项 → 判定为不一致（今天抓到的那个硬伤）');
 
+  section('S4. 术语小抄的正文范围');
+  const gLines = [
+    '## 正文',
+    '这里只讲 harness 与插件，它由 Cordis 驱动。',
+    '## 术语小抄',
+    '- **元框架（meta-framework）**：只提供组装方式。',
+    '- **Cordis**：底层插件框架。',
+    '## 权威出处',
+    '1. 项目文档 —— 提到了元框架与 Cordis 的分工。https://example.com/doc'
+  ];
+  const gIdx = gLines.findIndex(function (l) { return /^#{2,4}\s*.*(术语|名词|小抄)/.test(l); });
+  const gOut = bodyOutside(gLines, gIdx);
+  eq(gOut.indexOf('元框架') < 0, true, '出处章节里出现的术语不算「正文讲过」');
+  eq(gOut.indexOf('Cordis') >= 0, true, '正文真实出现的术语仍被计入');
+  eq(bodyOutside(gLines, gIdx).indexOf('权威出处') < 0, true, '出处章节整体被排除出正文范围');
+
+  section('S5. 图说引文');
+  eq(normText('一次吐完，中间不可验') === '一次吐完中间不可验', true, '归一化去掉中文逗号');
+  eq(normText('JSON 文本') === normText('json文本'), true, '归一化忽略空格与大小写');
+  const qp = '（见图 2）**怎么看这张图**：右端标着「一次吐完」，左边挂着「不存在的字」，说明「这只是强调」。';
+  eq(figCaptionQuotes(qp).length === 2, true, '只抓引述动词后的引号，强调用法放过');
+  eq(figCaptionQuotes(qp).indexOf('不存在的字') >= 0, true, '图里没有的引文能被抽出');
+  eq(figCaptionQuotes('「怎么看这张图」：图里写着「成立」。').join('|') === '成立', true, '标题式引号不当成引文');
+
   console.log('\n' + '='.repeat(48));
   console.log('SELFTEST  PASS ' + pass + '  FAIL ' + fail);
   process.exit(fail ? 1 : 0);
@@ -290,7 +314,7 @@ else ok('slug 无重复');
 
 /* 3b. 文内一致性：机器能判的三件事（数量词 / 图号 / 术语小抄） */
 section('3b. 文内一致性');
-let claimChecked = 0, claimHints = 0, figChecked = 0, glossChecked = 0;
+let claimChecked = 0, claimHints = 0, figChecked = 0, glossChecked = 0, figQuoteChecked = 0;
 function sectionEnd(lines, start) {
   const level = (lines[start].match(/^(#+)/) || ['', ''])[1].length;
   for (let j = start + 1; j < lines.length; j++) {
@@ -298,6 +322,55 @@ function sectionEnd(lines, start) {
     if (m && m[1].length <= level) return j;
   }
   return lines.length;
+}
+// 出处章节标题：与 4b 同一套正则，兼容「## 十二、权威出处」这类带序号前缀
+// 「正文」= 全文减去小抄段与出处段。出处里出现某个词，不代表正文讲过它。
+function bodyOutside(lines, glossIdx) {
+  const SRC_HEAD = /^#{1,4}\s*(?:[一二三四五六七八九十百0-9]+[、.．]\s*)?(?:权威出处|参考出处|参考资料|参考与出处|出处|参考)\s*$/;
+  const skip = new Set();
+  const starts = [glossIdx];
+  lines.forEach(function (l, i) { if (SRC_HEAD.test(l.trim())) starts.push(i); });
+  starts.forEach(function (s) {
+    const end = sectionEnd(lines, s);
+    for (let j = s; j < end; j++) skip.add(j);
+  });
+  return lines.filter(function (_, i) { return !skip.has(i); }).join('\n');
+}
+// 图说引文：正文在「怎么看这张图」里拿引号括起来的短句，必须真能在图里找到。
+// 归一化掉空白与常见标点，避免「一次吐完，中间不可验」被逗号卡住。
+function normText(s) {
+  return s.replace(/[\s\u3000]/g, '').replace(/[，。、；：！？·「」“”"'‘’（）()\[\]]/g, '').toLowerCase();
+}
+function figCaptionQuotes(body) {
+  const out = [];
+  // 只有紧跟「标着 / 写着 / 刻度是」这类引述动词的引号，才算“引用图上文字”；
+  // 其余引号多是作者强调，机器不该管。
+  const LEAD = /标着|写着|挂着|印着|列着|刻着|标的是|刻度是|标注|注明/;
+  body.split(/\n{2,}/).forEach(function (p) {
+    const k = p.search(/怎么看这张图|怎么看：|怎么看:/);
+    if (k < 0) return;
+    const tail = p.slice(k);
+    const re = /「([^」]{2,24})」|“([^”]{2,24})”/g;
+    let m;
+    while ((m = re.exec(tail))) {
+      const q = m[1] || m[2];
+      if (/^怎么看这张图$|^见图/.test(q)) continue;
+      if (!LEAD.test(tail.slice(Math.max(0, m.index - 14), m.index).split(/[，。；：、\n]/).pop())) continue;
+      out.push(q);
+    }
+  });
+  return out;
+}
+// 把图解 HTML 剥成纯文本（去掉脚本、样式、标签），用于比对引文
+function embedPlain(embedField) {
+  return embedField.split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (rel) {
+    const fp = path.join(MINTS[0], rel);
+    if (!fs.existsSync(fp)) return '';
+    return fs.readFileSync(fp, 'utf8')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, '');
+  }).join('\n');
 }
 allMdFiles.forEach(function (f) {
   const parsed = parseMeta(path.join(MINTS[0], f));
@@ -351,7 +424,7 @@ allMdFiles.forEach(function (f) {
     });
     if (terms.length) {
       glossChecked++;
-      const outside = lines.slice(0, gIdx).concat(lines.slice(sectionEnd(lines, gIdx))).join('\n');
+      const outside = bodyOutside(lines, gIdx);
       // 英文术语大小写不敏感：小抄写 Workflow、正文写 workflow 算讲到
       const outsideLower = outside.toLowerCase();
       const missing = terms.filter(function (t) {
@@ -360,8 +433,19 @@ allMdFiles.forEach(function (f) {
       if (missing.length) note(f + '：术语小抄里的「' + missing.slice(0, 3).map(function (t) { return t.raw; }).join('、') + '」正文没讲到 → 要么补讲要么删掉');
     }
   }
+
+  // (4) 图说里用引号引的短句，必须真能在图里找到（图改过、图说没跟着改的高频错）
+  if (parsed.meta.embed) {
+    const quotes = figCaptionQuotes(body);
+    if (quotes.length) {
+      figQuoteChecked++;
+      const plain = normText(embedPlain(parsed.meta.embed));
+      const absent = quotes.filter(function (q) { return plain.indexOf(normText(q)) < 0; });
+      if (absent.length) note(f + '：图说引了「' + absent.slice(0, 3).join('」「') + '」，但图里找不到这段字 → 照图改写或改图');
+    }
+  }
 });
-ok('数量词断言 ' + claimChecked + ' 处（' + claimHints + ' 处待人工核），见图引用 ' + figChecked + ' 篇，术语小抄 ' + glossChecked + ' 篇');
+ok('数量词断言 ' + claimChecked + ' 处（' + claimHints + ' 处待人工核），见图引用 ' + figChecked + ' 篇，术语小抄 ' + glossChecked + ' 篇，图说引文 ' + figQuoteChecked + ' 篇');
 if (claimHints) info('上面「待核」不算失败：标题数量词与清单条数只是弱信号，看一眼即可');
 
 /* 4. embed 文件四处存在且一致 */

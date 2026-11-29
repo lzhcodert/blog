@@ -388,20 +388,20 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>如果只是接龙，它应该只会模仿句式。可它会翻译、会写代码、会讲道理。中间多出来的那部分，是什么？</p>
 <p>三个条件凑齐了。</p>
 <p><strong>第一，注意力机制。</strong> 2017 年那篇论文做的事，用一句话说：让每个词可以直接「看」到前文任意位置，不用一个词一个词往前传。论文原话是 <code>dispensing with recurrence and convolutions entirely</code>——彻底不要循环和卷积。这个改动带来的不只是准，更是<strong>能同时算</strong>。能并行，才吃得下那么多数据；吃得下数据，才谈得上后面的规模。</p>
-<p><strong>第二，规模。</strong> 2022 年那篇讲训练预算的论文给了一条很硬的规律：计算量固定时，模型参数和训练 token 要<strong>一起</strong>放大，模型每翻一倍，训练 token 也要翻一倍。而且它顺手指出，当时的大模型普遍「训练不足」——只堆参数、不堆数据。GPT-3 的 1750 亿参数，就是这条路上的一个坐标。</p>
+<p><strong>第二，规模。</strong> 规模和损失的换算关系 2020 年就有人画过曲线了，但 2022 年这篇讲训练预算的论文把配比纠正了过来：计算量固定时，模型参数和训练 token 要<strong>一起</strong>放大，模型每翻一倍，训练 token 也要翻一倍。而且它顺手指出，当时的大模型普遍「训练不足」——只堆参数、不堆数据。GPT-3 那 1750 亿参数，恰恰被这篇论文点名为训练不足的样本：参数堆上去了，配的数据远远不够。所以这个数字不是那条规律的成绩，是它要纠正的偏差。</p>
 <p><strong>第三，上下文学习。</strong> GPT-3 论文里最反常识的发现是：不改一个参数、不做任何微调，只在输入里给几个例子，它就能做没专门训练过的任务。论文的措辞是，任务和示例「purely via text interaction with the model」——纯靠文本交互指定。</p>
 <p>三样凑齐，一件事就发生了：<strong>为了把下一个词猜准，它必须顺便把语法、事实、推理套路、代码写法全学进去。</strong></p>
-<p>（见图 2）<strong>怎么看这张图</strong>：上面三张卡片是刚才那三个条件，颜色分开（蓝=注意力、绿=规模、橙=上下文学习），三条箭头从三张卡片的底部斜着汇到中间那个紫色方框。紫框里写的是「唯一的训练目标：猜准下一个 token」——注意它是<strong>唯一</strong>的，整台机器从头到尾只被这一个目标驱动。紫框下面一根箭头往下，落到四个灰框：语法与文风、事实与常识、推理的套路、代码的写法。旁边一行小字「没人教，自己长出来」。看懂这张图的关键是那个<strong>上窄下宽</strong>的形状：上面三样是条件，中间是窄到不能再窄的目标，下面摊开的是意外获得的一大片能力。</p>
+<p>（见图 2）<strong>怎么看这张图</strong>：上面三张卡片是刚才那三个条件，颜色分开（蓝=注意力、绿=规模、橙=上下文学习），三条箭头从三张卡片的底部斜着汇到中间那个紫色方框。紫框里写的是「唯一的训练目标：猜准下一个 token」——这个「唯一」只在预训练这一步成立，后面两段训练会引入新目标，那是第四节的事。紫框下面一根箭头往下，落到四个灰框：语法与文风、事实与常识、推理的套路、代码的写法。旁边一行小字「没人教，自己长出来」。看懂这张图的关键是那个<strong>两头摊开、中间收窄</strong>的形状：上面三样是条件，中间是窄到不能再窄的目标，下面摊开的是意外获得的一大片能力。</p>
 <p>所以题眼是这句：<strong>预测下一个词是任务，理解世界是副产品。</strong></p>
 <p>这里的「理解」两个字要小心用。它学到的不是事实数据库，是统计规律。它知道「巴黎是法国首都」，不是因为它查过，是因为这个搭配它见过几百万次。同理，冷门知识它容易错，不是它笨，是那个搭配它见得太少。</p>
 <p>这也顺手解释了一件很实用的事：<strong>为什么让它「一步步想」会明显变准。</strong> 因为把推理过程写出来，等于给后面的每一步补充了更多前文依据，猜的空间被压小了。你不是在教它思考，你是在给它更多可以接的东西。</p>
 <h2 id="sec-3">三、token 与上下文窗口：给它的是一张桌子，不是一块硬盘</h2>
 <p>账单按 token 算，报错也按 token 报。搞不清这个词，很多现象就没法解释。</p>
 <p><strong>token 不是字，也不是词。</strong> 它是介于两者之间的碎片。中文里，一个字常常就是一个 token；英文里，一个词常被切成两三块——<code>unbelievable</code> 会变成 <code>un</code> / <code>believ</code> / <code>able</code> 三块。所以同一个意思，中文和英文的 token 数不一样，账单也不一样。</p>
-<p><strong>上下文窗口</strong>（context window）是它一次能「看见」多少 token。这个数字各家的模型差很多，Llama 3 的官方论文给的是 <code>up to 128K tokens</code>——那是它这一代的一个量级参考，不是所有模型的天花板。</p>
+<p><strong>上下文窗口</strong>（context window）是它一次能「看见」多少 token。这个数字各家的模型差很多。Llama 3 的官方论文里，405B 那档写的是 <code>up to 128K tokens</code>——注意这个数属于最大那个型号，不是整个系列都一样。它只是给个量级参考，不是行业天花板。</p>
 <p>但比数字更重要的是这个比喻：</p>
 <blockquote>上下文不是硬盘，是一张桌子。</blockquote>
-<p>（见图 3）<strong>怎么看这张图</strong>：上半部分是 token 化——第一行「讲好LLM这句话」被切成六个小方块，一个方块一个 token；第二行 <code>unbelievable</code> 被切成三块，颜色换成黄色作为对照，说明「一个词不等于一个 token」。下半部分是全图的重点：左边那张米色大桌子，就是上下文窗口，桌上摊着四张纸——系统提示、对话历史、工具返回的结果、检索出来的资料；桌子底下一行红字「塞满了必须扔掉一些，这一步叫截断」。右边两个抽屉：上面蓝色的是<strong>参数</strong>，训练时压进权重的知识，看不见、改不了、也不花你的 token 钱；下面绿色的是<strong>外部存储</strong>，文档、数据库、网页，一条虚线箭头从它指向桌子，标着「取出来」——不取出来放桌上，它就真的不知道。这张图要看懂的就是最后这一下：<strong>抽屉里有，不等于桌上有。</strong></p>
+<p>（见图 3）<strong>怎么看这张图</strong>：上半部分是 token 化——第一行「讲好LLM这句话」被切成六个小方块：八个字符，但 <code>LLM</code> 整体算一块，所以只有六个 token；第二行 <code>unbelievable</code> 被切成三块，颜色换成黄色作为对照，说明「一个词不等于一个 token」。下半部分是全图的重点：左边那张米色大桌子，就是上下文窗口，桌上摊着四张纸——系统提示、对话历史、工具返回的结果、检索出来的资料；桌子底下一行红字「塞满了必须扔掉一些，这一步叫截断」。右边两个抽屉：上面蓝色的是<strong>参数</strong>，训练时压进权重的知识，看不见、改不了、也不花你的 token 钱；下面绿色的是<strong>外部存储</strong>，文档、数据库、网页，一条虚线箭头从它指向桌子，旁边一行小字提醒：不主动取出来放在桌上，它就真的不知道。这张图要看懂的就是最后这一下：<strong>抽屉里有，不等于桌上有。</strong></p>
 <p>这个比喻一立，三个日常问题立刻有解：</p>
 <p><strong>一、越聊越贵、越聊越慢。</strong> 每一轮都要把全部历史重新读一遍。前文越长，每轮的成本越高。所以长对话不是线性变贵，是越往后每一句都更贵。</p>
 <p><strong>二、它会「忘」。</strong> 不是记性差，是前期内容被挤出了桌子——这就是<strong>截断</strong>（truncation）。所以你开头交代的规矩，聊到三十轮之后突然失效，很正常。</p>
@@ -413,7 +413,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>① 预训练</strong>（pre-training）：读海量文本，只干猜下一个词这一件事。知识在这一步进去，代价最大。做出来的东西叫基座模型，它只会没完没了地续写。</p>
 <p><strong>② 监督微调</strong>（SFT）：人写出「好答案」长什么样，让它照着学。它开始学会「答话」而不是「接话」。</p>
 <p><strong>③ 人类反馈强化学习</strong>（RLHF）：人给两个答案排序，用这个偏好继续调它。它开始学会别乱说、照要求说。</p>
-<p>这三步的差别，2022 年那篇讲指令遵循的论文开头就点破了，而且是全篇最有力的一句：</p>
+<p>为什么光有前三步不够，2022 年那篇讲指令遵循的论文开头就用一句话说透了，而且是全篇最有力的一句：</p>
 <blockquote><code>Making language models bigger does not inherently make them better at following a user&#39;s intent.</code> 把模型做大，并不会天然让它更会遵循你的意图。</blockquote>
 <p>紧接着是那组数据，比任何论证都直观：<strong>1.3B 参数的 InstructGPT，人类偏好超过了 175B 的 GPT-3——参数少 100 倍。</strong></p>
 <p>（见图 4）<strong>怎么看这张图</strong>：上半部分是三段流水线，从左到右①预训练、②监督微调、③人类反馈强化学习。注意第一段的宽度明显大于后两段，那是在说它消耗的算力和数据远超前两段之和——「知道」很贵，「听话」相对便宜。三段标题下面各有一行小字写清它在干什么。下半部分左右对照：左边白卡里是那组对比，1.3B 对 175B，最后一行红字「参数少 100 倍，但它更听话」；右边米色卡是一条温度刻度，四个点分别是 0.0 代码/数学、1.0 默认/数据清洗、1.3 对话/翻译、1.5 创意/诗歌。这张图要同时记住两件事：<strong>知道和听话是两套训练</strong>，以及<strong>同一个模型可以用一个旋钮在「稳」和「野」之间调。</strong></p>
@@ -551,10 +551,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;62&quot; y=&quot;142&quot; font-size=&quot;12.5&quot; fill=&quot;#4338ca&quot;&gt;不用一个词一个词往前传&lt;/text&gt;
 
 &lt;rect x=&quot;355&quot; y=&quot;66&quot; width=&quot;290&quot; height=&quot;106&quot; rx=&quot;12&quot; fill=&quot;#eaf7f1&quot; stroke=&quot;#b7e4d0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;377&quot; y=&quot;94&quot; font-size=&quot;14.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;规模法则&lt;/text&gt;
+&lt;text x=&quot;377&quot; y=&quot;94&quot; font-size=&quot;14.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;计算最优&lt;/text&gt;
 &lt;text x=&quot;553&quot; y=&quot;94&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot;&gt;2022&lt;/text&gt;
 &lt;text x=&quot;377&quot; y=&quot;120&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot;&gt;参数和训练数据要一起放大&lt;/text&gt;
-&lt;text x=&quot;377&quot; y=&quot;142&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot;&gt;1750 亿参数就是这么来的&lt;/text&gt;
+&lt;text x=&quot;377&quot; y=&quot;142&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot;&gt;只堆参数会判「训练不足」&lt;/text&gt;
 
 &lt;rect x=&quot;670&quot; y=&quot;66&quot; width=&quot;290&quot; height=&quot;106&quot; rx=&quot;12&quot; fill=&quot;#fdf3e3&quot; stroke=&quot;#f2d6a8&quot; stroke-width=&quot;1.5&quot;/&gt;
 &lt;text x=&quot;692&quot; y=&quot;94&quot; font-size=&quot;14.5&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot;&gt;上下文学习&lt;/text&gt;
@@ -607,7 +607,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;392&quot; y=&quot;127&quot; font-size=&quot;13.5&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;句&lt;/text&gt;
 &lt;rect x=&quot;434&quot; y=&quot;100&quot; width=&quot;72&quot; height=&quot;42&quot; rx=&quot;7&quot; fill=&quot;#ffffff&quot; stroke=&quot;#cbd5e1&quot;/&gt;
 &lt;text x=&quot;470&quot; y=&quot;127&quot; font-size=&quot;13.5&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;话&lt;/text&gt;
-&lt;text x=&quot;530&quot; y=&quot;127&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;6 个字 6 个 token，一个不多一个不少&lt;/text&gt;
+&lt;text x=&quot;530&quot; y=&quot;127&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;8 个字符，切成 6 个 token&lt;/text&gt;
 
 &lt;text x=&quot;44&quot; y=&quot;186&quot; font-size=&quot;13.5&quot; font-weight=&quot;600&quot; fill=&quot;#475569&quot;&gt;英文里，一个词常常被切成两三块&lt;/text&gt;
 &lt;rect x=&quot;44&quot; y=&quot;200&quot; width=&quot;62&quot; height=&quot;38&quot; rx=&quot;7&quot; fill=&quot;#fef3c7&quot; stroke=&quot;#fcd34d&quot;/&gt;
@@ -721,7 +721,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;682&quot; y=&quot;248&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot;&gt;→ 上下文工程 / Harness&lt;/text&gt;
 
 &lt;rect x=&quot;660&quot; y=&quot;310&quot; width=&quot;300&quot; height=&quot;138&quot; rx=&quot;12&quot; fill=&quot;#eef2ff&quot; stroke=&quot;#c7d2fe&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;682&quot; y=&quot;338&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#3730a3&quot;&gt;③ 动不了手，也没有目标&lt;/text&gt;
+&lt;text x=&quot;682&quot; y=&quot;338&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#3730a3&quot;&gt;③ 动不了手，也没有目标感&lt;/text&gt;
 &lt;text x=&quot;682&quot; y=&quot;366&quot; font-size=&quot;12.5&quot; fill=&quot;#4338ca&quot;&gt;只能输出文字，改不了任何东西&lt;/text&gt;
 &lt;text x=&quot;682&quot; y=&quot;388&quot; font-size=&quot;12.5&quot; fill=&quot;#4338ca&quot;&gt;给个目标也不会自己拆步骤&lt;/text&gt;
 &lt;text x=&quot;682&quot; y=&quot;414&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#3730a3&quot;&gt;→ MCP 给手 · Skill 给手册&lt;/text&gt;

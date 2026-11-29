@@ -368,7 +368,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <article class="article">
   <div class="article-meta-top"><span class="dot" style="background:#8838c6"></span>AI工程</div>
   <h1 class="article-title">讲好Agent：从「给步骤还是给目标」讲起</h1>
-  <div class="article-meta">2026-11-29 · 22 分钟阅读</div>
+  <div class="article-meta">2026-11-29 · 24 分钟阅读</div>
   <div class="article-body">
 <h1>讲好Agent：从「给步骤还是给目标」讲起</h1>
 <p>如果有人让你讲 Agent，你会从哪开口？</p>
@@ -380,23 +380,24 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>扫地机器人不一样。你只按一下，它自己规划路线、撞到墙转弯、钻进沙发底下、电量低了回充、扫完自己回去。你没告诉它&quot;先去客厅再进卧室&quot;，那是它自己定的。</p>
 <p><strong>这两台机器的差别，就是 workflow 和 agent 的差别。</strong> 不是聪明程度的差别，是<strong>&quot;下一步干什么&quot;这个决定权在谁手里</strong>——在写代码的人手里，还是在机器自己手里。</p>
 <p>（见图 1）<strong>怎么看这张图</strong>：左右两栏对照。左栏洗衣机，上面写着&quot;人选程序&quot;，下面一条笔直的单向链条：进水 → 洗涤 → 排水 → 脱水，链条末端封死，没有任何回头的箭头——因为它不需要看结果，它只需要跑完。右栏扫地机器人，上面只写&quot;你给一个目标：扫干净&quot;，下面是一个带回路的结构：扫一段 → 看哪儿还脏 → 决定往哪走 → 再扫一段，箭头绕回自己。讲图时点破那一句：<strong>左边是&quot;路径写死&quot;，右边是&quot;路径边走边定&quot;。</strong> 这就是全部区别，剩下的名词都是在这句话上长出来的。</p>
-<p>现在可以给定义了，而且要给得比&quot;智能体&quot;三个字更硬一点。Anthropic 在官方工程文档里的划分是：<strong>workflow 是用预先写死的代码路径去编排 LLM 和工具；agent 则是由 LLM 自己动态决定流程和工具用法。</strong> OpenAI 的官方指南给了另一个角度，但落点一样：agent 是&quot;能代表你独立完成任务的系统&quot;，而且它<strong>明确排除了几样东西</strong>——只集成了 LLM、但不用 LLM 控制流程的应用，比如简单聊天机器人、单轮问答、情感分类器，这些都不算 agent。</p>
+<p>现在可以给定义了，而且要给得比&quot;智能体&quot;三个字更硬一点。Anthropic 在官方工程文档里的划分是：<strong>workflow 是用预先写死的代码路径去编排 LLM 和工具；agent 则是由 LLM 自己动态决定流程和工具用法。</strong> 这两类合起来，它管叫 <strong>agentic system（智能体系统）</strong>——workflow 和 agent 都是它的子集。记住这个层级，后面才不会把&quot;用了 LLM&quot;当成&quot;是 agent&quot;。 OpenAI 的官方指南给了另一个角度，但落点一样：agent 是&quot;能代表你独立完成任务的系统&quot;，而且它<strong>明确排除了几样东西</strong>——只集成了 LLM、但不用 LLM 控制流程的应用，比如简单聊天机器人、单轮问答、情感分类器，这些都不算 agent。</p>
 <p>这一条排除很重要。市面上大量被称为&quot;智能体&quot;的东西，本质是一个套了漂亮界面的聊天框加几个固定按钮。用这个判据一问就露馅：<strong>它有没有在&quot;下一步做什么&quot;上自己做决定？</strong></p>
 <h2 id="sec-2">二、为什么非要有循环：一次推理干不完多步的活</h2>
 <p>那么问题来了：为什么 agent 非得有个循环？就不能一次想清楚、一口气做完吗？</p>
 <p>不能，原因很土，跟模型聪不聪明没关系。有三个绕不过去的现实限制：</p>
 <p><strong>第一，一次输出装不下。</strong> 模型一次能写的东西有长度上限。你要它&quot;把这份 80 页的合同逐条比对完再出结论&quot;，它一次吐不完，硬吐也会在中途开始糊弄。</p>
 <p><strong>第二，中间结果没人验。</strong> 你让它查数据库、算出总额、再写进报表。它查完数据库那一刻的结果对不对，如果不让它&quot;停下来看一眼再继续&quot;，你根本无从知道。等最后报表出来数字错了，已经晚了十几步。</p>
-<p><strong>第三，错一步后面全歪。</strong> 多步任务里前一步的判断会变成后一步的前提。第一步把&quot;华东区&quot;理解成&quot;华东分公司&quot;，后面所有汇总都是错的，而且错得很自信——这就是官方文档里说的 <strong>compounding errors（复合错误）</strong>。</p>
+<p><strong>第三，错一步后面全歪。</strong> 多步任务里前一步的判断会变成后一步的前提。第一步把&quot;华东区&quot;理解成&quot;华东分公司&quot;，后面所有汇总都是错的，而且错得很自信——这就是 <strong>compounding errors（复合错误）</strong>。官方只点了一句「agent 的自主性意味着更高的成本和复合错误的可能」（The autonomous nature of agents means higher costs, and the potential for compounding errors），没展开机制；前一步成为后一步的前提，那是顺着这句补的。</p>
 <p>所以只剩两条路。要么<strong>人把步骤写死</strong>：先调这个、再调那个、失败就重试三次——这就是 workflow。要么<strong>让模型每走一步都看一眼真实结果，再决定下一步</strong>——这就是 agent loop。</p>
 <p>Anthropic 那句话说得极简：<strong>agent 本质上就是&quot;在循环里根据环境反馈来使用工具的 LLM&quot;。</strong> 注意&quot;环境反馈&quot;四个字，它是循环能成立的前提：模型不是闭着眼往前走，每一步都拿到工具返回的真实结果（工具调用结果、代码执行输出），再据此判断自己走到哪了。</p>
-<p>（见图 2）<strong>怎么看这张图</strong>：上下两栏对比同一件任务&quot;查三个城市销量并汇总&quot;。上栏是单次推理——一个长箭头从头拉到尾，中间三个查询框紧挨着，没有任何回头的虚线，右端标着&quot;一次吐完，中间不可验&quot;。下栏是循环——模型 → 调工具 → 拿到结果 → 回到模型，这个圈走三轮（每个城市一轮），每轮回来时旁边多一行小字&quot;已知：北京 120 万&quot;，最后才输出汇总。讲图时强调那个<strong>回头的箭头</strong>：它就是 agent 和 workflow 在结构上的分水岭，也是成本翻倍的地方——每绕一圈，都要重新算一次。</p>
+<p>（见图 2）<strong>怎么看这张图</strong>：上下两栏对比同一件任务&quot;查三个城市销量并汇总&quot;。上栏是单次推理——一个长箭头从头拉到尾，中间三个查询框紧挨着，没有任何回头的虚线，右端三行红字：中间结果不可验证、一步错后面全歪、一次吐不完。下栏是循环——模型 → 调工具 → 拿到结果 → 回到模型，这个圈走三轮（每个城市一轮），每轮旁边标着&quot;第 N 轮 + 城市名&quot;，最后才输出汇总。讲图时强调那个<strong>回头的箭头</strong>：它就是 agent 和 workflow 在结构上的分水岭，也是成本翻倍的地方——每绕一圈，都要重新算一次。</p>
 <p>代价必须讲清楚，不然听众会以为 agent 白捡了便宜。官方文档说得很直白：agent 是<strong>用延迟和成本换任务表现</strong>，而且自主性越高、成本越高、复合错误的风险越大。所以&quot;更自主&quot;从来不是免费的升级，它是一笔交易。</p>
 <h2 id="sec-3">三、把循环拆开：观察、决定、动手</h2>
 <p>循环这个词听着抽象，拆开就三拍：</p>
 <p><strong>观察（observe）</strong>——拿到上一步的真实结果。工具返回了什么、代码报了什么错、页面上是什么内容。这一拍最容易被忽略，但它是整个循环的地基：<strong>没有真实反馈的循环，只是在原地自言自语。</strong></p>
 <p><strong>决定（decide）</strong>——模型看着&quot;到目前为止的全部历史&quot;，判断下一步该干什么：再查一个接口、换个参数重试、还是已经够了可以收尾。</p>
 <p><strong>动手（act）</strong>——调用工具，把决定变成动作。</p>
+<p>这一拍成败，大半不在模型，在工具怎么被描述。Anthropic 管这门手艺叫 <strong>ACI（agent-computer interface，智能体与计算机的接口）</strong>——把工具当成给人设计的界面来做：名字要能一眼看出干什么，参数要收窄到不容易填错，返回值要能直接读。界面设计得好坏，同一个人的操作准确率差很多；换成 agent 也一样。</p>
 <p>然后回到第一拍。三拍走完一圈，历史变长一截。</p>
 <p>这里藏着第四个动作，也是最容易被低估的：<strong>每一轮都要把全部历史重新喂回模型。</strong> 模型没有记忆，它每一轮看到的都是&quot;从头讲一遍的故事&quot;。所以循环跑得越久，上下文只涨不减——每多一轮，就多一份工具返回、多一段推理、多一次调用记录。</p>
 <p>（见图 3）<strong>怎么看这张图</strong>：中间一个三拍环——观察（蓝）、决定（紫）、动手（绿），顺时针转。环的右下角伸出一条向右的&quot;历史栈&quot;，一层层往上堆：第 1 轮、第 2 轮、第 3 轮……每一层里塞着当轮的工具返回和推理。栈顶标着一行红字&quot;越堆越高，迟早撑爆&quot;。讲图时把这一句说透：<strong>循环的成本不是线性的，是&quot;每轮都要重读前面所有轮&quot;。</strong> 这也解释了为什么长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是它被自己的历史淹了。</p>
@@ -406,7 +407,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>这个问题问错了。它不是二选一，是<strong>一条连续的光谱</strong>——从&quot;每一步都写死&quot;，到&quot;只有分岔口让模型选&quot;，再到&quot;连走几步、走到哪算完都交给模型&quot;。</p>
 <p>Anthropic 把中间那一段拆得特别细，给了五种典型形态，讲的时候值得挨个点名：</p>
 <ul><li><strong>提示链（prompt chaining）</strong>：任务拆成固定几步，上一步的输出喂给下一步，中间可以插程序化检查。适合&quot;步骤清清楚楚、只是每步都挺难&quot;的活。</li><li><strong>路由（routing）</strong>：先分类，再分派给不同的专门流程。适合&quot;来的是哪类问题很明确，但不同类型得用不同打法&quot;。</li><li><strong>并行（parallelization）</strong>：拆成互不依赖的子任务同时跑，或者同一任务跑几遍取多数。适合要速度、或者要多个视角互相校验的活。</li><li><strong>编排-工作者（orchestrator-workers）</strong>：中心那个模型临时决定拆成哪些子任务、派给谁、最后怎么合。关键在&quot;子任务不是预先定义的&quot;——它已经有 agent 味道了，但主控权还在代码手里。</li><li><strong>评估-优化（evaluator-optimizer）</strong>：一个模型写、另一个模型挑毛病，来回迭代到满意。适合评判标准明确、且改一改真能变好的活。</li></ul>
-<p>（见图 4）<strong>怎么看这张图</strong>：一条从左到右的横轴，左端标&quot;路径全写死&quot;，右端标&quot;路径全交给模型&quot;，中间刻度越来越自主。轴上五个点依次是提示链、路由、并行、编排-工作者、评估-优化，最右端才是 agent。每个点下方标一句&quot;谁决定下一步&quot;：代码 → 代码 → 代码 → 模型拆任务、代码控制 → 模型。讲图时一定要指那个分界：<strong>前四个虽然用了 LLM，但流程还是人定的，所以它们按官方口径属于 workflow，不叫 agent。</strong> 最右端那个点，才是&quot;连要不要继续、下一步干嘛都由模型定&quot;。</p>
+<p>（见图 4）<strong>怎么看这张图</strong>：一条从左到右的横轴，左端标&quot;路径全写死&quot;，右端标&quot;路径全交给模型&quot;，中间刻度越来越自主。轴上四格：第一格挤着三种固定流程（提示链、路由、并行），接着是评估-优化、编排-工作者，最右一格才是 agent。每格下方标着&quot;谁决定下一步&quot;：代码定 → 模型当裁判 → 模型拆任务但代码控流程 → 模型全定。讲图时一定要指那条紫色虚线：<strong>虚线左边这五种，都用了 LLM，但流程还是人定的，按官方口径全部属于 workflow，不叫 agent。</strong> 只有最右那格，才是&quot;连要不要继续、下一步干嘛都由模型定&quot;。</p>
 <p>那怎么判断该放哪一格？三条判据，很实用：</p>
 <p><strong>一、步骤能不能提前枚举？</strong> 能写清楚&quot;第一步、第二步……&quot;的，别上 agent，写 workflow，稳定又便宜。写不清楚、得看情况才知道下一步的，才需要 agent。</p>
 <p><strong>二、出错代价多大？</strong> 查资料错了重查一次就行，可以放手；动钱、动生产库、发对外邮件，错一次就出事，必须加人工确认点。</p>
@@ -425,9 +426,9 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>于是所有的设计问题都变成了同一个：<strong>这条路，你愿意让它自己找到什么程度？</strong> 找得越多，越灵活，也越贵、越需要护栏。</p>
 <p>系列到这里闭环：<strong>RAG 管&quot;知不知道&quot;，MCP 管&quot;够不够得着&quot;，Skill 管&quot;会不会做&quot;，Harness 管&quot;谁调度、全程留痕&quot;，Agent 管&quot;给了目标之后，这一串决定谁来接着做&quot;。</strong> 五块拼起来，才是一个能交付的智能体系统——缺哪一块，都会在真实场景里显形。</p>
 <h2 id="sec-7">术语小抄</h2>
-<ul><li><strong>Agent（智能体）</strong>：能代表你独立完成任务的系统，由 LLM 控制流程与工具选择，而非按写死的路径执行。</li><li><strong>Agentic system（智能体系统）</strong>：Anthropic 用的上位词，把 workflow 和 agent 都包进去。</li><li><strong>Workflow（工作流）</strong>：用预先写死的代码路径编排 LLM 和工具，流程由人定。</li><li><strong>Agent loop（智能体循环）</strong>：观察 → 决定 → 动手 → 再观察，每轮把全部历史重新喂回模型。</li><li><strong>工具调用（Tool Use / Function Calling）</strong>：模型输出结构化的调用请求，由宿主执行后把结果送回。</li><li><strong>Ground truth（环境真实反馈）</strong>：工具返回、代码执行结果这类不可辩驳的事实，是循环能自我纠偏的前提。</li><li><strong>复合错误（Compounding errors）</strong>：前一步的偏差成为后一步的前提，错误逐轮放大。</li><li><strong>上下文窗口（Context Window）</strong>：模型一次能处理的文本容量，循环中每一轮的历史都占用它。</li><li><strong>护栏（Guardrail）</strong>：限制 agent 行为的机制，含迭代上限、工具风险分级、输出校验、人工确认等。</li><li><strong>Human-in-the-loop（人在环中）</strong>：在关键节点暂停等人判断，而非全程自动。</li><li><strong>ACI（Agent-Computer Interface）</strong>：为 agent 设计的工具接口，类比人机界面；工具命名、参数、返回值都影响它选得对不对。</li></ul>
+<ul><li><strong>Agent（智能体）</strong>：能代表你独立完成任务的系统，由 LLM 控制流程与工具选择，而非按写死的路径执行。</li><li><strong>Agentic system（智能体系统）</strong>：Anthropic 用的上位词，把 workflow 和 agent 都包进去。</li><li><strong>Workflow（工作流）</strong>：用预先写死的代码路径编排 LLM 和工具，流程由人定。</li><li><strong>Agent loop（智能体循环）</strong>：观察 → 决定 → 动手 → 再观察，每轮把全部历史重新喂回模型。</li><li><strong>工具调用（Tool Use / Function Calling）</strong>：模型输出结构化的调用请求，由宿主执行后把结果送回。</li><li><strong>复合错误（Compounding errors）</strong>：前一步的偏差成为后一步的前提，错误逐轮放大。</li><li><strong>上下文窗口（Context Window）</strong>：模型一次能处理的文本容量，循环中每一轮的历史都占用它。</li><li><strong>护栏（Guardrail）</strong>：限制 agent 行为的机制，含迭代上限、工具风险分级、输出校验、人工确认等。</li><li><strong>Human-in-the-loop（人在环中）</strong>：在关键节点暂停等人判断，而非全程自动。</li><li><strong>ACI（Agent-Computer Interface）</strong>：为 agent 设计的工具接口，类比人机界面；工具命名、参数、返回值都影响它选得对不对。</li></ul>
 <h2 id="sec-8">权威出处</h2>
-<ol><li>Anthropic《Building effective agents》（2024-12-19）—— agentic system 的上位概念、workflow 与 agent 的官方区分（写死代码路径 vs 模型动态决定流程与工具用法）、五种 workflow 模式（prompt chaining / routing / parallelization / orchestrator-workers / evaluator-optimizer）、agent 是&quot;在循环中依据环境反馈使用工具的 LLM&quot;、每一步需获取环境 ground truth、停止条件如最大迭代次数、自主性带来的成本与复合错误、沙箱测试建议、&quot;先找最简单方案&quot;的原则、三条设计原则（简单 / 透明 / 精心设计的 ACI）。https://www.anthropic.com/engineering/building-effective-agents</li><li>OpenAI《A Practical Guide to Building AI Agents》—— agent 定义&quot;能代表你独立完成任务&quot;、核心特征（LLM 管理工作流与决策、动态选择工具、在明确护栏内运行、失败时停止并交还控制权）、反例界定（简单聊天机器人、单轮 LLM、情感分类器不属于 agent）、七类护栏（相关性分类器、安全分类器、PII 过滤、内容审核、工具防护按只读/可逆性/权限/财务影响分级、规则防护、输出校验）。https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/</li><li>Anthropic 研究《Code execution with MCP: Building more efficient agents》—— 中间结果反复穿过模型上下文导致膨胀、把处理放进沙箱只回传摘要的做法。https://www.anthropic.com/research/code-execution-with-mcp</li></ol>
+<ol><li>Anthropic《Building effective agents》（2024-12-19）—— agentic system 的上位概念、workflow 与 agent 的官方区分（写死代码路径 vs 模型动态决定流程与工具用法）、五种 workflow 模式（prompt chaining / routing / parallelization / orchestrator-workers / evaluator-optimizer）、agent 是&quot;在循环中依据环境反馈使用工具的 LLM&quot;、每一步需获取环境 ground truth、停止条件如最大迭代次数、自主性带来的成本与复合错误（The autonomous nature of agents means higher costs, and the potential for compounding errors，译：agent 的自主性意味着更高的成本和复合错误的可能）、沙箱测试建议、&quot;先找最简单方案&quot;的原则、三条设计原则（简单 / 透明 / 精心设计的 ACI）。https://www.anthropic.com/engineering/building-effective-agents</li><li>OpenAI《A Practical Guide to Building AI Agents》—— agent 定义&quot;能代表你独立完成任务&quot;、核心特征（LLM 管理工作流与决策、动态选择工具、在明确护栏内运行、失败时停止并交还控制权）、反例界定（简单聊天机器人、单轮 LLM、情感分类器不属于 agent）、七类护栏（相关性分类器、安全分类器、PII 过滤、内容审核、工具防护按只读/可逆性/权限/财务影响分级、规则防护、输出校验）。https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/</li><li>Anthropic 研究《Code execution with MCP: Building more efficient agents》—— 中间结果反复穿过模型上下文导致膨胀、把处理放进沙箱只回传摘要的做法。https://www.anthropic.com/research/code-execution-with-mcp</li></ol>
   </div>
   <div class="article-embeds">
     <h2 id="sec-embeds">讲好Agent · 五张图走完从直觉到护栏</h2>
@@ -569,7 +570,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;820&quot; y=&quot;410&quot; font-size=&quot;12&quot; fill=&quot;#166534&quot;&gt;第 3 轮 广州&lt;/text&gt;
 &lt;text x=&quot;44&quot; y=&quot;466&quot; font-size=&quot;13&quot; fill=&quot;#15803d&quot;&gt;每绕一圈，历史长一截；成本按「重读前面所有轮」算&lt;/text&gt;
 &lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端写着&quot;一次吐完，中间不可验&quot;。下栏那条青色虚线才是关键——&lt;b&gt;它把结果送回模型，让模型看着真实结果决定下一步&lt;/b&gt;。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。&lt;/div&gt;
+&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端三行红字——中间结果不可验证、一步错后面全歪、一次吐不完。下栏那条青色虚线才是关键——&lt;b&gt;它把结果送回模型，让模型看着真实结果决定下一步&lt;/b&gt;。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。&lt;/div&gt;
 &lt;/section&gt;
 
 &lt;section class=&quot;card&quot; id=&quot;c3&quot;&gt;
@@ -619,7 +620,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;/section&gt;
 
 &lt;section class=&quot;card&quot; id=&quot;c4&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;自主性是条光谱：不是要不要，是放哪一格 &lt;span class=&quot;tag&quot;&gt;五种形态 + 分界线&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;前四格虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;自主性是条光谱：不是要不要，是放哪一格 &lt;span class=&quot;tag&quot;&gt;五种形态 + 分界线&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;虚线左边那五种虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。&lt;/p&gt;&lt;/div&gt;
 &lt;svg viewBox=&quot;0 0 1000 460&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;从提示链到agent的自主性光谱与workflow agent分界线&quot;&gt;
 &lt;defs&gt;&lt;marker id=&quot;ar4&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
 &lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;自主性不是开关，是一根滑杆&lt;/text&gt;
@@ -669,7 +670,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 &lt;text x=&quot;60&quot; y=&quot;425&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;分界线左边：流程人定，跑得稳、算得清 → 叫 workflow&lt;/text&gt;
 &lt;text x=&quot;60&quot; y=&quot;449&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;分界线右边：流程自己定，灵活但贵、会跑偏 → 才叫 agent&lt;/text&gt;
 &lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;轴从左到右是自主性递增，四个档位对应&quot;谁决定下一步&quot;。&lt;b&gt;紫色虚线是官方口径的分界：左边四格流程仍由人编排，属于 workflow；只有最右那格才叫 agent。&lt;/b&gt;市面上把左边这些也叫&quot;智能体&quot;，多半是营销话术。&lt;/div&gt;
+&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;轴从左到右是自主性递增，四格对应&quot;谁决定下一步&quot;，第一格里其实挤着三种固定流程。&lt;b&gt;紫色虚线是官方口径的分界：虚线左边这些格子里流程仍由人编排，五种模式都算 workflow；只有最右那格才叫 agent。&lt;/b&gt;市面上把左边这些也叫&quot;智能体&quot;，多半是营销话术。&lt;/div&gt;
 &lt;/section&gt;
 
 &lt;section class=&quot;card&quot; id=&quot;c5&quot;&gt;
