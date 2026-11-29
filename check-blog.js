@@ -352,8 +352,10 @@ allMdFiles.forEach(function (f) {
     if (terms.length) {
       glossChecked++;
       const outside = lines.slice(0, gIdx).concat(lines.slice(sectionEnd(lines, gIdx))).join('\n');
+      // 英文术语大小写不敏感：小抄写 Workflow、正文写 workflow 算讲到
+      const outsideLower = outside.toLowerCase();
       const missing = terms.filter(function (t) {
-        return !t.cands.some(function (c) { return outside.indexOf(c) >= 0; });
+        return !t.cands.some(function (c) { return outsideLower.indexOf(c.toLowerCase()) >= 0; });
       });
       if (missing.length) note(f + '：术语小抄里的「' + missing.slice(0, 3).map(function (t) { return t.raw; }).join('、') + '」正文没讲到 → 要么补讲要么删掉');
     }

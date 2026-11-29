@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好LLM · 五张图从接龙讲到边界</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#2b1055,#5856d6 55%,#185fa5);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,30,120,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--blue);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好LLM：从「它其实在接龙」讲起</h1>
+  <p>五张图走完：它其实在接龙 → 接龙怎么变成能力 → token 与上下文是一张桌子 → 知道和听话是两回事 → 三个限制撑起整个系列。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 它在接龙</a><a href="#c2">图2 能力从哪来</a><a href="#c3">图3 上下文是桌子</a><a href="#c4">图4 知道与听话</a><a href="#c5">图5 三个限制</a></div>
+
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>它不是在回答，它是在猜下一个词 <span class="tag">autoregressive</span></h2><p>同一句「今天天气怎么样」，你以为的和实际发生的，是两件完全不同的事。</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="想象中的先想好再说与实际上的逐个token接龙对比">
+<defs><marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="40" font-size="19" font-weight="600" fill="#1d1d1f">它不是在「想好答案」，它是在「猜下一个词」</text>
+
+<rect x="20" y="58" width="960" height="132" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="44" y="86" font-size="14" font-weight="600" fill="#475569">你以为的：先想好整段，再一次性说出来</text>
+<rect x="44" y="102" width="180" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="134" y="135" font-size="14" fill="#1d1d1f" text-anchor="middle">今天天气怎么样？</text>
+<line x1="232" y1="130" x2="266" y2="130" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#ar1)"/>
+<rect x="274" y="102" width="190" height="56" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="369" y="135" font-size="14" fill="#475569" text-anchor="middle">（脑内组织语言）</text>
+<line x1="472" y1="130" x2="506" y2="130" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#ar1)"/>
+<rect x="514" y="102" width="440" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+<text x="734" y="135" font-size="14" fill="#3730a3" text-anchor="middle">不错，今天适合出门走走。</text>
+
+<rect x="20" y="202" width="960" height="248" rx="14" fill="#faf8ff" stroke="#e9e4fb" stroke-width="1.5"/>
+<text x="44" y="230" font-size="14" font-weight="600" fill="#4c3d8f">实际上的：一个 token 一个 token 往后接，接完一个再猜下一个</text>
+
+<rect x="44" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="79" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">今天</text>
+<rect x="122" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="157" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">天气</text>
+<rect x="200" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="235" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">怎</text>
+<rect x="278" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="313" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">么</text>
+<rect x="356" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="391" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">样</text>
+<rect x="434" y="252" width="70" height="44" rx="8" fill="#ffffff" stroke="#d8d0f5"/>
+<text x="469" y="279" font-size="13" fill="#4c3d8f" text-anchor="middle">？</text>
+
+<line x1="512" y1="274" x2="548" y2="274" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ar1)"/>
+
+<rect x="560" y="252" width="70" height="44" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+<text x="595" y="279" font-size="13" fill="#5b21b6" text-anchor="middle">不</text>
+<rect x="638" y="252" width="70" height="44" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+<text x="673" y="279" font-size="13" fill="#5b21b6" text-anchor="middle">错</text>
+<rect x="716" y="252" width="70" height="44" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+<text x="751" y="279" font-size="13" fill="#5b21b6" text-anchor="middle">，</text>
+<rect x="794" y="252" width="70" height="44" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+<text x="829" y="279" font-size="13" fill="#5b21b6" text-anchor="middle">适</text>
+<rect x="872" y="252" width="70" height="44" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+<text x="907" y="279" font-size="13" fill="#5b21b6" text-anchor="middle">合</text>
+<text x="954" y="279" font-size="16" fill="#7c3aed" text-anchor="middle">…</text>
+
+<path d="M907 300 V342 H79 V306" fill="none" stroke="#c4b5fd" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar1)"/>
+<text x="500" y="366" font-size="12.5" fill="#6e6e73" text-anchor="middle">每蹦出一个新词，整串前文都要重新读一遍，再猜下一个</text>
+<text x="44" y="410" font-size="13" fill="#a32d2d">说出去的字，立刻成为下一句的依据 —— 走歪了不会回头，只会顺着歪下去</text>
+</svg>
+<div class="foot"><b>一句话记住：</b>它没有「先想好整段」这回事，它是边说边想，而且越说越有底气。</div>
+</section>
+
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>接龙怎么变成了能力 <span class="tag">attention + scale</span></h2><p>如果只是接龙，它应该只会模仿句式。可它会翻译、写代码、讲道理 —— 中间多出来的那部分是什么。</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三个技术条件汇聚成猜下一个词，副产品是各种能力">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="40" font-size="19" font-weight="600" fill="#1d1d1f">为了把下一个词猜准，它被迫学会了别的一切</text>
+
+<rect x="40" y="66" width="290" height="106" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="62" y="94" font-size="14.5" font-weight="600" fill="#3730a3">注意力机制</text>
+<text x="238" y="94" font-size="11.5" fill="#6366f1">2017</text>
+<text x="62" y="120" font-size="12.5" fill="#4338ca">每个词能直接看到前文任意位置</text>
+<text x="62" y="142" font-size="12.5" fill="#4338ca">不用一个词一个词往前传</text>
+
+<rect x="355" y="66" width="290" height="106" rx="12" fill="#eaf7f1" stroke="#b7e4d0" stroke-width="1.5"/>
+<text x="377" y="94" font-size="14.5" font-weight="600" fill="#0f6e56">规模法则</text>
+<text x="553" y="94" font-size="11.5" fill="#1d9e75">2022</text>
+<text x="377" y="120" font-size="12.5" fill="#0f6e56">参数和训练数据要一起放大</text>
+<text x="377" y="142" font-size="12.5" fill="#0f6e56">1750 亿参数就是这么来的</text>
+
+<rect x="670" y="66" width="290" height="106" rx="12" fill="#fdf3e3" stroke="#f2d6a8" stroke-width="1.5"/>
+<text x="692" y="94" font-size="14.5" font-weight="600" fill="#8a4b0f">上下文学习</text>
+<text x="868" y="94" font-size="11.5" fill="#ba7517">2020</text>
+<text x="692" y="120" font-size="12.5" fill="#8a4b0f">输入里给几个例子就行</text>
+<text x="692" y="142" font-size="12.5" fill="#8a4b0f">不改一个参数也能做新任务</text>
+
+<line x1="185" y1="176" x2="330" y2="228" stroke="#c7d2fe" stroke-width="1.6" marker-end="url(#ar2)"/>
+<line x1="500" y1="176" x2="500" y2="228" stroke="#b7e4d0" stroke-width="1.6" marker-end="url(#ar2)"/>
+<line x1="815" y1="176" x2="670" y2="228" stroke="#f2d6a8" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+<rect x="280" y="232" width="440" height="64" rx="12" fill="#6d28d9"/>
+<text x="500" y="260" font-size="13" fill="#e9d5ff" text-anchor="middle">唯一的训练目标</text>
+<text x="500" y="282" font-size="15.5" font-weight="600" fill="#ffffff" text-anchor="middle">猜准下一个 token</text>
+
+<line x1="500" y1="296" x2="500" y2="332" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#ar2)"/>
+<text x="524" y="318" font-size="11.5" fill="#7c3aed">没人教，自己长出来</text>
+
+<rect x="40" y="338" width="200" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="140" y="370" font-size="13.5" fill="#334155" text-anchor="middle">语法与文风</text>
+<rect x="280" y="338" width="200" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="380" y="370" font-size="13.5" fill="#334155" text-anchor="middle">事实与常识</text>
+<rect x="520" y="338" width="200" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="620" y="370" font-size="13.5" fill="#334155" text-anchor="middle">推理的套路</text>
+<rect x="760" y="338" width="200" height="54" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="860" y="370" font-size="13.5" fill="#334155" text-anchor="middle">代码的写法</text>
+
+<text x="500" y="424" font-size="15" font-weight="600" fill="#4c1d95" text-anchor="middle">任务是猜词，副产品是理解 —— 窄任务逼出了宽能力</text>
+</svg>
+<div class="foot"><b>要讲透的一句：</b>它不是在数据库里查答案，它是把整个语料的统计规律压进了参数里。所以它「知道」的是「通常怎么说」，不是「事实是什么」。</div>
+</section>
+
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>token 与上下文：给它的是一张桌子，不是一块硬盘 <span class="tag">token / context window</span></h2><p>账单按 token 算，报错也按 token 报。这一节讲清它到底在数什么、记得什么。</p></div>
+<svg viewBox="0 0 1000 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文字被切成token，上下文窗口像一张桌子，外部存储要现取">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="40" font-size="19" font-weight="600" fill="#1d1d1f">模型看到的不是字，是 token —— 而它只有一张桌子</text>
+
+<rect x="20" y="58" width="960" height="196" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="44" y="86" font-size="13.5" font-weight="600" fill="#475569">中文里，一个字常常就是一个 token</text>
+<rect x="44" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="80" y="127" font-size="13.5" fill="#1d1d1f" text-anchor="middle">讲</text>
+<rect x="122" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="158" y="127" font-size="13.5" fill="#1d1d1f" text-anchor="middle">好</text>
+<rect x="200" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="236" y="127" font-size="13" fill="#1d1d1f" text-anchor="middle">LLM</text>
+<rect x="278" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="314" y="127" font-size="13.5" fill="#1d1d1f" text-anchor="middle">这</text>
+<rect x="356" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="392" y="127" font-size="13.5" fill="#1d1d1f" text-anchor="middle">句</text>
+<rect x="434" y="100" width="72" height="42" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="470" y="127" font-size="13.5" fill="#1d1d1f" text-anchor="middle">话</text>
+<text x="530" y="127" font-size="12.5" fill="#6e6e73">6 个字 6 个 token，一个不多一个不少</text>
+
+<text x="44" y="186" font-size="13.5" font-weight="600" fill="#475569">英文里，一个词常常被切成两三块</text>
+<rect x="44" y="200" width="62" height="38" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+<text x="75" y="225" font-size="13" fill="#854d0e" text-anchor="middle">un</text>
+<rect x="114" y="200" width="92" height="38" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+<text x="160" y="225" font-size="13" fill="#854d0e" text-anchor="middle">believ</text>
+<rect x="214" y="200" width="70" height="38" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+<text x="249" y="225" font-size="13" fill="#854d0e" text-anchor="middle">able</text>
+<text x="302" y="225" font-size="12.5" fill="#6e6e73">unbelievable 一个词，3 个 token</text>
+
+<rect x="20" y="272" width="576" height="256" rx="12" fill="#fffaf0" stroke="#f2d6a8" stroke-width="2"/>
+<text x="44" y="302" font-size="14" font-weight="600" fill="#8a4b0f">上下文窗口：这一次摊在桌上的全部东西</text>
+<rect x="44" y="316" width="248" height="66" rx="9" fill="#ffffff" stroke="#fcd9a0"/>
+<text x="168" y="354" font-size="13" fill="#7c2d12" text-anchor="middle">系统提示</text>
+<rect x="308" y="316" width="268" height="66" rx="9" fill="#ffffff" stroke="#fcd9a0"/>
+<text x="442" y="354" font-size="13" fill="#7c2d12" text-anchor="middle">对话历史（越聊越厚）</text>
+<rect x="44" y="396" width="248" height="66" rx="9" fill="#ffffff" stroke="#fcd9a0"/>
+<text x="168" y="434" font-size="13" fill="#7c2d12" text-anchor="middle">检索出来的资料</text>
+<rect x="308" y="396" width="268" height="66" rx="9" fill="#ffffff" stroke="#fcd9a0"/>
+<text x="442" y="434" font-size="13" fill="#7c2d12" text-anchor="middle">工具返回的结果</text>
+<text x="44" y="500" font-size="12.5" fill="#a32d2d">桌子就这么大 —— 塞满了必须扔掉一些，这一步叫截断</text>
+
+<rect x="620" y="286" width="360" height="104" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="644" y="316" font-size="14" font-weight="600" fill="#3730a3">参数：训练时压进权重的知识</text>
+<text x="644" y="342" font-size="12.5" fill="#4338ca">看不见、改不了、也不用你付 token 钱</text>
+<text x="644" y="366" font-size="12.5" fill="#4338ca">这是抽屉里的东西，不是桌上的</text>
+
+<rect x="620" y="408" width="360" height="104" rx="12" fill="#eaf7f1" stroke="#b7e4d0" stroke-width="1.5"/>
+<text x="644" y="438" font-size="14" font-weight="600" fill="#0f6e56">外部存储：文档 / 数据库 / 网页</text>
+<text x="644" y="464" font-size="12.5" fill="#0f6e56">不主动取出来放在桌上，它真的不知道</text>
+<text x="644" y="488" font-size="12.5" fill="#0f6e56">这一步就是 RAG 在干的事</text>
+
+<path d="M616 456 H572" fill="none" stroke="#1d9e75" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar3)"/>
+</svg>
+<div class="foot"><b>为什么这一节最实用：</b>「越聊越贵」「聊到后面忘了开头」「超长文档报错」，三个日常问题都是同一件事 —— 桌子有限，而且每轮都从空桌重新摊一遍。</div>
+</section>
+
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>知道和听话，是两套训练 <span class="tag">pre-train / SFT / RLHF</span></h2><p>为什么基座模型只会没完没了地续写，而聊天模型会老实回答你。差别不在大小。</p></div>
+<svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="预训练监督微调人类反馈三段训练，以及温度刻度与参数对比">
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="40" font-size="19" font-weight="600" fill="#1d1d1f">「知道」来自第一段，「听话」来自后两段</text>
+
+<rect x="40" y="66" width="392" height="98" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="62" y="94" font-size="14.5" font-weight="600" fill="#3730a3">① 预训练 pre-training</text>
+<text x="62" y="120" font-size="12.5" fill="#4338ca">读海量文本，只干一件事：猜下一个词</text>
+<text x="62" y="144" font-size="12.5" font-weight="600" fill="#3730a3">代价最大的一段，知识在这一步进去</text>
+
+<line x1="436" y1="115" x2="472" y2="115" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#ar4)"/>
+
+<rect x="476" y="66" width="222" height="98" rx="12" fill="#eaf7f1" stroke="#b7e4d0" stroke-width="1.5"/>
+<text x="498" y="94" font-size="14.5" font-weight="600" fill="#0f6e56">② 示范微调 SFT</text>
+<text x="498" y="120" font-size="12.5" fill="#0f6e56">人写出「好答案」长什么样</text>
+<text x="498" y="144" font-size="12.5" font-weight="600" fill="#0f6e56">开始学会答话</text>
+
+<line x1="702" y1="115" x2="738" y2="115" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#ar4)"/>
+
+<rect x="742" y="66" width="218" height="98" rx="12" fill="#eaf7f1" stroke="#b7e4d0" stroke-width="1.5"/>
+<text x="764" y="94" font-size="14.5" font-weight="600" fill="#0f6e56">③ 人类反馈 RLHF</text>
+<text x="764" y="120" font-size="12.5" fill="#0f6e56">人对两个答案排序</text>
+<text x="764" y="144" font-size="12.5" font-weight="600" fill="#0f6e56">学会别乱说、照要求说</text>
+
+<rect x="40" y="188" width="440" height="152" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="62" y="216" font-size="12.5" fill="#6e6e73">同一批评测提示下，人类更愿意选谁</text>
+<text x="62" y="252" font-size="19" font-weight="600" fill="#1d9e75">1.3B 的 InstructGPT</text>
+<text x="62" y="284" font-size="15" fill="#6e6e73">胜过 175B 的 GPT-3</text>
+<text x="62" y="318" font-size="13" font-weight="600" fill="#a32d2d">参数少 100 倍，但它更听话</text>
+
+<rect x="510" y="188" width="450" height="152" rx="12" fill="#fffaf0" stroke="#f2d6a8" stroke-width="1.5"/>
+<text x="532" y="216" font-size="13" font-weight="600" fill="#8a4b0f">温度：接龙时敢不敢挑冷门词</text>
+<line x1="540" y1="266" x2="936" y2="266" stroke="#e0d0b0" stroke-width="2"/>
+<circle cx="556" cy="266" r="5" fill="#185fa5"/>
+<circle cx="700" cy="266" r="5" fill="#ba7517"/>
+<circle cx="836" cy="266" r="5" fill="#d85a30"/>
+<circle cx="918" cy="266" r="5" fill="#a32d2d"/>
+<text x="556" y="290" font-size="12.5" font-weight="600" fill="#185fa5" text-anchor="middle">0.0</text>
+<text x="556" y="310" font-size="11.5" fill="#475569" text-anchor="middle">代码 / 数学</text>
+<text x="700" y="290" font-size="12.5" font-weight="600" fill="#8a4b0f" text-anchor="middle">1.0 默认</text>
+<text x="700" y="310" font-size="11.5" fill="#475569" text-anchor="middle">数据清洗</text>
+<text x="836" y="290" font-size="12.5" font-weight="600" fill="#9a3d1a" text-anchor="middle">1.3</text>
+<text x="836" y="310" font-size="11.5" fill="#475569" text-anchor="middle">对话 / 翻译</text>
+<text x="918" y="290" font-size="12.5" font-weight="600" fill="#a32d2d" text-anchor="middle">1.5</text>
+<text x="918" y="310" font-size="11.5" fill="#475569" text-anchor="middle">创意 / 诗歌</text>
+
+<text x="500" y="390" font-size="15" font-weight="600" fill="#4c1d95" text-anchor="middle">模型大 ≠ 听话。这是两件事，要分开补。</text>
+</svg>
+<div class="foot"><b>顺带解释一个日常现象：</b>system prompt 之所以管用，是因为它唤醒的是第 ②③ 段训练出来的那一层「照指令办事」的行为，而不是在给模型下命令。</div>
+</section>
+
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>三个物理限制，长出整个系列 <span class="tag">why the rest exist</span></h2><p>不是行业爱造新词，是这台机器有三个改不掉的结构性缺口，每个缺口都得有人补。</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LLM三个限制各自对应RAG、Harness、MCP与Agent的解法">
+<defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="40" font-size="19" font-weight="600" fill="#1d1d1f">一台机器的三个缺口，撑起了后面整个系列</text>
+
+<rect x="380" y="228" width="230" height="112" rx="14" fill="#6d28d9"/>
+<text x="495" y="272" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">LLM</text>
+<text x="495" y="300" font-size="12.5" fill="#ddd6fe" text-anchor="middle">自回归 · 只会猜下一个词</text>
+<text x="495" y="322" font-size="12.5" fill="#ddd6fe" text-anchor="middle">没有记忆 · 没有手</text>
+
+<rect x="40" y="232" width="300" height="112" rx="12" fill="#fcebeb" stroke="#f7c1c1" stroke-width="1.5"/>
+<text x="62" y="260" font-size="14" font-weight="600" fill="#a32d2d">① 看不见</text>
+<text x="62" y="286" font-size="12.5" fill="#7f1d1d">训练之后发生的事，它不知道</text>
+<text x="62" y="308" font-size="12.5" fill="#7f1d1d">你的私域文档，它也没读过</text>
+<text x="62" y="330" font-size="12.5" font-weight="600" fill="#a32d2d">→ RAG：找出来，放桌上</text>
+
+<rect x="660" y="150" width="300" height="112" rx="12" fill="#fdf3e3" stroke="#f2d6a8" stroke-width="1.5"/>
+<text x="682" y="178" font-size="14" font-weight="600" fill="#8a4b0f">② 装不下</text>
+<text x="682" y="204" font-size="12.5" fill="#7c2d12">桌子有限，越塞越贵越慢</text>
+<text x="682" y="226" font-size="12.5" fill="#7c2d12">长任务跑到一半就开始忘事</text>
+<text x="682" y="248" font-size="12.5" font-weight="600" fill="#8a4b0f">→ 上下文工程 / Harness</text>
+
+<rect x="660" y="310" width="300" height="138" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="682" y="338" font-size="14" font-weight="600" fill="#3730a3">③ 动不了手，也没有目标</text>
+<text x="682" y="366" font-size="12.5" fill="#4338ca">只能输出文字，改不了任何东西</text>
+<text x="682" y="388" font-size="12.5" fill="#4338ca">给个目标也不会自己拆步骤</text>
+<text x="682" y="414" font-size="12.5" font-weight="600" fill="#3730a3">→ MCP 给手 · Skill 给手册</text>
+<text x="682" y="436" font-size="12.5" font-weight="600" fill="#3730a3">→ Agent 给循环</text>
+
+<line x1="378" y1="286" x2="342" y2="290" stroke="#e89090" stroke-width="2" marker-end="url(#ar5)"/>
+<line x1="614" y1="250" x2="656" y2="208" stroke="#e0aa62" stroke-width="2" marker-end="url(#ar5)"/>
+<line x1="614" y1="320" x2="656" y2="370" stroke="#8fa9e0" stroke-width="2" marker-end="url(#ar5)"/>
+
+<text x="500" y="482" font-size="15" font-weight="600" fill="#4c1d95" text-anchor="middle">所有上层建筑，都在补同一台机器的三个物理限制</text>
+</svg>
+<div class="foot"><b>换个说法：</b>LLM 是发动机，RAG 是油箱和加油口，MCP 是传动轴，Skill 是驾驶手册，Harness 是车架，Agent 是握方向盘决定往哪开的那个。</div>
+</section>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>
