@@ -38,11 +38,11 @@
 <body>
 <div class="hero">
   <h1>核心系统架构与上下游：给程序员的一张地图</h1>
-  <p>核心不是「最大的系统」，是「唯一敢说这笔账算数的系统」。用五个房间、三层账、联机加日终，把它拆开看一遍。</p>
+  <p>核心不是「最大的系统」，是「唯一敢说这笔账算数的系统」。用五个房间、四层账、联机加日终，把它拆开看一遍。</p>
 </div>
 <div class="hint"><span><b>单击图</b> 进入缩放</span><span><b>滚轮 / 双指</b> 缩放</span><span><b>拖拽</b> 平移</span><span><b>双击</b> 复位</span></div>
 <div class="nav">
-  <a href="#k1">定位</a><a href="#k2">五个房间</a><a href="#k3">三层账</a><a href="#k4">联机与日终</a><a href="#k5">上下游</a><a href="#k6">瘦核心与改造</a>
+  <a href="#k1">定位</a><a href="#k2">五个房间</a><a href="#k3">四层账</a><a href="#k4">联机与日终</a><a href="#k5">上下游</a><a href="#k6">瘦核心与改造</a>
 </div>
 
 <!-- 1 定位 -->
@@ -54,7 +54,7 @@
   <svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg">
     <g font-family="-apple-system,PingFang SC,sans-serif">
       <text x="44" y="40" font-size="15" font-weight="700" fill="#1d1d1f">核心系统在银行版图里的位置</text>
-      <text x="44" y="62" font-size="11" fill="#6e6e73">三层各管一段：越往下，越不能出错</text>
+      <text x="44" y="62" font-size="11" fill="#6e6e73">三层各管一段：越往核心，越不能出错</text>
 
       <rect x="44" y="88" width="292" height="140" rx="12" fill="#eef6ff" stroke="#a9cdf5"/>
       <text x="64" y="116" font-size="13" font-weight="700" fill="#0a58ca">渠道层 · 只受理，不记账</text>
@@ -234,11 +234,11 @@
   <div class="foot"><b>怎么看：</b>左边五块从上往下就是一个请求的旅程：接入 → 交易 → 产品 → 账务 → 总账，越往下越靠近钱。注意每块最后一行的小字，那是这一层「不做什么」——边界比职责更重要。右边两条线是同一套系统的两副面孔：白天联机求快，晚上批量求平，谁也离不开谁。</div>
 </div>
 
-<!-- 3 三层账 -->
+<!-- 3 四层账 -->
 <div class="card" id="k3">
   <div class="card-head">
-    <h2><span class="num">3</span>三层账：账户、分录、科目、总账 <span class="tag">账务模型</span></h2>
-    <p>余额只是结果，分录才是过程，总账才是全行口径。三层缺一不可。</p>
+    <h2><span class="num">3</span>四层账：账户、分录、科目、总账 <span class="tag">账务模型</span></h2>
+    <p>余额只是结果，分录才是过程，总账才是全行口径。四层缺一不可。</p>
   </div>
   <svg viewBox="0 0 1040 756" xmlns="http://www.w3.org/2000/svg">
     <g font-family="-apple-system,PingFang SC,sans-serif">
