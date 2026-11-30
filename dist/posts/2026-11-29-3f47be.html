@@ -195,6 +195,21 @@ a{color:inherit}
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -254,6 +269,15 @@ a{color:inherit}
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -274,6 +298,9 @@ a{color:inherit}
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }
 
 /* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
@@ -379,7 +406,54 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>洗衣机你得先选程序——标准洗、快洗、羊毛、羽绒服。选完它按写死的流程走：进水、加洗涤剂、转、排水、脱水。中间衣服打结了它不管，因为你根本没告诉过它什么叫&quot;打结&quot;，它只知道&quot;把这个程序跑完&quot;。</p>
 <p>扫地机器人不一样。你只按一下，它自己规划路线、撞到墙转弯、钻进沙发底下、电量低了回充、扫完自己回去。你没告诉它&quot;先去客厅再进卧室&quot;，那是它自己定的。</p>
 <p><strong>这两台机器的差别，就是 workflow 和 agent 的差别。</strong> 不是聪明程度的差别，是<strong>&quot;下一步干什么&quot;这个决定权在谁手里</strong>——在写代码的人手里，还是在机器自己手里。</p>
-<p>（见图 1）<strong>怎么看这张图</strong>：左右两栏对照。左栏洗衣机，上面写着&quot;人选程序&quot;，下面一条笔直的单向链条：进水 → 洗涤 → 排水 → 脱水，链条末端封死，没有任何回头的箭头——因为它不需要看结果，它只需要跑完。右栏扫地机器人，上面只写&quot;你给一个目标：扫干净&quot;，下面是一个带回路的结构：扫一段 → 看哪儿还脏 → 决定往哪走 → 再扫一段，箭头绕回自己。讲图时点破那一句：<strong>左边是&quot;路径写死&quot;，右边是&quot;路径边走边定&quot;。</strong> 这就是全部区别，剩下的名词都是在这句话上长出来的。</p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">先分清：你给的是步骤，还是目标</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/agent-storyline.html#c1" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 图 1 先分清：你给的是步骤，还是目标">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="洗衣机按写死流程执行与扫地机器人边走边定的对比">
+<defs><marker id="fi1-ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一句「把地弄干净」，两台机器的做法完全不同</text>
+
+<rect x="20" y="58" width="470" height="392" rx="16" fill="#fffaf0" stroke="#fcd9a0" stroke-width="1.5"/>
+<text x="44" y="92" font-size="16" font-weight="600" fill="#8a4b0f">洗衣机 · workflow</text>
+<rect x="44" y="110" width="210" height="44" rx="8" fill="#fde8c8" stroke="#eab676"/>
+<text x="149" y="138" font-size="13" fill="#7c2d12" text-anchor="middle">你选程序：标准洗 / 快洗</text>
+
+<rect x="44" y="178" width="190" height="38" rx="8" fill="#fff" stroke="#eab676"/>
+<text x="139" y="202" font-size="14" fill="#7c2d12" text-anchor="middle">进水</text>
+<rect x="44" y="232" width="190" height="38" rx="8" fill="#fff" stroke="#eab676"/>
+<text x="139" y="256" font-size="14" fill="#7c2d12" text-anchor="middle">洗涤</text>
+<rect x="44" y="286" width="190" height="38" rx="8" fill="#fff" stroke="#eab676"/>
+<text x="139" y="310" font-size="14" fill="#7c2d12" text-anchor="middle">排水</text>
+<rect x="44" y="340" width="190" height="38" rx="8" fill="#fff" stroke="#eab676"/>
+<text x="139" y="364" font-size="14" fill="#7c2d12" text-anchor="middle">脱水</text>
+
+<g stroke="#d98a2b" stroke-width="2" fill="none" marker-end="url(#fi1-ar1)">
+<path d="M139 216 L139 230"/><path d="M139 270 L139 284"/><path d="M139 324 L139 338"/>
+</g>
+
+<text x="268" y="196" font-size="13" fill="#a16207">不看结果</text>
+<text x="268" y="222" font-size="13" fill="#a16207">不做判断</text>
+<text x="268" y="248" font-size="13" fill="#a16207">不换方案</text>
+<text x="44" y="416" font-size="13" font-weight="600" fill="#a32d2d">没有回头箭头：跑完就停</text>
+
+<rect x="510" y="58" width="470" height="392" rx="16" fill="#f7f5ff" stroke="#c4bdf0" stroke-width="1.5"/>
+<text x="534" y="92" font-size="16" font-weight="600" fill="#4b3f9e">扫地机器人 · agent</text>
+<rect x="534" y="110" width="220" height="44" rx="8" fill="#e6e2ff" stroke="#a99fe8"/>
+<text x="644" y="138" font-size="13" fill="#3f3475" text-anchor="middle">你只按一下：目标「扫干净」</text>
+
+<rect x="544" y="190" width="150" height="48" rx="8" fill="#fff" stroke="#8b7fd6"/>
+<text x="619" y="219" font-size="14" fill="#3f3475" text-anchor="middle">扫一段</text>
+<rect x="790" y="190" width="150" height="48" rx="8" fill="#fff" stroke="#8b7fd6"/>
+<text x="865" y="219" font-size="14" fill="#3f3475" text-anchor="middle">看哪儿还脏</text>
+<rect x="667" y="300" width="150" height="48" rx="8" fill="#fff" stroke="#8b7fd6"/>
+<text x="742" y="329" font-size="14" fill="#3f3475" text-anchor="middle">决定往哪走</text>
+
+<g stroke="#7c6cd0" stroke-width="2" fill="none" marker-end="url(#fi1-ar1)">
+<path d="M698 214 L786 214"/>
+<path d="M865 242 L865 324 L821 324"/>
+<path d="M663 324 L619 324 L619 242"/>
+</g>
+
+<text x="534" y="396" font-size="13" font-weight="600" fill="#4b3f9e">带回路：每步看结果再决定下一步</text>
+<text x="534" y="424" font-size="12" fill="#6b5fa8">撞墙转弯 · 没电回充 · 扫完自停</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左右两栏对照。左栏洗衣机，上面写着&quot;人选程序&quot;，下面一条笔直的单向链条：进水 → 洗涤 → 排水 → 脱水，链条末端封死，没有任何回头的箭头——因为它不需要看结果，它只需要跑完。右栏扫地机器人，上面只写&quot;你给一个目标：扫干净&quot;，下面是一个带回路的结构：扫一段 → 看哪儿还脏 → 决定往哪走 → 再扫一段，箭头绕回自己。讲图时点破那一句：<strong>左边是&quot;路径写死&quot;，右边是&quot;路径边走边定&quot;。</strong> 这就是全部区别，剩下的名词都是在这句话上长出来的。</p></div></figure>
 <p>现在可以给定义了，而且要给得比&quot;智能体&quot;三个字更硬一点。Anthropic 在官方工程文档里的划分是：<strong>workflow 是用预先写死的代码路径去编排 LLM 和工具；agent 则是由 LLM 自己动态决定流程和工具用法。</strong> 这两类合起来，它管叫 <strong>agentic system（智能体系统）</strong>——workflow 和 agent 都是它的子集。记住这个层级，后面才不会把&quot;用了 LLM&quot;当成&quot;是 agent&quot;。 OpenAI 的官方指南给了另一个角度，但落点一样：agent 是&quot;能代表你独立完成任务的系统&quot;，而且它<strong>明确排除了几样东西</strong>——只集成了 LLM、但不用 LLM 控制流程的应用，比如简单聊天机器人、单轮问答、情感分类器，这些都不算 agent。</p>
 <p>这一条排除很重要。市面上大量被称为&quot;智能体&quot;的东西，本质是一个套了漂亮界面的聊天框加几个固定按钮。用这个判据一问就露馅：<strong>它有没有在&quot;下一步做什么&quot;上自己做决定？</strong></p>
 <h2 id="sec-2">二、为什么非要有循环：一次推理干不完多步的活</h2>
@@ -390,7 +464,44 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>第三，错一步后面全歪。</strong> 多步任务里前一步的判断会变成后一步的前提。第一步把&quot;华东区&quot;理解成&quot;华东分公司&quot;，后面所有汇总都是错的，而且错得很自信——这就是 <strong>compounding errors（复合错误）</strong>。官方只点了一句「agent 的自主性意味着更高的成本和复合错误的可能」（The autonomous nature of agents means higher costs, and the potential for compounding errors），没展开机制；前一步成为后一步的前提，那是顺着这句补的。</p>
 <p>所以只剩两条路。要么<strong>人把步骤写死</strong>：先调这个、再调那个、失败就重试三次——这就是 workflow。要么<strong>让模型每走一步都看一眼真实结果，再决定下一步</strong>——这就是 agent loop。</p>
 <p>Anthropic 那句话说得极简：<strong>agent 本质上就是&quot;在循环里根据环境反馈来使用工具的 LLM&quot;。</strong> 注意&quot;环境反馈&quot;四个字，它是循环能成立的前提：模型不是闭着眼往前走，每一步都拿到工具返回的真实结果（工具调用结果、代码执行输出），再据此判断自己走到哪了。</p>
-<p>（见图 2）<strong>怎么看这张图</strong>：上下两栏对比同一件任务&quot;查三个城市销量并汇总&quot;。上栏是单次推理——一个长箭头从头拉到尾，中间三个查询框紧挨着，没有任何回头的虚线，右端三行红字：中间结果不可验证、一步错后面全歪、一次吐不完。下栏是循环——模型 → 调工具 → 拿到结果 → 回到模型，这个圈走三轮（每个城市一轮），每轮旁边标着&quot;第 N 轮 + 城市名&quot;，最后才输出汇总。讲图时强调那个<strong>回头的箭头</strong>：它就是 agent 和 workflow 在结构上的分水岭，也是成本翻倍的地方——每绕一圈，都要重新算一次。</p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">为什么非要有循环：一次推理干不完多步</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/agent-storyline.html#c2" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 图 2 为什么非要有循环：一次推理干不完多步">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单次推理与循环执行同一任务的对比">
+<defs><marker id="fi2-ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一个任务，两种命：一次吐完 vs 绕三圈</text>
+
+<rect x="20" y="58" width="960" height="192" rx="16" fill="#fff5f5" stroke="#fecaca" stroke-width="1.5"/>
+<text x="44" y="86" font-size="15" font-weight="600" fill="#7f1d1d">一次推理</text>
+<rect x="60" y="110" width="120" height="56" rx="8" fill="#fecaca" stroke="#dc2626"/>
+<text x="120" y="143" font-size="14" fill="#7f1d1d" text-anchor="middle">模型</text>
+<g stroke="#dc2626" stroke-width="2.5" fill="none" marker-end="url(#fi2-ar2)"><path d="M182 138 L802 138"/></g>
+<rect x="250" y="121" width="130" height="34" rx="6" fill="#fff" stroke="#dc2626"/>
+<text x="315" y="143" font-size="13" fill="#7f1d1d" text-anchor="middle">查北京</text>
+<rect x="420" y="121" width="130" height="34" rx="6" fill="#fff" stroke="#dc2626"/>
+<text x="485" y="143" font-size="13" fill="#7f1d1d" text-anchor="middle">查上海</text>
+<rect x="590" y="121" width="130" height="34" rx="6" fill="#fff" stroke="#dc2626"/>
+<text x="655" y="143" font-size="13" fill="#7f1d1d" text-anchor="middle">查广州</text>
+<rect x="812" y="110" width="120" height="56" rx="8" fill="#fecaca" stroke="#dc2626"/>
+<text x="872" y="143" font-size="14" fill="#7f1d1d" text-anchor="middle">汇总</text>
+<text x="44" y="224" font-size="13" fill="#b91c1c">中间结果不可验证 · 一步错后面全歪 · 一次吐不完</text>
+
+<rect x="20" y="290" width="960" height="192" rx="16" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+<text x="44" y="318" font-size="15" font-weight="600" fill="#14532d">循环</text>
+<rect x="60" y="350" width="130" height="56" rx="8" fill="#dcfce7" stroke="#22c55e"/>
+<text x="125" y="383" font-size="14" fill="#14532d" text-anchor="middle">模型</text>
+<rect x="330" y="350" width="150" height="56" rx="8" fill="#dcfce7" stroke="#22c55e"/>
+<text x="405" y="383" font-size="14" fill="#14532d" text-anchor="middle">调工具</text>
+<rect x="620" y="350" width="180" height="56" rx="8" fill="#dcfce7" stroke="#22c55e"/>
+<text x="710" y="383" font-size="14" fill="#14532d" text-anchor="middle">拿到真实结果</text>
+<g stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#fi2-ar2)">
+<path d="M192 378 L326 378"/>
+<path d="M482 378 L616 378"/>
+</g>
+<path d="M710 408 L710 442 L125 442 L125 410" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#fi2-ar2)"/>
+<text x="417" y="436" font-size="12.5" fill="#0f766e" text-anchor="middle">全部历史重新喂回去</text>
+<text x="820" y="366" font-size="12" fill="#166534">第 1 轮 北京</text>
+<text x="820" y="388" font-size="12" fill="#166534">第 2 轮 上海</text>
+<text x="820" y="410" font-size="12" fill="#166534">第 3 轮 广州</text>
+<text x="44" y="466" font-size="13" fill="#15803d">每绕一圈，历史长一截；成本按「重读前面所有轮」算</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：上下两栏对比同一件任务&quot;查三个城市销量并汇总&quot;。上栏是单次推理——一个长箭头从头拉到尾，中间三个查询框紧挨着，没有任何回头的虚线，右端三行红字：中间结果不可验证、一步错后面全歪、一次吐不完。下栏是循环——模型 → 调工具 → 拿到结果 → 回到模型，这个圈走三轮（每个城市一轮），每轮旁边标着&quot;第 N 轮 + 城市名&quot;，最后才输出汇总。讲图时强调那个<strong>回头的箭头</strong>：它就是 agent 和 workflow 在结构上的分水岭，也是成本翻倍的地方——每绕一圈，都要重新算一次。</p></div></figure>
 <p>代价必须讲清楚，不然听众会以为 agent 白捡了便宜。官方文档说得很直白：agent 是<strong>用延迟和成本换任务表现</strong>，而且自主性越高、成本越高、复合错误的风险越大。所以&quot;更自主&quot;从来不是免费的升级，它是一笔交易。</p>
 <h2 id="sec-3">三、把循环拆开：观察、决定、动手</h2>
 <p>循环这个词听着抽象，拆开就三拍：</p>
@@ -400,14 +511,102 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>这一拍成败，大半不在模型，在工具怎么被描述。Anthropic 管这门手艺叫 <strong>ACI（agent-computer interface，智能体与计算机的接口）</strong>——把工具当成给人设计的界面来做：名字要能一眼看出干什么，参数要收窄到不容易填错，返回值要能直接读。界面设计得好坏，同一个人的操作准确率差很多；换成 agent 也一样。</p>
 <p>然后回到第一拍。三拍走完一圈，历史变长一截。</p>
 <p>这里藏着第四个动作，也是最容易被低估的：<strong>每一轮都要把全部历史重新喂回模型。</strong> 模型没有记忆，它每一轮看到的都是&quot;从头讲一遍的故事&quot;。所以循环跑得越久，上下文只涨不减——每多一轮，就多一份工具返回、多一段推理、多一次调用记录。</p>
-<p>（见图 3）<strong>怎么看这张图</strong>：中间一个三拍环——观察（蓝）、决定（紫）、动手（绿），顺时针转。环的右下角伸出一条向右的&quot;历史栈&quot;，一层层往上堆：第 1 轮、第 2 轮、第 3 轮……每一层里塞着当轮的工具返回和推理。栈顶标着一行红字&quot;越堆越高，迟早撑爆&quot;。讲图时把这一句说透：<strong>循环的成本不是线性的，是&quot;每轮都要重读前面所有轮&quot;。</strong> 这也解释了为什么长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是它被自己的历史淹了。</p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">把循环拆开：观察、决定、动手</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/agent-storyline.html#c3" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 图 3 把循环拆开：观察、决定、动手">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="观察决定动手三拍循环与不断堆高的历史栈">
+<defs><marker id="fi3-ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">循环里就三拍，外加一个甩不掉的历史包袱</text>
+
+<rect x="120" y="180" width="190" height="70" rx="10" fill="#dbeafe" stroke="#185fa5" stroke-width="1.5"/>
+<text x="215" y="208" font-size="15" font-weight="600" fill="#0c447c" text-anchor="middle">观察</text>
+<text x="215" y="232" font-size="12" fill="#185fa5" text-anchor="middle">工具返回了什么</text>
+
+<rect x="420" y="100" width="190" height="70" rx="10" fill="#ede9fe" stroke="#5856d6" stroke-width="1.5"/>
+<text x="515" y="128" font-size="15" font-weight="600" fill="#3c3489" text-anchor="middle">决定</text>
+<text x="515" y="152" font-size="12" fill="#534ab7" text-anchor="middle">下一步干什么</text>
+
+<rect x="420" y="290" width="190" height="70" rx="10" fill="#d1fae5" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="515" y="318" font-size="15" font-weight="600" fill="#0f6e56" text-anchor="middle">动手</text>
+<text x="515" y="342" font-size="12" fill="#1d9e75" text-anchor="middle">调用工具</text>
+
+<g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#fi3-ar3)">
+<path d="M285 190 L420 158"/>
+<path d="M515 174 L515 286"/>
+<path d="M420 318 L292 240"/>
+</g>
+
+<text x="700" y="100" font-size="14" font-weight="600" fill="#334155">历史栈（每轮追加）</text>
+<g stroke="#94a3b8" stroke-width="1" fill="none"><path d="M612 212 L696 212" marker-end="url(#fi3-ar3)"/></g>
+
+<rect x="708" y="126" width="252" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="722" y="153" font-size="12.5" fill="#475569">第 1 轮：工具返回 + 推理</text>
+<rect x="708" y="178" width="252" height="44" rx="8" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="722" y="205" font-size="12.5" fill="#475569">第 2 轮：工具返回 + 推理</text>
+<rect x="708" y="230" width="252" height="44" rx="8" fill="#cbd5e1" stroke="#94a3b8"/>
+<text x="722" y="257" font-size="12.5" fill="#334155">第 3 轮：工具返回 + 推理</text>
+<rect x="708" y="282" width="252" height="44" rx="8" fill="#b8c4d4" stroke="#94a3b8"/>
+<text x="722" y="309" font-size="12.5" fill="#334155">第 4 轮：工具返回 + 推理</text>
+<rect x="708" y="334" width="252" height="44" rx="8" fill="#a3b1c6" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<text x="722" y="361" font-size="12.5" fill="#1e293b">第 N 轮：……</text>
+
+<text x="708" y="404" font-size="12.5" font-weight="600" fill="#b91c1c">越堆越高：迟早撑爆窗口</text>
+
+<text x="120" y="470" font-size="14" font-weight="600" fill="#1d1d1f">循环的成本不是线性的：每轮都要重读前面所有轮</text>
+<text x="120" y="500" font-size="13" fill="#6e6e73">所以长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是被自己的历史淹了</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：中间一个三拍环——观察（蓝）、决定（紫）、动手（绿），顺时针转。环的右下角伸出一条向右的&quot;历史栈&quot;，一层层往上堆：第 1 轮、第 2 轮、第 3 轮……每一层里塞着当轮的工具返回和推理。栈顶标着一行红字&quot;越堆越高，迟早撑爆&quot;。讲图时把这一句说透：<strong>循环的成本不是线性的，是&quot;每轮都要重读前面所有轮&quot;。</strong> 这也解释了为什么长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是它被自己的历史淹了。</p></div></figure>
 <p>这个&quot;上下文只涨不减&quot;的结构，正好接上前四篇的分工：<strong>RAG 管&quot;知不知道&quot;</strong>（该查的知识别硬塞进上下文，检索出来就行）、<strong>Skill 管&quot;会不会做&quot;</strong>（流程知识按需加载，别一上来全摊开）、<strong>MCP 管&quot;够不够得着&quot;</strong>（工具怎么接进来）、<strong>Harness 管&quot;谁调度、全程留痕&quot;</strong>（循环谁在跑、每一步记在哪）。四篇讲的全是零件，Agent 是把这些零件串起来的那条循环。</p>
 <h2 id="sec-4">四、自主性是条光谱：不是&quot;要不要&quot;，是&quot;放在哪一格&quot;</h2>
 <p>到这一步，很多人会问：那我到底该用 workflow 还是 agent？</p>
 <p>这个问题问错了。它不是二选一，是<strong>一条连续的光谱</strong>——从&quot;每一步都写死&quot;，到&quot;只有分岔口让模型选&quot;，再到&quot;连走几步、走到哪算完都交给模型&quot;。</p>
 <p>Anthropic 把中间那一段拆得特别细，给了五种典型形态，讲的时候值得挨个点名：</p>
 <ul><li><strong>提示链（prompt chaining）</strong>：任务拆成固定几步，上一步的输出喂给下一步，中间可以插程序化检查。适合&quot;步骤清清楚楚、只是每步都挺难&quot;的活。</li><li><strong>路由（routing）</strong>：先分类，再分派给不同的专门流程。适合&quot;来的是哪类问题很明确，但不同类型得用不同打法&quot;。</li><li><strong>并行（parallelization）</strong>：拆成互不依赖的子任务同时跑，或者同一任务跑几遍取多数。适合要速度、或者要多个视角互相校验的活。</li><li><strong>编排-工作者（orchestrator-workers）</strong>：中心那个模型临时决定拆成哪些子任务、派给谁、最后怎么合。关键在&quot;子任务不是预先定义的&quot;——它已经有 agent 味道了，但主控权还在代码手里。</li><li><strong>评估-优化（evaluator-optimizer）</strong>：一个模型写、另一个模型挑毛病，来回迭代到满意。适合评判标准明确、且改一改真能变好的活。</li></ul>
-<p>（见图 4）<strong>怎么看这张图</strong>：一条从左到右的横轴，左端标&quot;路径全写死&quot;，右端标&quot;路径全交给模型&quot;，中间刻度越来越自主。轴上四格：第一格挤着三种固定流程（提示链、路由、并行），接着是评估-优化、编排-工作者，最右一格才是 agent。每格下方标着&quot;谁决定下一步&quot;：代码定 → 模型当裁判 → 模型拆任务但代码控流程 → 模型全定。讲图时一定要指那条紫色虚线：<strong>虚线左边这五种，都用了 LLM，但流程还是人定的，按官方口径全部属于 workflow，不叫 agent。</strong> 只有最右那格，才是&quot;连要不要继续、下一步干嘛都由模型定&quot;。</p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">自主性是条光谱：不是要不要，是放哪一格</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/agent-storyline.html#c4" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 图 4 自主性是条光谱：不是要不要，是放哪一格">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从提示链到agent的自主性光谱与workflow agent分界线">
+<defs><marker id="fi4-ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">自主性不是开关，是一根滑杆</text>
+
+<rect x="45" y="110" width="170" height="76" rx="10" fill="#fffaf0" stroke="#d98a2b" stroke-width="1.5"/>
+<text x="130" y="136" font-size="12.5" font-weight="600" fill="#8a4b0f" text-anchor="middle">提示链 / 路由 / 并行</text>
+<text x="130" y="158" font-size="11.5" fill="#a16207" text-anchor="middle">固定顺序、分类分派</text>
+<text x="130" y="175" font-size="11.5" fill="#a16207" text-anchor="middle">同时跑再合并</text>
+
+<rect x="285" y="110" width="170" height="76" rx="10" fill="#fffaf0" stroke="#d98a2b" stroke-width="1.5"/>
+<text x="370" y="136" font-size="13" font-weight="600" fill="#8a4b0f" text-anchor="middle">评估-优化</text>
+<text x="370" y="158" font-size="11.5" fill="#a16207" text-anchor="middle">一个写、一个挑错</text>
+<text x="370" y="175" font-size="11.5" fill="#a16207" text-anchor="middle">来回迭代到达标</text>
+
+<rect x="525" y="110" width="170" height="76" rx="10" fill="#fef3e2" stroke="#d98a2b" stroke-width="1.5"/>
+<text x="610" y="136" font-size="13" font-weight="600" fill="#8a4b0f" text-anchor="middle">编排-工作者</text>
+<text x="610" y="158" font-size="11.5" fill="#a16207" text-anchor="middle">主模型临时拆任务</text>
+<text x="610" y="175" font-size="11.5" fill="#a16207" text-anchor="middle">派给谁、怎么合</text>
+
+<rect x="770" y="110" width="170" height="76" rx="10" fill="#ede9fe" stroke="#5856d6" stroke-width="2"/>
+<text x="855" y="136" font-size="14" font-weight="600" fill="#3c3489" text-anchor="middle">Agent</text>
+<text x="855" y="158" font-size="11.5" fill="#534ab7" text-anchor="middle">连要不要继续</text>
+<text x="855" y="175" font-size="11.5" fill="#534ab7" text-anchor="middle">都由模型定</text>
+
+<g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 4" fill="none">
+<path d="M130 186 L130 264"/><path d="M370 186 L370 264"/><path d="M610 186 L610 264"/><path d="M855 186 L855 264"/>
+</g>
+<g fill="#94a3b8"><circle cx="130" cy="270" r="4"/><circle cx="370" cy="270" r="4"/><circle cx="610" cy="270" r="4"/><circle cx="855" cy="270" r="5" fill="#5856d6"/></g>
+
+<path d="M60 270 L940 270" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#fi4-ar4)"/>
+<text x="60" y="300" font-size="12.5" fill="#64748b">路径全写死</text>
+<text x="940" y="300" font-size="12.5" fill="#64748b" text-anchor="end">路径全交给模型</text>
+
+<path d="M735 84 L735 400" stroke="#5856d6" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+<text x="735" y="74" font-size="12" font-weight="600" fill="#5856d6" text-anchor="middle">workflow ｜ agent</text>
+
+<text x="130" y="342" font-size="12" font-weight="600" fill="#8a4b0f" text-anchor="middle">代码定</text>
+<text x="370" y="342" font-size="12" font-weight="600" fill="#8a4b0f" text-anchor="middle">代码控流程</text>
+<text x="610" y="342" font-size="12" font-weight="600" fill="#8a4b0f" text-anchor="middle">模型拆任务</text>
+<text x="855" y="342" font-size="12" font-weight="600" fill="#5856d6" text-anchor="middle">模型全定</text>
+
+<text x="130" y="366" font-size="11.5" fill="#a16207" text-anchor="middle">谁决定下一步</text>
+<text x="370" y="366" font-size="11.5" fill="#a16207" text-anchor="middle">模型当裁判</text>
+<text x="610" y="366" font-size="11.5" fill="#a16207" text-anchor="middle">代码仍掌舵</text>
+<text x="855" y="366" font-size="11.5" fill="#534ab7" text-anchor="middle">没有预定义路径</text>
+
+<text x="60" y="425" font-size="13" fill="#1d1d1f">分界线左边：流程人定，跑得稳、算得清 → 叫 workflow</text>
+<text x="60" y="449" font-size="13" fill="#1d1d1f">分界线右边：流程自己定，灵活但贵、会跑偏 → 才叫 agent</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：一条从左到右的横轴，左端标&quot;路径全写死&quot;，右端标&quot;路径全交给模型&quot;，中间刻度越来越自主。轴上四格：第一格挤着三种固定流程（提示链、路由、并行），接着是评估-优化、编排-工作者，最右一格才是 agent。每格下方标着&quot;谁决定下一步&quot;：代码定 → 模型当裁判 → 模型拆任务但代码控流程 → 模型全定。讲图时一定要指那条紫色虚线：<strong>虚线左边这五种，都用了 LLM，但流程还是人定的，按官方口径全部属于 workflow，不叫 agent。</strong> 只有最右那格，才是&quot;连要不要继续、下一步干嘛都由模型定&quot;。</p></div></figure>
 <p>那怎么判断该放哪一格？三条判据，很实用：</p>
 <p><strong>一、步骤能不能提前枚举？</strong> 能写清楚&quot;第一步、第二步……&quot;的，别上 agent，写 workflow，稳定又便宜。写不清楚、得看情况才知道下一步的，才需要 agent。</p>
 <p><strong>二、出错代价多大？</strong> 查资料错了重查一次就行，可以放手；动钱、动生产库、发对外邮件，错一次就出事，必须加人工确认点。</p>
@@ -419,7 +618,46 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>死法二：调错工具。</strong> 该查订单的用了查库存的，该传 ID 的传了名字。一半是模型的问题，另一半是<strong>工具设计的问题</strong>：工具名字起得像、参数说明含糊、返回值一堆 UUID 让人看不懂。OpenAI 那份指南把这类防护归成一类叫&quot;工具防护&quot;，做法是按风险给每个工具定级——<strong>只读还是可写、可不可逆、需要多大权限、涉不涉及钱</strong>——低风险的自动放行，高风险的在执行前拦一下，必要时升级到人工。</p>
 <p><strong>死法三：上下文爆掉。</strong> 前面讲过，循环每绕一圈历史就长一截。跑到几十轮，要么撑爆窗口，要么模型开始忘掉最早的关键指令。解法不是&quot;换个更大的窗口&quot;，而是别让脏数据进来：中间结果在沙箱里处理完只回传摘要、长文档走检索而不是全文塞入、阶段性结论压缩成短摘要再往下带。</p>
 <p><strong>死法四：自信地跑偏。</strong> 目标理解偏了、或者中途拐到了没人要的方向，但它每一步都讲得头头是道。这一种最危险，因为它不报错。护栏是<strong>人工确认点 + 可回滚</strong>：关键动作前停下来等人点头；每一步都留下可追溯的记录，发现跑偏能退回某个检查点重来，而不是推倒重来。这种安排在业界有个统一的名字，叫 <strong>human-in-the-loop（人在环中）</strong>——不是让人全程盯着屏幕，而是在关键节点设卡，其余部分放手让它跑。这也正好接上 Harness 那篇——会话日志之所以重要，就是因为它让&quot;回退重试&quot;这件事成为可能。</p>
-<p>（见图 5）<strong>怎么看这张图</strong>：左边四张红色卡片，就是上面四种死法，各配一句症状；中间一列绿色护栏，用箭头一一对应——死循环接&quot;最大迭代次数&quot;、调错工具接&quot;工具风险分级 + 参数校验&quot;、上下文爆接&quot;沙箱处理 + 摘要回传&quot;、自信跑偏接&quot;人工确认点 + 可回滚&quot;。最下面一行压一句总结：<strong>护栏不是给不信任的模型加的镣铐，是让长任务敢跑下去的前提。</strong> 讲图时补一句官方的态度：OpenAI 的指南把 agent 失败时的行为写进了定义里——<strong>它应该能停下来，把控制权交还给人</strong>；Anthropic 则建议先在沙箱里充分测试，再放到真实环境。</p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">它会怎么摔，拿什么兜住</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/agent-storyline.html#c5" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 图 5 它会怎么摔，拿什么兜住">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种失败模式与对应护栏的配对">
+<defs><marker id="fi5-ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">四种摔法，四道护栏</text>
+<text x="44" y="72" font-size="12.5" font-weight="600" fill="#94a3b8">会怎么摔</text>
+<text x="504" y="72" font-size="12.5" font-weight="600" fill="#94a3b8">拿什么兜住</text>
+
+<rect x="40" y="86" width="416" height="68" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="60" y="114" font-size="14" font-weight="600" fill="#991b1b">死循环</text>
+<text x="60" y="138" font-size="12" fill="#b91c1c">工具一直报错，它一直重试同一个调用</text>
+<rect x="500" y="86" width="460" height="68" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="520" y="114" font-size="14" font-weight="600" fill="#14532d">最大迭代次数</text>
+<text x="520" y="138" font-size="12" fill="#15803d">跑满就停，把现场和进度交回给人</text>
+<path d="M458 120 L496 120" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#fi5-ar5)"/>
+
+<rect x="40" y="170" width="416" height="68" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="60" y="198" font-size="14" font-weight="600" fill="#991b1b">调错工具</text>
+<text x="60" y="222" font-size="12" fill="#b91c1c">该查订单的查了库存，参数张冠李戴</text>
+<rect x="500" y="170" width="460" height="68" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="520" y="198" font-size="14" font-weight="600" fill="#14532d">按风险分级 + 参数校验</text>
+<text x="520" y="222" font-size="12" fill="#15803d">只读自动放行，可写、涉钱的先拦一下</text>
+<path d="M458 204 L496 204" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#fi5-ar5)"/>
+
+<rect x="40" y="254" width="416" height="68" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="60" y="282" font-size="14" font-weight="600" fill="#991b1b">上下文爆掉</text>
+<text x="60" y="306" font-size="12" fill="#b91c1c">几十轮之后窗口塞满，它开始忘事</text>
+<rect x="500" y="254" width="460" height="68" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="520" y="282" font-size="14" font-weight="600" fill="#14532d">沙箱处理 + 摘要回传</text>
+<text x="520" y="306" font-size="12" fill="#15803d">脏数据别进上下文，长文档走检索</text>
+<path d="M458 288 L496 288" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#fi5-ar5)"/>
+
+<rect x="40" y="338" width="416" height="68" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="60" y="366" font-size="14" font-weight="600" fill="#991b1b">自信地跑偏</text>
+<text x="60" y="390" font-size="12" fill="#b91c1c">方向错了，但每一步都讲得头头是道</text>
+<rect x="500" y="338" width="460" height="68" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="520" y="366" font-size="14" font-weight="600" fill="#14532d">人工确认点 + 可回滚</text>
+<text x="520" y="390" font-size="12" fill="#15803d">关键动作前停下等人点头，日志留痕能退回</text>
+<path d="M458 372 L496 372" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#fi5-ar5)"/>
+
+<text x="500" y="448" font-size="14" font-weight="600" fill="#1d1d1f" text-anchor="middle">护栏不是给不信任的模型加的镣铐，是让长任务敢跑下去的前提</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边四张红色卡片，就是上面四种死法，各配一句症状；中间一列绿色护栏，用箭头一一对应——死循环接&quot;最大迭代次数&quot;、调错工具接&quot;工具风险分级 + 参数校验&quot;、上下文爆接&quot;沙箱处理 + 摘要回传&quot;、自信跑偏接&quot;人工确认点 + 可回滚&quot;。最下面一行压一句总结：<strong>护栏不是给不信任的模型加的镣铐，是让长任务敢跑下去的前提。</strong> 讲图时补一句官方的态度：OpenAI 的指南把 agent 失败时的行为写进了定义里——<strong>它应该能停下来，把控制权交还给人</strong>；Anthropic 则建议先在沙箱里充分测试，再放到真实环境。</p></div></figure>
 <h2 id="sec-6">一句话把这五步串起来</h2>
 <p>如果整篇只能记住一句，就记这句：</p>
 <p><strong>workflow 是你把路铺好让它走，agent 是你把目的地告诉它、路它自己找。</strong></p>
@@ -430,414 +668,19 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <h2 id="sec-8">权威出处</h2>
 <ol><li>Anthropic《Building effective agents》（2024-12-19）—— agentic system 的上位概念、workflow 与 agent 的官方区分（写死代码路径 vs 模型动态决定流程与工具用法）、五种 workflow 模式（prompt chaining / routing / parallelization / orchestrator-workers / evaluator-optimizer）、agent 是&quot;在循环中依据环境反馈使用工具的 LLM&quot;、每一步需获取环境 ground truth、停止条件如最大迭代次数、自主性带来的成本与复合错误（The autonomous nature of agents means higher costs, and the potential for compounding errors，译：agent 的自主性意味着更高的成本和复合错误的可能）、沙箱测试建议、&quot;先找最简单方案&quot;的原则、三条设计原则（简单 / 透明 / 精心设计的 ACI）。https://www.anthropic.com/engineering/building-effective-agents</li><li>OpenAI《A Practical Guide to Building AI Agents》—— agent 定义&quot;能代表你独立完成任务&quot;、核心特征（LLM 管理工作流与决策、动态选择工具、在明确护栏内运行、失败时停止并交还控制权）、反例界定（简单聊天机器人、单轮 LLM、情感分类器不属于 agent）、七类护栏（相关性分类器、安全分类器、PII 过滤、内容审核、工具防护按只读/可逆性/权限/财务影响分级、规则防护、输出校验）。https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/</li><li>Anthropic 研究《Code execution with MCP: Building more efficient agents》—— 中间结果反复穿过模型上下文导致膨胀、把处理放进沙箱只回传摘要的做法。https://www.anthropic.com/research/code-execution-with-mcp</li></ol>
   </div>
-  <div class="article-embeds">
-    <h2 id="sec-embeds">讲好Agent · 五张图走完从直觉到护栏</h2>
-<figure class="embed-figure"><figcaption><span>五步叙事 / 目标vs步骤 / 为什么循环 / 循环三拍 / 自主性光谱 / 四种死法（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/agent-storyline.html" data-modal-title="讲好Agent：从「给步骤还是给目标」讲起 · 五步叙事 / 目标vs步骤 / 为什么循环 / 循环三拍 / 自主性光谱 / 四种死法（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 目标vs步骤 / 为什么循环 / 循环三拍 / 自主性光谱 / 四种死法（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;讲好Agent · 五张图走完从直觉到护栏&lt;/title&gt;
-&lt;style&gt;
-  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
-  .hero{background:linear-gradient(135deg,#3f1d7a,#6d28d9 55%,#1d4ed8);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,30,120,.22)}
-  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
-  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
-  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-  .hint b{color:var(--blue);font-weight:600}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
-  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
-  .nav a:hover{background:#efeff4}
-  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
-  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
-  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
-  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
-  .foot b{color:var(--ink)}
-  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
-  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
-  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
-  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
-  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
-  .pz-toolbar button:hover{background:#f1f5f9}
-  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;hero&quot;&gt;
-  &lt;h1&gt;讲好Agent：从「给步骤还是给目标」讲起&lt;/h1&gt;
-  &lt;p&gt;五张图走完：洗衣机与扫地机器人的差别 → 为什么非要有循环 → 循环里那三拍 → 自主性是条光谱 → 四种摔法与四道护栏。&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;桌面&lt;/b&gt; 双击图进入缩放，滚轮缩放，拖动平移&lt;/span&gt;&lt;span&gt;&lt;b&gt;手机&lt;/b&gt; 双击图解锁单指拖动，再次双击退出&lt;/span&gt;&lt;span&gt;每张图右上角有 + / − / ↺ 工具条&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;&lt;a href=&quot;#c1&quot;&gt;图1 目标还是步骤&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;图2 为什么循环&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;图3 循环三拍&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;图4 自主性光谱&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;图5 四种摔法&lt;/a&gt;&lt;/div&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c1&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;先分清：你给的是步骤，还是目标 &lt;span class=&quot;tag&quot;&gt;workflow vs agent&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;同一个目标&quot;把地弄干净&quot;，一台机器要你选程序，另一台只让你按一下。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;洗衣机按写死流程执行与扫地机器人边走边定的对比&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar1&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;同一句「把地弄干净」，两台机器的做法完全不同&lt;/text&gt;
-
-&lt;rect x=&quot;20&quot; y=&quot;58&quot; width=&quot;470&quot; height=&quot;392&quot; rx=&quot;16&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#fcd9a0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;44&quot; y=&quot;92&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot;&gt;洗衣机 · workflow&lt;/text&gt;
-&lt;rect x=&quot;44&quot; y=&quot;110&quot; width=&quot;210&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#fde8c8&quot; stroke=&quot;#eab676&quot;/&gt;
-&lt;text x=&quot;149&quot; y=&quot;138&quot; font-size=&quot;13&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;你选程序：标准洗 / 快洗&lt;/text&gt;
-
-&lt;rect x=&quot;44&quot; y=&quot;178&quot; width=&quot;190&quot; height=&quot;38&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#eab676&quot;/&gt;
-&lt;text x=&quot;139&quot; y=&quot;202&quot; font-size=&quot;14&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;进水&lt;/text&gt;
-&lt;rect x=&quot;44&quot; y=&quot;232&quot; width=&quot;190&quot; height=&quot;38&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#eab676&quot;/&gt;
-&lt;text x=&quot;139&quot; y=&quot;256&quot; font-size=&quot;14&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;洗涤&lt;/text&gt;
-&lt;rect x=&quot;44&quot; y=&quot;286&quot; width=&quot;190&quot; height=&quot;38&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#eab676&quot;/&gt;
-&lt;text x=&quot;139&quot; y=&quot;310&quot; font-size=&quot;14&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;排水&lt;/text&gt;
-&lt;rect x=&quot;44&quot; y=&quot;340&quot; width=&quot;190&quot; height=&quot;38&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#eab676&quot;/&gt;
-&lt;text x=&quot;139&quot; y=&quot;364&quot; font-size=&quot;14&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;脱水&lt;/text&gt;
-
-&lt;g stroke=&quot;#d98a2b&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar1)&quot;&gt;
-&lt;path d=&quot;M139 216 L139 230&quot;/&gt;&lt;path d=&quot;M139 270 L139 284&quot;/&gt;&lt;path d=&quot;M139 324 L139 338&quot;/&gt;
-&lt;/g&gt;
-
-&lt;text x=&quot;268&quot; y=&quot;196&quot; font-size=&quot;13&quot; fill=&quot;#a16207&quot;&gt;不看结果&lt;/text&gt;
-&lt;text x=&quot;268&quot; y=&quot;222&quot; font-size=&quot;13&quot; fill=&quot;#a16207&quot;&gt;不做判断&lt;/text&gt;
-&lt;text x=&quot;268&quot; y=&quot;248&quot; font-size=&quot;13&quot; fill=&quot;#a16207&quot;&gt;不换方案&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;416&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot;&gt;没有回头箭头：跑完就停&lt;/text&gt;
-
-&lt;rect x=&quot;510&quot; y=&quot;58&quot; width=&quot;470&quot; height=&quot;392&quot; rx=&quot;16&quot; fill=&quot;#f7f5ff&quot; stroke=&quot;#c4bdf0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;534&quot; y=&quot;92&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#4b3f9e&quot;&gt;扫地机器人 · agent&lt;/text&gt;
-&lt;rect x=&quot;534&quot; y=&quot;110&quot; width=&quot;220&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#e6e2ff&quot; stroke=&quot;#a99fe8&quot;/&gt;
-&lt;text x=&quot;644&quot; y=&quot;138&quot; font-size=&quot;13&quot; fill=&quot;#3f3475&quot; text-anchor=&quot;middle&quot;&gt;你只按一下：目标「扫干净」&lt;/text&gt;
-
-&lt;rect x=&quot;544&quot; y=&quot;190&quot; width=&quot;150&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#8b7fd6&quot;/&gt;
-&lt;text x=&quot;619&quot; y=&quot;219&quot; font-size=&quot;14&quot; fill=&quot;#3f3475&quot; text-anchor=&quot;middle&quot;&gt;扫一段&lt;/text&gt;
-&lt;rect x=&quot;790&quot; y=&quot;190&quot; width=&quot;150&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#8b7fd6&quot;/&gt;
-&lt;text x=&quot;865&quot; y=&quot;219&quot; font-size=&quot;14&quot; fill=&quot;#3f3475&quot; text-anchor=&quot;middle&quot;&gt;看哪儿还脏&lt;/text&gt;
-&lt;rect x=&quot;667&quot; y=&quot;300&quot; width=&quot;150&quot; height=&quot;48&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#8b7fd6&quot;/&gt;
-&lt;text x=&quot;742&quot; y=&quot;329&quot; font-size=&quot;14&quot; fill=&quot;#3f3475&quot; text-anchor=&quot;middle&quot;&gt;决定往哪走&lt;/text&gt;
-
-&lt;g stroke=&quot;#7c6cd0&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar1)&quot;&gt;
-&lt;path d=&quot;M698 214 L786 214&quot;/&gt;
-&lt;path d=&quot;M865 242 L865 324 L821 324&quot;/&gt;
-&lt;path d=&quot;M663 324 L619 324 L619 242&quot;/&gt;
-&lt;/g&gt;
-
-&lt;text x=&quot;534&quot; y=&quot;396&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#4b3f9e&quot;&gt;带回路：每步看结果再决定下一步&lt;/text&gt;
-&lt;text x=&quot;534&quot; y=&quot;424&quot; font-size=&quot;12&quot; fill=&quot;#6b5fa8&quot;&gt;撞墙转弯 · 没电回充 · 扫完自停&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左栏链条一条道走到黑，没有回头的箭头——它不问结果，只管跑完程序。右栏是个闭环，扫一段看一眼、看一眼再决定往哪走。&lt;b&gt;差别不在聪明，在「下一步」的决定权交给了谁。&lt;/b&gt;&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c2&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;为什么非要有循环：一次推理干不完多步 &lt;span class=&quot;tag&quot;&gt;单次 vs 循环&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;同一个任务&quot;查三个城市销量并汇总&quot;，上栏一口气吐完，下栏绕三圈。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 500&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;单次推理与循环执行同一任务的对比&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar2&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;同一个任务，两种命：一次吐完 vs 绕三圈&lt;/text&gt;
-
-&lt;rect x=&quot;20&quot; y=&quot;58&quot; width=&quot;960&quot; height=&quot;192&quot; rx=&quot;16&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#fecaca&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;44&quot; y=&quot;86&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#7f1d1d&quot;&gt;一次推理&lt;/text&gt;
-&lt;rect x=&quot;60&quot; y=&quot;110&quot; width=&quot;120&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;#fecaca&quot; stroke=&quot;#dc2626&quot;/&gt;
-&lt;text x=&quot;120&quot; y=&quot;143&quot; font-size=&quot;14&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;g stroke=&quot;#dc2626&quot; stroke-width=&quot;2.5&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar2)&quot;&gt;&lt;path d=&quot;M182 138 L802 138&quot;/&gt;&lt;/g&gt;
-&lt;rect x=&quot;250&quot; y=&quot;121&quot; width=&quot;130&quot; height=&quot;34&quot; rx=&quot;6&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot;/&gt;
-&lt;text x=&quot;315&quot; y=&quot;143&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;查北京&lt;/text&gt;
-&lt;rect x=&quot;420&quot; y=&quot;121&quot; width=&quot;130&quot; height=&quot;34&quot; rx=&quot;6&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot;/&gt;
-&lt;text x=&quot;485&quot; y=&quot;143&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;查上海&lt;/text&gt;
-&lt;rect x=&quot;590&quot; y=&quot;121&quot; width=&quot;130&quot; height=&quot;34&quot; rx=&quot;6&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot;/&gt;
-&lt;text x=&quot;655&quot; y=&quot;143&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;查广州&lt;/text&gt;
-&lt;rect x=&quot;812&quot; y=&quot;110&quot; width=&quot;120&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;#fecaca&quot; stroke=&quot;#dc2626&quot;/&gt;
-&lt;text x=&quot;872&quot; y=&quot;143&quot; font-size=&quot;14&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;汇总&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;224&quot; font-size=&quot;13&quot; fill=&quot;#b91c1c&quot;&gt;中间结果不可验证 · 一步错后面全歪 · 一次吐不完&lt;/text&gt;
-
-&lt;rect x=&quot;20&quot; y=&quot;290&quot; width=&quot;960&quot; height=&quot;192&quot; rx=&quot;16&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#bbf7d0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;44&quot; y=&quot;318&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;循环&lt;/text&gt;
-&lt;rect x=&quot;60&quot; y=&quot;350&quot; width=&quot;130&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;#dcfce7&quot; stroke=&quot;#22c55e&quot;/&gt;
-&lt;text x=&quot;125&quot; y=&quot;383&quot; font-size=&quot;14&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;rect x=&quot;330&quot; y=&quot;350&quot; width=&quot;150&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;#dcfce7&quot; stroke=&quot;#22c55e&quot;/&gt;
-&lt;text x=&quot;405&quot; y=&quot;383&quot; font-size=&quot;14&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;调工具&lt;/text&gt;
-&lt;rect x=&quot;620&quot; y=&quot;350&quot; width=&quot;180&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;#dcfce7&quot; stroke=&quot;#22c55e&quot;/&gt;
-&lt;text x=&quot;710&quot; y=&quot;383&quot; font-size=&quot;14&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;拿到真实结果&lt;/text&gt;
-&lt;g stroke=&quot;#16a34a&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar2)&quot;&gt;
-&lt;path d=&quot;M192 378 L326 378&quot;/&gt;
-&lt;path d=&quot;M482 378 L616 378&quot;/&gt;
-&lt;/g&gt;
-&lt;path d=&quot;M710 408 L710 442 L125 442 L125 410&quot; fill=&quot;none&quot; stroke=&quot;#0f766e&quot; stroke-width=&quot;2.5&quot; stroke-dasharray=&quot;7 5&quot; marker-end=&quot;url(#ar2)&quot;/&gt;
-&lt;text x=&quot;417&quot; y=&quot;436&quot; font-size=&quot;12.5&quot; fill=&quot;#0f766e&quot; text-anchor=&quot;middle&quot;&gt;全部历史重新喂回去&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;366&quot; font-size=&quot;12&quot; fill=&quot;#166534&quot;&gt;第 1 轮 北京&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;388&quot; font-size=&quot;12&quot; fill=&quot;#166534&quot;&gt;第 2 轮 上海&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;410&quot; font-size=&quot;12&quot; fill=&quot;#166534&quot;&gt;第 3 轮 广州&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;466&quot; font-size=&quot;13&quot; fill=&quot;#15803d&quot;&gt;每绕一圈，历史长一截；成本按「重读前面所有轮」算&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端三行红字——中间结果不可验证、一步错后面全歪、一次吐不完。下栏那条青色虚线才是关键——&lt;b&gt;它把结果送回模型，让模型看着真实结果决定下一步&lt;/b&gt;。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c3&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;把循环拆开：观察、决定、动手 &lt;span class=&quot;tag&quot;&gt;三拍 + 历史包袱&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;三拍转一圈，历史就长一截——循环的真实成本藏在这条栈里。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 560&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;观察决定动手三拍循环与不断堆高的历史栈&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar3&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;循环里就三拍，外加一个甩不掉的历史包袱&lt;/text&gt;
-
-&lt;rect x=&quot;120&quot; y=&quot;180&quot; width=&quot;190&quot; height=&quot;70&quot; rx=&quot;10&quot; fill=&quot;#dbeafe&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;215&quot; y=&quot;208&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#0c447c&quot; text-anchor=&quot;middle&quot;&gt;观察&lt;/text&gt;
-&lt;text x=&quot;215&quot; y=&quot;232&quot; font-size=&quot;12&quot; fill=&quot;#185fa5&quot; text-anchor=&quot;middle&quot;&gt;工具返回了什么&lt;/text&gt;
-
-&lt;rect x=&quot;420&quot; y=&quot;100&quot; width=&quot;190&quot; height=&quot;70&quot; rx=&quot;10&quot; fill=&quot;#ede9fe&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;515&quot; y=&quot;128&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#3c3489&quot; text-anchor=&quot;middle&quot;&gt;决定&lt;/text&gt;
-&lt;text x=&quot;515&quot; y=&quot;152&quot; font-size=&quot;12&quot; fill=&quot;#534ab7&quot; text-anchor=&quot;middle&quot;&gt;下一步干什么&lt;/text&gt;
-
-&lt;rect x=&quot;420&quot; y=&quot;290&quot; width=&quot;190&quot; height=&quot;70&quot; rx=&quot;10&quot; fill=&quot;#d1fae5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;515&quot; y=&quot;318&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;动手&lt;/text&gt;
-&lt;text x=&quot;515&quot; y=&quot;342&quot; font-size=&quot;12&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;调用工具&lt;/text&gt;
-
-&lt;g stroke=&quot;#64748b&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar3)&quot;&gt;
-&lt;path d=&quot;M285 190 L420 158&quot;/&gt;
-&lt;path d=&quot;M515 174 L515 286&quot;/&gt;
-&lt;path d=&quot;M420 318 L292 240&quot;/&gt;
-&lt;/g&gt;
-
-&lt;text x=&quot;700&quot; y=&quot;100&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#334155&quot;&gt;历史栈（每轮追加）&lt;/text&gt;
-&lt;g stroke=&quot;#94a3b8&quot; stroke-width=&quot;1&quot; fill=&quot;none&quot;&gt;&lt;path d=&quot;M612 212 L696 212&quot; marker-end=&quot;url(#ar3)&quot;/&gt;&lt;/g&gt;
-
-&lt;rect x=&quot;708&quot; y=&quot;126&quot; width=&quot;252&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#f1f5f9&quot; stroke=&quot;#cbd5e1&quot;/&gt;
-&lt;text x=&quot;722&quot; y=&quot;153&quot; font-size=&quot;12.5&quot; fill=&quot;#475569&quot;&gt;第 1 轮：工具返回 + 推理&lt;/text&gt;
-&lt;rect x=&quot;708&quot; y=&quot;178&quot; width=&quot;252&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#e2e8f0&quot; stroke=&quot;#cbd5e1&quot;/&gt;
-&lt;text x=&quot;722&quot; y=&quot;205&quot; font-size=&quot;12.5&quot; fill=&quot;#475569&quot;&gt;第 2 轮：工具返回 + 推理&lt;/text&gt;
-&lt;rect x=&quot;708&quot; y=&quot;230&quot; width=&quot;252&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#cbd5e1&quot; stroke=&quot;#94a3b8&quot;/&gt;
-&lt;text x=&quot;722&quot; y=&quot;257&quot; font-size=&quot;12.5&quot; fill=&quot;#334155&quot;&gt;第 3 轮：工具返回 + 推理&lt;/text&gt;
-&lt;rect x=&quot;708&quot; y=&quot;282&quot; width=&quot;252&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#b8c4d4&quot; stroke=&quot;#94a3b8&quot;/&gt;
-&lt;text x=&quot;722&quot; y=&quot;309&quot; font-size=&quot;12.5&quot; fill=&quot;#334155&quot;&gt;第 4 轮：工具返回 + 推理&lt;/text&gt;
-&lt;rect x=&quot;708&quot; y=&quot;334&quot; width=&quot;252&quot; height=&quot;44&quot; rx=&quot;8&quot; fill=&quot;#a3b1c6&quot; stroke=&quot;#94a3b8&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
-&lt;text x=&quot;722&quot; y=&quot;361&quot; font-size=&quot;12.5&quot; fill=&quot;#1e293b&quot;&gt;第 N 轮：……&lt;/text&gt;
-
-&lt;text x=&quot;708&quot; y=&quot;404&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#b91c1c&quot;&gt;越堆越高：迟早撑爆窗口&lt;/text&gt;
-
-&lt;text x=&quot;120&quot; y=&quot;470&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;循环的成本不是线性的：每轮都要重读前面所有轮&lt;/text&gt;
-&lt;text x=&quot;120&quot; y=&quot;500&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;所以长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是被自己的历史淹了&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边三拍顺时针转，右边那条栈越往下越深、最后一层用虚线收尾——它代表&quot;还有更多&quot;。&lt;b&gt;观察这一拍是地基：没有真实反馈的循环，只是在原地自言自语。&lt;/b&gt;栈越高，下一轮要重读的东西越多，这是 agent 贵的根本原因。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c4&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;自主性是条光谱：不是要不要，是放哪一格 &lt;span class=&quot;tag&quot;&gt;五种形态 + 分界线&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;虚线左边那五种虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 460&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;从提示链到agent的自主性光谱与workflow agent分界线&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar4&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;自主性不是开关，是一根滑杆&lt;/text&gt;
-
-&lt;rect x=&quot;45&quot; y=&quot;110&quot; width=&quot;170&quot; height=&quot;76&quot; rx=&quot;10&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#d98a2b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;130&quot; y=&quot;136&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;提示链 / 路由 / 并行&lt;/text&gt;
-&lt;text x=&quot;130&quot; y=&quot;158&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;固定顺序、分类分派&lt;/text&gt;
-&lt;text x=&quot;130&quot; y=&quot;175&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;同时跑再合并&lt;/text&gt;
-
-&lt;rect x=&quot;285&quot; y=&quot;110&quot; width=&quot;170&quot; height=&quot;76&quot; rx=&quot;10&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#d98a2b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;370&quot; y=&quot;136&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;评估-优化&lt;/text&gt;
-&lt;text x=&quot;370&quot; y=&quot;158&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;一个写、一个挑错&lt;/text&gt;
-&lt;text x=&quot;370&quot; y=&quot;175&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;来回迭代到达标&lt;/text&gt;
-
-&lt;rect x=&quot;525&quot; y=&quot;110&quot; width=&quot;170&quot; height=&quot;76&quot; rx=&quot;10&quot; fill=&quot;#fef3e2&quot; stroke=&quot;#d98a2b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;610&quot; y=&quot;136&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;编排-工作者&lt;/text&gt;
-&lt;text x=&quot;610&quot; y=&quot;158&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;主模型临时拆任务&lt;/text&gt;
-&lt;text x=&quot;610&quot; y=&quot;175&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;派给谁、怎么合&lt;/text&gt;
-
-&lt;rect x=&quot;770&quot; y=&quot;110&quot; width=&quot;170&quot; height=&quot;76&quot; rx=&quot;10&quot; fill=&quot;#ede9fe&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;2&quot;/&gt;
-&lt;text x=&quot;855&quot; y=&quot;136&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#3c3489&quot; text-anchor=&quot;middle&quot;&gt;Agent&lt;/text&gt;
-&lt;text x=&quot;855&quot; y=&quot;158&quot; font-size=&quot;11.5&quot; fill=&quot;#534ab7&quot; text-anchor=&quot;middle&quot;&gt;连要不要继续&lt;/text&gt;
-&lt;text x=&quot;855&quot; y=&quot;175&quot; font-size=&quot;11.5&quot; fill=&quot;#534ab7&quot; text-anchor=&quot;middle&quot;&gt;都由模型定&lt;/text&gt;
-
-&lt;g stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot; stroke-dasharray=&quot;3 4&quot; fill=&quot;none&quot;&gt;
-&lt;path d=&quot;M130 186 L130 264&quot;/&gt;&lt;path d=&quot;M370 186 L370 264&quot;/&gt;&lt;path d=&quot;M610 186 L610 264&quot;/&gt;&lt;path d=&quot;M855 186 L855 264&quot;/&gt;
-&lt;/g&gt;
-&lt;g fill=&quot;#94a3b8&quot;&gt;&lt;circle cx=&quot;130&quot; cy=&quot;270&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;370&quot; cy=&quot;270&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;610&quot; cy=&quot;270&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;855&quot; cy=&quot;270&quot; r=&quot;5&quot; fill=&quot;#5856d6&quot;/&gt;&lt;/g&gt;
-
-&lt;path d=&quot;M60 270 L940 270&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar4)&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;300&quot; font-size=&quot;12.5&quot; fill=&quot;#64748b&quot;&gt;路径全写死&lt;/text&gt;
-&lt;text x=&quot;940&quot; y=&quot;300&quot; font-size=&quot;12.5&quot; fill=&quot;#64748b&quot; text-anchor=&quot;end&quot;&gt;路径全交给模型&lt;/text&gt;
-
-&lt;path d=&quot;M735 84 L735 400&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;6 5&quot; fill=&quot;none&quot;/&gt;
-&lt;text x=&quot;735&quot; y=&quot;74&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5856d6&quot; text-anchor=&quot;middle&quot;&gt;workflow ｜ agent&lt;/text&gt;
-
-&lt;text x=&quot;130&quot; y=&quot;342&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;代码定&lt;/text&gt;
-&lt;text x=&quot;370&quot; y=&quot;342&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;代码控流程&lt;/text&gt;
-&lt;text x=&quot;610&quot; y=&quot;342&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;模型拆任务&lt;/text&gt;
-&lt;text x=&quot;855&quot; y=&quot;342&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5856d6&quot; text-anchor=&quot;middle&quot;&gt;模型全定&lt;/text&gt;
-
-&lt;text x=&quot;130&quot; y=&quot;366&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;谁决定下一步&lt;/text&gt;
-&lt;text x=&quot;370&quot; y=&quot;366&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;模型当裁判&lt;/text&gt;
-&lt;text x=&quot;610&quot; y=&quot;366&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;代码仍掌舵&lt;/text&gt;
-&lt;text x=&quot;855&quot; y=&quot;366&quot; font-size=&quot;11.5&quot; fill=&quot;#534ab7&quot; text-anchor=&quot;middle&quot;&gt;没有预定义路径&lt;/text&gt;
-
-&lt;text x=&quot;60&quot; y=&quot;425&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;分界线左边：流程人定，跑得稳、算得清 → 叫 workflow&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;449&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;分界线右边：流程自己定，灵活但贵、会跑偏 → 才叫 agent&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;轴从左到右是自主性递增，四格对应&quot;谁决定下一步&quot;，第一格里其实挤着三种固定流程。&lt;b&gt;紫色虚线是官方口径的分界：虚线左边这些格子里流程仍由人编排，五种模式都算 workflow；只有最右那格才叫 agent。&lt;/b&gt;市面上把左边这些也叫&quot;智能体&quot;，多半是营销话术。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c5&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;它会怎么摔，拿什么兜住 &lt;span class=&quot;tag&quot;&gt;四种死法 + 四道护栏&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;失败模式不是意外，是这套结构自带的。护栏是让长任务敢跑下去的前提。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;四种失败模式与对应护栏的配对&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar5&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;四种摔法，四道护栏&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;72&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#94a3b8&quot;&gt;会怎么摔&lt;/text&gt;
-&lt;text x=&quot;504&quot; y=&quot;72&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#94a3b8&quot;&gt;拿什么兜住&lt;/text&gt;
-
-&lt;rect x=&quot;40&quot; y=&quot;86&quot; width=&quot;416&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;114&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;死循环&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;138&quot; font-size=&quot;12&quot; fill=&quot;#b91c1c&quot;&gt;工具一直报错，它一直重试同一个调用&lt;/text&gt;
-&lt;rect x=&quot;500&quot; y=&quot;86&quot; width=&quot;460&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#86efac&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;520&quot; y=&quot;114&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;最大迭代次数&lt;/text&gt;
-&lt;text x=&quot;520&quot; y=&quot;138&quot; font-size=&quot;12&quot; fill=&quot;#15803d&quot;&gt;跑满就停，把现场和进度交回给人&lt;/text&gt;
-&lt;path d=&quot;M458 120 L496 120&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-
-&lt;rect x=&quot;40&quot; y=&quot;170&quot; width=&quot;416&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;198&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;调错工具&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;222&quot; font-size=&quot;12&quot; fill=&quot;#b91c1c&quot;&gt;该查订单的查了库存，参数张冠李戴&lt;/text&gt;
-&lt;rect x=&quot;500&quot; y=&quot;170&quot; width=&quot;460&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#86efac&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;520&quot; y=&quot;198&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;按风险分级 + 参数校验&lt;/text&gt;
-&lt;text x=&quot;520&quot; y=&quot;222&quot; font-size=&quot;12&quot; fill=&quot;#15803d&quot;&gt;只读自动放行，可写、涉钱的先拦一下&lt;/text&gt;
-&lt;path d=&quot;M458 204 L496 204&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-
-&lt;rect x=&quot;40&quot; y=&quot;254&quot; width=&quot;416&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;282&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;上下文爆掉&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;306&quot; font-size=&quot;12&quot; fill=&quot;#b91c1c&quot;&gt;几十轮之后窗口塞满，它开始忘事&lt;/text&gt;
-&lt;rect x=&quot;500&quot; y=&quot;254&quot; width=&quot;460&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#86efac&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;520&quot; y=&quot;282&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;沙箱处理 + 摘要回传&lt;/text&gt;
-&lt;text x=&quot;520&quot; y=&quot;306&quot; font-size=&quot;12&quot; fill=&quot;#15803d&quot;&gt;脏数据别进上下文，长文档走检索&lt;/text&gt;
-&lt;path d=&quot;M458 288 L496 288&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-
-&lt;rect x=&quot;40&quot; y=&quot;338&quot; width=&quot;416&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;366&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;自信地跑偏&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;390&quot; font-size=&quot;12&quot; fill=&quot;#b91c1c&quot;&gt;方向错了，但每一步都讲得头头是道&lt;/text&gt;
-&lt;rect x=&quot;500&quot; y=&quot;338&quot; width=&quot;460&quot; height=&quot;68&quot; rx=&quot;10&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#86efac&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;520&quot; y=&quot;366&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;人工确认点 + 可回滚&lt;/text&gt;
-&lt;text x=&quot;520&quot; y=&quot;390&quot; font-size=&quot;12&quot; fill=&quot;#15803d&quot;&gt;关键动作前停下等人点头，日志留痕能退回&lt;/text&gt;
-&lt;path d=&quot;M458 372 L496 372&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-
-&lt;text x=&quot;500&quot; y=&quot;448&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;护栏不是给不信任的模型加的镣铐，是让长任务敢跑下去的前提&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边四种都是这套结构自带的病，不是偶发 bug；右边一一对应。&lt;b&gt;最危险的是第四种——它不报错。&lt;/b&gt;前三种你能从日志里看见，第四种只能靠人工确认点和可回滚的记录兜住，这也是为什么「每步留痕」在 agent 系统里不是可选项。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;script&gt;
-(function(){
-  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
-  var isTouch=(&#39;ontouchstart&#39; in window)||navigator.maxTouchPoints&gt;0;
-  svgs.forEach(function(svg){
-    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
-    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
-    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
-    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
-    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
-    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
-    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
-    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
-    var badge=document.createElement(&#39;div&#39;);
-    badge.style.cssText=&#39;position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff&#39;;
-    badge.textContent=&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-    if(isTouch)vp.appendChild(badge);
-    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
-    var dragging=false,lastX=0,lastY=0,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
-    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
-    var tf=String.fromCharCode(109,97,116,114,105,120,40);
-    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
-    function zoom(f,cx,cy){
-      var r=vp.getBoundingClientRect();
-      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
-      var px=cx-r.left-tx,py=cy-r.top-ty;
-      var n=Math.min(4,Math.max(0.5,scale*f));
-      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
-    }
-    function ids(){return Object.keys(pointers);}
-    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
-    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-    function setUnlocked(v){
-      dragUnlocked=!!v;
-      svg.style.touchAction=dragUnlocked?&#39;none&#39;:&#39;pan-y&#39;;
-      badge.style.background=dragUnlocked?&#39;rgba(37,99,235,.94)&#39;:&#39;rgba(100,116,139,.82)&#39;;
-      badge.textContent=dragUnlocked?&#39;\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa&#39;:&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
-    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
-    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
-    svg.addEventListener(&#39;wheel&#39;,function(e){
-      if(!zoomMode)return;
-      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
-    },{passive:false});
-    svg.addEventListener(&#39;pointerdown&#39;,function(e){
-      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
-      lastType=e.pointerType;
-      if(e.pointerType===&#39;touch&#39;)lastTouchT=Date.now();
-      downX=e.clientX;downY=e.clientY;moved=false;
-      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
-      var n=ids().length;
-      if(n===1){
-        dragging=(e.pointerType!==&#39;touch&#39;)||dragUnlocked;
-        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);try{svg.setPointerCapture(e.pointerId);}catch(x){}}
-      }else if(n===2){
-        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
-        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
-      }
-    });
-    svg.addEventListener(&#39;pointermove&#39;,function(e){
-      if(!pointers[e.pointerId])return;
-      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
-      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;8)moved=true;
-      if(ids().length===2&amp;&amp;pinch){
-        var p=pair(),d=dist2(p[0],p[1]);
-        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
-        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
-        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
-        pinch={d:d,x:mx,y:my};
-      }else if(ids().length===1&amp;&amp;dragging){
-        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
-        lastX=e.clientX;lastY=e.clientY;apply();
-      }
-    });
-    function end(e){
-      if(!pointers[e.pointerId])return;
-      var wasTouch=pointers[e.pointerId].t===&#39;touch&#39;;
-      delete pointers[e.pointerId];
-      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
-      var k=ids();
-      if(k.length&lt;2)pinch=null;
-      if(k.length===1&amp;&amp;(pointers[k[0]].t!==&#39;touch&#39;||dragUnlocked)){
-        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);
-      }else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
-      if(wasTouch&amp;&amp;k.length===0&amp;&amp;!moved){
-        var now=Date.now();
-        if(lastTapT&amp;&amp;now-lastTapT&lt;350&amp;&amp;Math.abs(e.clientX-lastTapX)&lt;30&amp;&amp;Math.abs(e.clientY-lastTapY)&lt;30){
-          setUnlocked(!dragUnlocked);lastTapT=0;
-        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
-      }
-      if(wasTouch&amp;&amp;lastType===&#39;mouse&#39;&amp;&amp;Date.now()-lastTouchT&lt;400){zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    svg.addEventListener(&#39;pointerup&#39;,end);
-    svg.addEventListener(&#39;pointercancel&#39;,end);
-    svg.addEventListener(&#39;dblclick&#39;,function(e){
-      if(isTouch)return;
-      zoomMode=!zoomMode;
-      vp.classList.toggle(&#39;zooming&#39;,zoomMode);
-      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
-    });
-  });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-" sandbox="allow-scripts" loading="lazy" style="height:1520px"></iframe></figure>
-  </div>
 </article>
-<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先分清：你给的是步骤，还是目标</a></div><div class="toc-group"><a href="#sec-2" class="">二、为什么非要有循环：一次推理干不完多步的活</a></div><div class="toc-group"><a href="#sec-3" class="">三、把循环拆开：观察、决定、动手</a></div><div class="toc-group"><a href="#sec-4" class="">四、自主性是条光谱：不是&quot;要不要&quot;，是&quot;放在哪一格&quot;</a></div><div class="toc-group"><a href="#sec-5" class="">五、它会在哪儿摔跤：四种死法，四道护栏</a></div><div class="toc-group"><a href="#sec-6" class="">一句话把这五步串起来</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Agent · 五张图走完从直觉到护栏</a></div></nav>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先分清：你给的是步骤，还是目标</a></div><div class="toc-group"><a href="#sec-2" class="">二、为什么非要有循环：一次推理干不完多步的活</a></div><div class="toc-group"><a href="#sec-3" class="">三、把循环拆开：观察、决定、动手</a></div><div class="toc-group"><a href="#sec-4" class="">四、自主性是条光谱：不是&quot;要不要&quot;，是&quot;放在哪一格&quot;</a></div><div class="toc-group"><a href="#sec-5" class="">五、它会在哪儿摔跤：四种死法，四道护栏</a></div><div class="toc-group"><a href="#sec-6" class="">一句话把这五步串起来</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
 </div>
 </main>
 <div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
   <div class="toc-backdrop" data-toc-close></div>
   <div class="toc-panel">
-    <div class="toc-panel-head"><span>本页目录 · 9 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
-    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先分清：你给的是步骤，还是目标</a></div><div class="toc-group"><a href="#sec-2" class="">二、为什么非要有循环：一次推理干不完多步的活</a></div><div class="toc-group"><a href="#sec-3" class="">三、把循环拆开：观察、决定、动手</a></div><div class="toc-group"><a href="#sec-4" class="">四、自主性是条光谱：不是&quot;要不要&quot;，是&quot;放在哪一格&quot;</a></div><div class="toc-group"><a href="#sec-5" class="">五、它会在哪儿摔跤：四种死法，四道护栏</a></div><div class="toc-group"><a href="#sec-6" class="">一句话把这五步串起来</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Agent · 五张图走完从直觉到护栏</a></div></nav>
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先分清：你给的是步骤，还是目标</a></div><div class="toc-group"><a href="#sec-2" class="">二、为什么非要有循环：一次推理干不完多步的活</a></div><div class="toc-group"><a href="#sec-3" class="">三、把循环拆开：观察、决定、动手</a></div><div class="toc-group"><a href="#sec-4" class="">四、自主性是条光谱：不是&quot;要不要&quot;，是&quot;放在哪一格&quot;</a></div><div class="toc-group"><a href="#sec-5" class="">五、它会在哪儿摔跤：四种死法，四道护栏</a></div><div class="toc-group"><a href="#sec-6" class="">一句话把这五步串起来</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
   </div>
 </div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>讲好Agent · 五张图走完从直觉到护栏\u003c/title>\n\u003cstyle>\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\n  *{box-sizing:border-box}\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\n  .hero{background:linear-gradient(135deg,#3f1d7a,#6d28d9 55%,#1d4ed8);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(60,30,120,.22)}\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\n  .hint b{color:var(--blue);font-weight:600}\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\n  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\n  .nav a:hover{background:#efeff4}\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\n  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\n  .foot b{color:var(--ink)}\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\n  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport.zooming>svg{cursor:zoom-in}\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\n  .pz-toolbar button:hover{background:#f1f5f9}\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"hero\">\n  \u003ch1>讲好Agent：从「给步骤还是给目标」讲起\u003c/h1>\n  \u003cp>五张图走完：洗衣机与扫地机器人的差别 → 为什么非要有循环 → 循环里那三拍 → 自主性是条光谱 → 四种摔法与四道护栏。\u003c/p>\n\u003c/div>\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>桌面\u003c/b> 双击图进入缩放，滚轮缩放，拖动平移\u003c/span>\u003cspan>\u003cb>手机\u003c/b> 双击图解锁单指拖动，再次双击退出\u003c/span>\u003cspan>每张图右上角有 + / − / ↺ 工具条\u003c/span>\u003c/div>\n\u003cdiv class=\"nav\">\u003ca href=\"#c1\">图1 目标还是步骤\u003c/a>\u003ca href=\"#c2\">图2 为什么循环\u003c/a>\u003ca href=\"#c3\">图3 循环三拍\u003c/a>\u003ca href=\"#c4\">图4 自主性光谱\u003c/a>\u003ca href=\"#c5\">图5 四种摔法\u003c/a>\u003c/div>\n\n\u003csection class=\"card\" id=\"c1\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">1\u003c/span>先分清：你给的是步骤，还是目标 \u003cspan class=\"tag\">workflow vs agent\u003c/span>\u003c/h2>\u003cp>同一个目标\"把地弄干净\"，一台机器要你选程序，另一台只让你按一下。\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 480\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"洗衣机按写死流程执行与扫地机器人边走边定的对比\">\n\u003cdefs>\u003cmarker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">同一句「把地弄干净」，两台机器的做法完全不同\u003c/text>\n\n\u003crect x=\"20\" y=\"58\" width=\"470\" height=\"392\" rx=\"16\" fill=\"#fffaf0\" stroke=\"#fcd9a0\" stroke-width=\"1.5\"/>\n\u003ctext x=\"44\" y=\"92\" font-size=\"16\" font-weight=\"600\" fill=\"#8a4b0f\">洗衣机 · workflow\u003c/text>\n\u003crect x=\"44\" y=\"110\" width=\"210\" height=\"44\" rx=\"8\" fill=\"#fde8c8\" stroke=\"#eab676\"/>\n\u003ctext x=\"149\" y=\"138\" font-size=\"13\" fill=\"#7c2d12\" text-anchor=\"middle\">你选程序：标准洗 / 快洗\u003c/text>\n\n\u003crect x=\"44\" y=\"178\" width=\"190\" height=\"38\" rx=\"8\" fill=\"#fff\" stroke=\"#eab676\"/>\n\u003ctext x=\"139\" y=\"202\" font-size=\"14\" fill=\"#7c2d12\" text-anchor=\"middle\">进水\u003c/text>\n\u003crect x=\"44\" y=\"232\" width=\"190\" height=\"38\" rx=\"8\" fill=\"#fff\" stroke=\"#eab676\"/>\n\u003ctext x=\"139\" y=\"256\" font-size=\"14\" fill=\"#7c2d12\" text-anchor=\"middle\">洗涤\u003c/text>\n\u003crect x=\"44\" y=\"286\" width=\"190\" height=\"38\" rx=\"8\" fill=\"#fff\" stroke=\"#eab676\"/>\n\u003ctext x=\"139\" y=\"310\" font-size=\"14\" fill=\"#7c2d12\" text-anchor=\"middle\">排水\u003c/text>\n\u003crect x=\"44\" y=\"340\" width=\"190\" height=\"38\" rx=\"8\" fill=\"#fff\" stroke=\"#eab676\"/>\n\u003ctext x=\"139\" y=\"364\" font-size=\"14\" fill=\"#7c2d12\" text-anchor=\"middle\">脱水\u003c/text>\n\n\u003cg stroke=\"#d98a2b\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar1)\">\n\u003cpath d=\"M139 216 L139 230\"/>\u003cpath d=\"M139 270 L139 284\"/>\u003cpath d=\"M139 324 L139 338\"/>\n\u003c/g>\n\n\u003ctext x=\"268\" y=\"196\" font-size=\"13\" fill=\"#a16207\">不看结果\u003c/text>\n\u003ctext x=\"268\" y=\"222\" font-size=\"13\" fill=\"#a16207\">不做判断\u003c/text>\n\u003ctext x=\"268\" y=\"248\" font-size=\"13\" fill=\"#a16207\">不换方案\u003c/text>\n\u003ctext x=\"44\" y=\"416\" font-size=\"13\" font-weight=\"600\" fill=\"#a32d2d\">没有回头箭头：跑完就停\u003c/text>\n\n\u003crect x=\"510\" y=\"58\" width=\"470\" height=\"392\" rx=\"16\" fill=\"#f7f5ff\" stroke=\"#c4bdf0\" stroke-width=\"1.5\"/>\n\u003ctext x=\"534\" y=\"92\" font-size=\"16\" font-weight=\"600\" fill=\"#4b3f9e\">扫地机器人 · agent\u003c/text>\n\u003crect x=\"534\" y=\"110\" width=\"220\" height=\"44\" rx=\"8\" fill=\"#e6e2ff\" stroke=\"#a99fe8\"/>\n\u003ctext x=\"644\" y=\"138\" font-size=\"13\" fill=\"#3f3475\" text-anchor=\"middle\">你只按一下：目标「扫干净」\u003c/text>\n\n\u003crect x=\"544\" y=\"190\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#fff\" stroke=\"#8b7fd6\"/>\n\u003ctext x=\"619\" y=\"219\" font-size=\"14\" fill=\"#3f3475\" text-anchor=\"middle\">扫一段\u003c/text>\n\u003crect x=\"790\" y=\"190\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#fff\" stroke=\"#8b7fd6\"/>\n\u003ctext x=\"865\" y=\"219\" font-size=\"14\" fill=\"#3f3475\" text-anchor=\"middle\">看哪儿还脏\u003c/text>\n\u003crect x=\"667\" y=\"300\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#fff\" stroke=\"#8b7fd6\"/>\n\u003ctext x=\"742\" y=\"329\" font-size=\"14\" fill=\"#3f3475\" text-anchor=\"middle\">决定往哪走\u003c/text>\n\n\u003cg stroke=\"#7c6cd0\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar1)\">\n\u003cpath d=\"M698 214 L786 214\"/>\n\u003cpath d=\"M865 242 L865 324 L821 324\"/>\n\u003cpath d=\"M663 324 L619 324 L619 242\"/>\n\u003c/g>\n\n\u003ctext x=\"534\" y=\"396\" font-size=\"13\" font-weight=\"600\" fill=\"#4b3f9e\">带回路：每步看结果再决定下一步\u003c/text>\n\u003ctext x=\"534\" y=\"424\" font-size=\"12\" fill=\"#6b5fa8\">撞墙转弯 · 没电回充 · 扫完自停\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左栏链条一条道走到黑，没有回头的箭头——它不问结果，只管跑完程序。右栏是个闭环，扫一段看一眼、看一眼再决定往哪走。\u003cb>差别不在聪明，在「下一步」的决定权交给了谁。\u003c/b>\u003c/div>\n\u003c/section>\n\n\u003csection class=\"card\" id=\"c2\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">2\u003c/span>为什么非要有循环：一次推理干不完多步 \u003cspan class=\"tag\">单次 vs 循环\u003c/span>\u003c/h2>\u003cp>同一个任务\"查三个城市销量并汇总\"，上栏一口气吐完，下栏绕三圈。\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"单次推理与循环执行同一任务的对比\">\n\u003cdefs>\u003cmarker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">同一个任务，两种命：一次吐完 vs 绕三圈\u003c/text>\n\n\u003crect x=\"20\" y=\"58\" width=\"960\" height=\"192\" rx=\"16\" fill=\"#fff5f5\" stroke=\"#fecaca\" stroke-width=\"1.5\"/>\n\u003ctext x=\"44\" y=\"86\" font-size=\"15\" font-weight=\"600\" fill=\"#7f1d1d\">一次推理\u003c/text>\n\u003crect x=\"60\" y=\"110\" width=\"120\" height=\"56\" rx=\"8\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n\u003ctext x=\"120\" y=\"143\" font-size=\"14\" fill=\"#7f1d1d\" text-anchor=\"middle\">模型\u003c/text>\n\u003cg stroke=\"#dc2626\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#ar2)\">\u003cpath d=\"M182 138 L802 138\"/>\u003c/g>\n\u003crect x=\"250\" y=\"121\" width=\"130\" height=\"34\" rx=\"6\" fill=\"#fff\" stroke=\"#dc2626\"/>\n\u003ctext x=\"315\" y=\"143\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">查北京\u003c/text>\n\u003crect x=\"420\" y=\"121\" width=\"130\" height=\"34\" rx=\"6\" fill=\"#fff\" stroke=\"#dc2626\"/>\n\u003ctext x=\"485\" y=\"143\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">查上海\u003c/text>\n\u003crect x=\"590\" y=\"121\" width=\"130\" height=\"34\" rx=\"6\" fill=\"#fff\" stroke=\"#dc2626\"/>\n\u003ctext x=\"655\" y=\"143\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">查广州\u003c/text>\n\u003crect x=\"812\" y=\"110\" width=\"120\" height=\"56\" rx=\"8\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n\u003ctext x=\"872\" y=\"143\" font-size=\"14\" fill=\"#7f1d1d\" text-anchor=\"middle\">汇总\u003c/text>\n\u003ctext x=\"44\" y=\"224\" font-size=\"13\" fill=\"#b91c1c\">中间结果不可验证 · 一步错后面全歪 · 一次吐不完\u003c/text>\n\n\u003crect x=\"20\" y=\"290\" width=\"960\" height=\"192\" rx=\"16\" fill=\"#f0fdf4\" stroke=\"#bbf7d0\" stroke-width=\"1.5\"/>\n\u003ctext x=\"44\" y=\"318\" font-size=\"15\" font-weight=\"600\" fill=\"#14532d\">循环\u003c/text>\n\u003crect x=\"60\" y=\"350\" width=\"130\" height=\"56\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#22c55e\"/>\n\u003ctext x=\"125\" y=\"383\" font-size=\"14\" fill=\"#14532d\" text-anchor=\"middle\">模型\u003c/text>\n\u003crect x=\"330\" y=\"350\" width=\"150\" height=\"56\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#22c55e\"/>\n\u003ctext x=\"405\" y=\"383\" font-size=\"14\" fill=\"#14532d\" text-anchor=\"middle\">调工具\u003c/text>\n\u003crect x=\"620\" y=\"350\" width=\"180\" height=\"56\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#22c55e\"/>\n\u003ctext x=\"710\" y=\"383\" font-size=\"14\" fill=\"#14532d\" text-anchor=\"middle\">拿到真实结果\u003c/text>\n\u003cg stroke=\"#16a34a\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar2)\">\n\u003cpath d=\"M192 378 L326 378\"/>\n\u003cpath d=\"M482 378 L616 378\"/>\n\u003c/g>\n\u003cpath d=\"M710 408 L710 442 L125 442 L125 410\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\" marker-end=\"url(#ar2)\"/>\n\u003ctext x=\"417\" y=\"436\" font-size=\"12.5\" fill=\"#0f766e\" text-anchor=\"middle\">全部历史重新喂回去\u003c/text>\n\u003ctext x=\"820\" y=\"366\" font-size=\"12\" fill=\"#166534\">第 1 轮 北京\u003c/text>\n\u003ctext x=\"820\" y=\"388\" font-size=\"12\" fill=\"#166534\">第 2 轮 上海\u003c/text>\n\u003ctext x=\"820\" y=\"410\" font-size=\"12\" fill=\"#166534\">第 3 轮 广州\u003c/text>\n\u003ctext x=\"44\" y=\"466\" font-size=\"13\" fill=\"#15803d\">每绕一圈，历史长一截；成本按「重读前面所有轮」算\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>上栏一根长箭头，三个查询紧挨着，没有回头虚线，右端三行红字——中间结果不可验证、一步错后面全歪、一次吐不完。下栏那条青色虚线才是关键——\u003cb>它把结果送回模型，让模型看着真实结果决定下一步\u003c/b>。这条回头箭头就是 agent 和 workflow 的结构分水岭，也是成本翻倍的地方。\u003c/div>\n\u003c/section>\n\n\u003csection class=\"card\" id=\"c3\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">3\u003c/span>把循环拆开：观察、决定、动手 \u003cspan class=\"tag\">三拍 + 历史包袱\u003c/span>\u003c/h2>\u003cp>三拍转一圈，历史就长一截——循环的真实成本藏在这条栈里。\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 560\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"观察决定动手三拍循环与不断堆高的历史栈\">\n\u003cdefs>\u003cmarker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">循环里就三拍，外加一个甩不掉的历史包袱\u003c/text>\n\n\u003crect x=\"120\" y=\"180\" width=\"190\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"215\" y=\"208\" font-size=\"15\" font-weight=\"600\" fill=\"#0c447c\" text-anchor=\"middle\">观察\u003c/text>\n\u003ctext x=\"215\" y=\"232\" font-size=\"12\" fill=\"#185fa5\" text-anchor=\"middle\">工具返回了什么\u003c/text>\n\n\u003crect x=\"420\" y=\"100\" width=\"190\" height=\"70\" rx=\"10\" fill=\"#ede9fe\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"515\" y=\"128\" font-size=\"15\" font-weight=\"600\" fill=\"#3c3489\" text-anchor=\"middle\">决定\u003c/text>\n\u003ctext x=\"515\" y=\"152\" font-size=\"12\" fill=\"#534ab7\" text-anchor=\"middle\">下一步干什么\u003c/text>\n\n\u003crect x=\"420\" y=\"290\" width=\"190\" height=\"70\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"515\" y=\"318\" font-size=\"15\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">动手\u003c/text>\n\u003ctext x=\"515\" y=\"342\" font-size=\"12\" fill=\"#1d9e75\" text-anchor=\"middle\">调用工具\u003c/text>\n\n\u003cg stroke=\"#64748b\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar3)\">\n\u003cpath d=\"M285 190 L420 158\"/>\n\u003cpath d=\"M515 174 L515 286\"/>\n\u003cpath d=\"M420 318 L292 240\"/>\n\u003c/g>\n\n\u003ctext x=\"700\" y=\"100\" font-size=\"14\" font-weight=\"600\" fill=\"#334155\">历史栈（每轮追加）\u003c/text>\n\u003cg stroke=\"#94a3b8\" stroke-width=\"1\" fill=\"none\">\u003cpath d=\"M612 212 L696 212\" marker-end=\"url(#ar3)\"/>\u003c/g>\n\n\u003crect x=\"708\" y=\"126\" width=\"252\" height=\"44\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#cbd5e1\"/>\n\u003ctext x=\"722\" y=\"153\" font-size=\"12.5\" fill=\"#475569\">第 1 轮：工具返回 + 推理\u003c/text>\n\u003crect x=\"708\" y=\"178\" width=\"252\" height=\"44\" rx=\"8\" fill=\"#e2e8f0\" stroke=\"#cbd5e1\"/>\n\u003ctext x=\"722\" y=\"205\" font-size=\"12.5\" fill=\"#475569\">第 2 轮：工具返回 + 推理\u003c/text>\n\u003crect x=\"708\" y=\"230\" width=\"252\" height=\"44\" rx=\"8\" fill=\"#cbd5e1\" stroke=\"#94a3b8\"/>\n\u003ctext x=\"722\" y=\"257\" font-size=\"12.5\" fill=\"#334155\">第 3 轮：工具返回 + 推理\u003c/text>\n\u003crect x=\"708\" y=\"282\" width=\"252\" height=\"44\" rx=\"8\" fill=\"#b8c4d4\" stroke=\"#94a3b8\"/>\n\u003ctext x=\"722\" y=\"309\" font-size=\"12.5\" fill=\"#334155\">第 4 轮：工具返回 + 推理\u003c/text>\n\u003crect x=\"708\" y=\"334\" width=\"252\" height=\"44\" rx=\"8\" fill=\"#a3b1c6\" stroke=\"#94a3b8\" stroke-dasharray=\"5 4\"/>\n\u003ctext x=\"722\" y=\"361\" font-size=\"12.5\" fill=\"#1e293b\">第 N 轮：……\u003c/text>\n\n\u003ctext x=\"708\" y=\"404\" font-size=\"12.5\" font-weight=\"600\" fill=\"#b91c1c\">越堆越高：迟早撑爆窗口\u003c/text>\n\n\u003ctext x=\"120\" y=\"470\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\">循环的成本不是线性的：每轮都要重读前面所有轮\u003c/text>\n\u003ctext x=\"120\" y=\"500\" font-size=\"13\" fill=\"#6e6e73\">所以长任务跑到几十轮之后，模型开始忘事、开始重复劳动——不是它变笨了，是被自己的历史淹了\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边三拍顺时针转，右边那条栈越往下越深、最后一层用虚线收尾——它代表\"还有更多\"。\u003cb>观察这一拍是地基：没有真实反馈的循环，只是在原地自言自语。\u003c/b>栈越高，下一轮要重读的东西越多，这是 agent 贵的根本原因。\u003c/div>\n\u003c/section>\n\n\u003csection class=\"card\" id=\"c4\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">4\u003c/span>自主性是条光谱：不是要不要，是放哪一格 \u003cspan class=\"tag\">五种形态 + 分界线\u003c/span>\u003c/h2>\u003cp>虚线左边那五种虽然用了 LLM，但流程是人定的——按官方口径，它们还不叫 agent。\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 460\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"从提示链到agent的自主性光谱与workflow agent分界线\">\n\u003cdefs>\u003cmarker id=\"ar4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">自主性不是开关，是一根滑杆\u003c/text>\n\n\u003crect x=\"45\" y=\"110\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fffaf0\" stroke=\"#d98a2b\" stroke-width=\"1.5\"/>\n\u003ctext x=\"130\" y=\"136\" font-size=\"12.5\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">提示链 / 路由 / 并行\u003c/text>\n\u003ctext x=\"130\" y=\"158\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">固定顺序、分类分派\u003c/text>\n\u003ctext x=\"130\" y=\"175\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">同时跑再合并\u003c/text>\n\n\u003crect x=\"285\" y=\"110\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fffaf0\" stroke=\"#d98a2b\" stroke-width=\"1.5\"/>\n\u003ctext x=\"370\" y=\"136\" font-size=\"13\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">评估-优化\u003c/text>\n\u003ctext x=\"370\" y=\"158\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">一个写、一个挑错\u003c/text>\n\u003ctext x=\"370\" y=\"175\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">来回迭代到达标\u003c/text>\n\n\u003crect x=\"525\" y=\"110\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#fef3e2\" stroke=\"#d98a2b\" stroke-width=\"1.5\"/>\n\u003ctext x=\"610\" y=\"136\" font-size=\"13\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">编排-工作者\u003c/text>\n\u003ctext x=\"610\" y=\"158\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">主模型临时拆任务\u003c/text>\n\u003ctext x=\"610\" y=\"175\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">派给谁、怎么合\u003c/text>\n\n\u003crect x=\"770\" y=\"110\" width=\"170\" height=\"76\" rx=\"10\" fill=\"#ede9fe\" stroke=\"#5856d6\" stroke-width=\"2\"/>\n\u003ctext x=\"855\" y=\"136\" font-size=\"14\" font-weight=\"600\" fill=\"#3c3489\" text-anchor=\"middle\">Agent\u003c/text>\n\u003ctext x=\"855\" y=\"158\" font-size=\"11.5\" fill=\"#534ab7\" text-anchor=\"middle\">连要不要继续\u003c/text>\n\u003ctext x=\"855\" y=\"175\" font-size=\"11.5\" fill=\"#534ab7\" text-anchor=\"middle\">都由模型定\u003c/text>\n\n\u003cg stroke=\"#cbd5e1\" stroke-width=\"1\" stroke-dasharray=\"3 4\" fill=\"none\">\n\u003cpath d=\"M130 186 L130 264\"/>\u003cpath d=\"M370 186 L370 264\"/>\u003cpath d=\"M610 186 L610 264\"/>\u003cpath d=\"M855 186 L855 264\"/>\n\u003c/g>\n\u003cg fill=\"#94a3b8\">\u003ccircle cx=\"130\" cy=\"270\" r=\"4\"/>\u003ccircle cx=\"370\" cy=\"270\" r=\"4\"/>\u003ccircle cx=\"610\" cy=\"270\" r=\"4\"/>\u003ccircle cx=\"855\" cy=\"270\" r=\"5\" fill=\"#5856d6\"/>\u003c/g>\n\n\u003cpath d=\"M60 270 L940 270\" stroke=\"#94a3b8\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar4)\"/>\n\u003ctext x=\"60\" y=\"300\" font-size=\"12.5\" fill=\"#64748b\">路径全写死\u003c/text>\n\u003ctext x=\"940\" y=\"300\" font-size=\"12.5\" fill=\"#64748b\" text-anchor=\"end\">路径全交给模型\u003c/text>\n\n\u003cpath d=\"M735 84 L735 400\" stroke=\"#5856d6\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\" fill=\"none\"/>\n\u003ctext x=\"735\" y=\"74\" font-size=\"12\" font-weight=\"600\" fill=\"#5856d6\" text-anchor=\"middle\">workflow ｜ agent\u003c/text>\n\n\u003ctext x=\"130\" y=\"342\" font-size=\"12\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">代码定\u003c/text>\n\u003ctext x=\"370\" y=\"342\" font-size=\"12\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">代码控流程\u003c/text>\n\u003ctext x=\"610\" y=\"342\" font-size=\"12\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">模型拆任务\u003c/text>\n\u003ctext x=\"855\" y=\"342\" font-size=\"12\" font-weight=\"600\" fill=\"#5856d6\" text-anchor=\"middle\">模型全定\u003c/text>\n\n\u003ctext x=\"130\" y=\"366\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">谁决定下一步\u003c/text>\n\u003ctext x=\"370\" y=\"366\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">模型当裁判\u003c/text>\n\u003ctext x=\"610\" y=\"366\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">代码仍掌舵\u003c/text>\n\u003ctext x=\"855\" y=\"366\" font-size=\"11.5\" fill=\"#534ab7\" text-anchor=\"middle\">没有预定义路径\u003c/text>\n\n\u003ctext x=\"60\" y=\"425\" font-size=\"13\" fill=\"#1d1d1f\">分界线左边：流程人定，跑得稳、算得清 → 叫 workflow\u003c/text>\n\u003ctext x=\"60\" y=\"449\" font-size=\"13\" fill=\"#1d1d1f\">分界线右边：流程自己定，灵活但贵、会跑偏 → 才叫 agent\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>轴从左到右是自主性递增，四格对应\"谁决定下一步\"，第一格里其实挤着三种固定流程。\u003cb>紫色虚线是官方口径的分界：虚线左边这些格子里流程仍由人编排，五种模式都算 workflow；只有最右那格才叫 agent。\u003c/b>市面上把左边这些也叫\"智能体\"，多半是营销话术。\u003c/div>\n\u003c/section>\n\n\u003csection class=\"card\" id=\"c5\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">5\u003c/span>它会怎么摔，拿什么兜住 \u003cspan class=\"tag\">四种死法 + 四道护栏\u003c/span>\u003c/h2>\u003cp>失败模式不是意外，是这套结构自带的。护栏是让长任务敢跑下去的前提。\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 480\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"四种失败模式与对应护栏的配对\">\n\u003cdefs>\u003cmarker id=\"ar5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">四种摔法，四道护栏\u003c/text>\n\u003ctext x=\"44\" y=\"72\" font-size=\"12.5\" font-weight=\"600\" fill=\"#94a3b8\">会怎么摔\u003c/text>\n\u003ctext x=\"504\" y=\"72\" font-size=\"12.5\" font-weight=\"600\" fill=\"#94a3b8\">拿什么兜住\u003c/text>\n\n\u003crect x=\"40\" y=\"86\" width=\"416\" height=\"68\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"60\" y=\"114\" font-size=\"14\" font-weight=\"600\" fill=\"#991b1b\">死循环\u003c/text>\n\u003ctext x=\"60\" y=\"138\" font-size=\"12\" fill=\"#b91c1c\">工具一直报错，它一直重试同一个调用\u003c/text>\n\u003crect x=\"500\" y=\"86\" width=\"460\" height=\"68\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#86efac\" stroke-width=\"1.5\"/>\n\u003ctext x=\"520\" y=\"114\" font-size=\"14\" font-weight=\"600\" fill=\"#14532d\">最大迭代次数\u003c/text>\n\u003ctext x=\"520\" y=\"138\" font-size=\"12\" fill=\"#15803d\">跑满就停，把现场和进度交回给人\u003c/text>\n\u003cpath d=\"M458 120 L496 120\" stroke=\"#94a3b8\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ar5)\"/>\n\n\u003crect x=\"40\" y=\"170\" width=\"416\" height=\"68\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"60\" y=\"198\" font-size=\"14\" font-weight=\"600\" fill=\"#991b1b\">调错工具\u003c/text>\n\u003ctext x=\"60\" y=\"222\" font-size=\"12\" fill=\"#b91c1c\">该查订单的查了库存，参数张冠李戴\u003c/text>\n\u003crect x=\"500\" y=\"170\" width=\"460\" height=\"68\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#86efac\" stroke-width=\"1.5\"/>\n\u003ctext x=\"520\" y=\"198\" font-size=\"14\" font-weight=\"600\" fill=\"#14532d\">按风险分级 + 参数校验\u003c/text>\n\u003ctext x=\"520\" y=\"222\" font-size=\"12\" fill=\"#15803d\">只读自动放行，可写、涉钱的先拦一下\u003c/text>\n\u003cpath d=\"M458 204 L496 204\" stroke=\"#94a3b8\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ar5)\"/>\n\n\u003crect x=\"40\" y=\"254\" width=\"416\" height=\"68\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"60\" y=\"282\" font-size=\"14\" font-weight=\"600\" fill=\"#991b1b\">上下文爆掉\u003c/text>\n\u003ctext x=\"60\" y=\"306\" font-size=\"12\" fill=\"#b91c1c\">几十轮之后窗口塞满，它开始忘事\u003c/text>\n\u003crect x=\"500\" y=\"254\" width=\"460\" height=\"68\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#86efac\" stroke-width=\"1.5\"/>\n\u003ctext x=\"520\" y=\"282\" font-size=\"14\" font-weight=\"600\" fill=\"#14532d\">沙箱处理 + 摘要回传\u003c/text>\n\u003ctext x=\"520\" y=\"306\" font-size=\"12\" fill=\"#15803d\">脏数据别进上下文，长文档走检索\u003c/text>\n\u003cpath d=\"M458 288 L496 288\" stroke=\"#94a3b8\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ar5)\"/>\n\n\u003crect x=\"40\" y=\"338\" width=\"416\" height=\"68\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"60\" y=\"366\" font-size=\"14\" font-weight=\"600\" fill=\"#991b1b\">自信地跑偏\u003c/text>\n\u003ctext x=\"60\" y=\"390\" font-size=\"12\" fill=\"#b91c1c\">方向错了，但每一步都讲得头头是道\u003c/text>\n\u003crect x=\"500\" y=\"338\" width=\"460\" height=\"68\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#86efac\" stroke-width=\"1.5\"/>\n\u003ctext x=\"520\" y=\"366\" font-size=\"14\" font-weight=\"600\" fill=\"#14532d\">人工确认点 + 可回滚\u003c/text>\n\u003ctext x=\"520\" y=\"390\" font-size=\"12\" fill=\"#15803d\">关键动作前停下等人点头，日志留痕能退回\u003c/text>\n\u003cpath d=\"M458 372 L496 372\" stroke=\"#94a3b8\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#ar5)\"/>\n\n\u003ctext x=\"500\" y=\"448\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">护栏不是给不信任的模型加的镣铐，是让长任务敢跑下去的前提\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边四种都是这套结构自带的病，不是偶发 bug；右边一一对应。\u003cb>最危险的是第四种——它不报错。\u003c/b>前三种你能从日志里看见，第四种只能靠人工确认点和可回滚的记录兜住，这也是为什么「每步留痕」在 agent 系统里不是可选项。\u003c/div>\n\u003c/section>\n\n\u003cscript>\n(function(){\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\n  svgs.forEach(function(svg){\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\n    var vp=document.createElement('div');vp.className='pz-viewport';\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\n    var bar=document.createElement('div');bar.className='pz-toolbar';\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\n    var badge=document.createElement('div');\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n    if(isTouch)vp.appendChild(badge);\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\n    function zoom(f,cx,cy){\n      var r=vp.getBoundingClientRect();\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\n      var px=cx-r.left-tx,py=cy-r.top-ty;\n      var n=Math.min(4,Math.max(0.5,scale*f));\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\n    }\n    function ids(){return Object.keys(pointers);}\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\n    function setUnlocked(v){\n      dragUnlocked=!!v;\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\n      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\n    }\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\n    svg.addEventListener('wheel',function(e){\n      if(!zoomMode)return;\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\n    },{passive:false});\n    svg.addEventListener('pointerdown',function(e){\n      if(e.pointerType==='mouse'&&e.button!==0)return;\n      lastType=e.pointerType;\n      if(e.pointerType==='touch')lastTouchT=Date.now();\n      downX=e.clientX;downY=e.clientY;moved=false;\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\n      var n=ids().length;\n      if(n===1){\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\n      }else if(n===2){\n        var p=pair();dragging=false;vp.classList.remove('dragging');\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\n      }\n    });\n    svg.addEventListener('pointermove',function(e){\n      if(!pointers[e.pointerId])return;\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\n      if(ids().length===2&&pinch){\n        var p=pair(),d=dist2(p[0],p[1]);\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\n        pinch={d:d,x:mx,y:my};\n      }else if(ids().length===1&&dragging){\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\n        lastX=e.clientX;lastY=e.clientY;apply();\n      }\n    });\n    function end(e){\n      if(!pointers[e.pointerId])return;\n      var wasTouch=pointers[e.pointerId].t==='touch';\n      delete pointers[e.pointerId];\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\n      var k=ids();\n      if(k.length\u003c2)pinch=null;\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\n      if(wasTouch&&k.length===0&&!moved){\n        var now=Date.now();\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\n          setUnlocked(!dragUnlocked);lastTapT=0;\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\n      }\n      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT\u003c400){zoomMode=false;vp.classList.remove('zooming');}\n    }\n    svg.addEventListener('pointerup',end);\n    svg.addEventListener('pointercancel',end);\n    svg.addEventListener('dblclick',function(e){\n      if(isTouch)return;\n      zoomMode=!zoomMode;\n      vp.classList.toggle('zooming',zoomMode);\n      if(!zoomMode){scale=1;tx=0;ty=0;apply();}\n    });\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"先分清：你给的是步骤，还是目标"},{"n":2,"title":"为什么非要有循环：一次推理干不完多步"},{"n":3,"title":"把循环拆开：观察、决定、动手"},{"n":4,"title":"自主性是条光谱：不是要不要，是放哪一格"},{"n":5,"title":"它会怎么摔，拿什么兜住"}]</script>
 
 <script>
 (function(){
@@ -945,6 +788,12 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -961,12 +810,61 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -991,7 +889,6 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -1021,14 +918,64 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -1037,11 +984,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -1051,6 +1005,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -1065,7 +1023,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();

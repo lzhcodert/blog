@@ -195,6 +195,21 @@ a{color:inherit}
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -254,6 +269,15 @@ a{color:inherit}
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -274,6 +298,9 @@ a{color:inherit}
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }
 
 /* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
@@ -380,7 +407,51 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>第二，不认识你家的东西。</strong> 你们公司的报销制度、产品手册、客户合同，模型从来没读过。这些私有知识不在它的训练数据里，你问它，它只能猜。</p>
 <p><strong>第三，一本正经地编。</strong> 前两个毛病本身还不致命，致命的是它不知道的时候不告诉你&quot;不知道&quot;，而是拿腔拿调编一段——引用格式都对，就是内容是假的。这就是常说的&quot;幻觉&quot;。</p>
 <p>这三个毛病，2020 年那篇 RAG 原始论文（Lewis 等人，NeurIPS 2020）写得很清楚：参数里存的知识难更新、来源不可追溯、模型会一本正经地编造。RAG 就是冲着这三个毛病来的。</p>
-<p>（见图 1）<strong>怎么看这张图</strong>：左边三张卡片是三个毛病——知识过期、没读过私有文档、会编造，箭头都指向同一个结论：闭卷考试不够用了。右边是开卷考试的对照：资料摆在桌上，需要时翻一下再作答。整张图就一句话——<strong>RAG 的出发点不是&quot;让模型更聪明&quot;，而是&quot;让模型能带着资料答题&quot;</strong>。</p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">开场别背定义，先讲三个毛病</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/rag-storyline.html#c1" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 图 1 开场别背定义，先讲三个毛病">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi1-a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#a32d2d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="fi1-a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">闭卷考试不够用了</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">左边三个毛病，都指向同一个结论</text>
+    <g>
+      <rect x="40" y="92" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="122" font-size="17" font-weight="700" fill="#791f1f">① 知识过期</text>
+      <text x="62" y="148" font-size="13.5" fill="#791f1f">训练那一刻就冻住了</text>
+      <text x="62" y="170" font-size="13.5" fill="#791f1f">新规定、新事件它不知道</text>
+    </g>
+    <g>
+      <rect x="40" y="196" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="226" font-size="17" font-weight="700" fill="#791f1f">② 没读过你家的文档</text>
+      <text x="62" y="252" font-size="13.5" fill="#791f1f">制度、手册、合同</text>
+      <text x="62" y="274" font-size="13.5" fill="#791f1f">私有知识不在训练数据里</text>
+    </g>
+    <g>
+      <rect x="40" y="300" width="300" height="92" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1"/>
+      <text x="62" y="330" font-size="17" font-weight="700" fill="#791f1f">③ 一本正经地编</text>
+      <text x="62" y="356" font-size="13.5" fill="#791f1f">不知道也不说不知道</text>
+      <text x="62" y="378" font-size="13.5" fill="#791f1f">引用格式都对，内容是假的</text>
+    </g>
+    <path d="M340 138 L470 215" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#fi1-a1)"/>
+    <path d="M340 242 L470 242" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#fi1-a1)"/>
+    <path d="M340 346 L470 269" fill="none" stroke="#a32d2d" stroke-width="1.6" marker-end="url(#fi1-a1)"/>
+    <g>
+      <rect x="480" y="180" width="220" height="124" rx="16" fill="#f3efff" stroke="#5856d6" stroke-width="1.4"/>
+      <text x="590" y="224" text-anchor="middle" font-size="18" font-weight="700" fill="#3c3489">闭卷不够用</text>
+      <text x="590" y="252" text-anchor="middle" font-size="13.5" fill="#3c3489">全靠脑子里的知识</text>
+      <text x="590" y="276" text-anchor="middle" font-size="13.5" fill="#3c3489">三个毛病治不了</text>
+    </g>
+    <path d="M700 242 L770 242" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi1-a2)"/>
+    <g>
+      <rect x="780" y="164" width="180" height="156" rx="16" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.4"/>
+      <text x="870" y="204" text-anchor="middle" font-size="18" font-weight="700" fill="#085041">开卷考试</text>
+      <text x="870" y="232" text-anchor="middle" font-size="13.5" fill="#085041">资料摆上桌</text>
+      <text x="870" y="256" text-anchor="middle" font-size="13.5" fill="#085041">边查边答</text>
+      <text x="870" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e56">= RAG</text>
+    </g>
+    <rect x="40" y="412" width="920" height="42" rx="10" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="439" font-size="13.5" fill="#6e6e73">RAG 的出发点不是「让模型更聪明」，而是「让模型能带着资料答题」。</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边三张卡片是三个毛病——知识过期、没读过私有文档、会编造，箭头都指向同一个结论：闭卷考试不够用了。右边是开卷考试的对照：资料摆在桌上，需要时翻一下再作答。整张图就一句话——<strong>RAG 的出发点不是&quot;让模型更聪明&quot;，而是&quot;让模型能带着资料答题&quot;</strong>。</p></div></figure>
 <h2 id="sec-2">二、一句话直觉：开卷考试</h2>
 <p>给听众一句话，让他后面所有理解都挂在这根钉子上：</p>
 <blockquote><strong>RAG 就是给大模型开卷考试：先把资料摆上桌，允许它边查边答。</strong></blockquote>
@@ -388,7 +459,65 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>注意，&quot;检索&quot;和&quot;生成&quot;是两件事，中间靠&quot;把资料递给模型&quot;接起来。记住这个分界，下一张图就顺了。</p>
 <h2 id="sec-3">三、画出骨架：两条链路，一个交接点</h2>
 <p>这是讲 RAG 时<strong>第一个该画出来的图</strong>。骨架立住了，后面每个细节听众都知道它挂在哪。</p>
-<p>（见图 2）<strong>怎么看这张图</strong>：图分上下两行。<strong>上面一行是&quot;离线建库&quot;</strong>——原始文档切块、向量化、存进向量库，这事只做一次，资料变了才重跑。<strong>下面一行是&quot;在线问答&quot;</strong>——用户问题也变成向量，去库里捞最像的几段，拼进提示词，交给大模型作答，这事每问一次跑一遍。中间那条虚线是两条链路的<strong>唯一交接点</strong>：建好的库在这里被查询。开卷考试的比喻对应得很整齐——上行是&quot;提前把资料摆上桌&quot;，下行是&quot;带着问题翻资料再作答&quot;。</p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">第一个该画出来的图：双链路骨架</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/rag-storyline.html#c2" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 图 2 第一个该画出来的图：双链路骨架">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi2-a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">RAG 的骨架：离线建库 + 在线问答</text>
+    <rect x="40" y="62" width="920" height="180" rx="16" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+    <text x="62" y="90" font-size="14" font-weight="700" fill="#0c447c">离线 · 建库（只做一次，资料变动时重跑）</text>
+    <g>
+      <rect x="62" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="152" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">原始文档</text>
+      <text x="152" y="168" text-anchor="middle" font-size="13" fill="#185fa5">手册 · 制度 · 工单</text>
+    </g>
+    <g>
+      <rect x="282" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="372" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">切块</text>
+      <text x="372" y="168" text-anchor="middle" font-size="13" fill="#185fa5">切成够小的一段段</text>
+    </g>
+    <g>
+      <rect x="502" y="110" width="180" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="592" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">向量化</text>
+      <text x="592" y="168" text-anchor="middle" font-size="13" fill="#185fa5">每段变成一组坐标</text>
+    </g>
+    <g>
+      <rect x="722" y="110" width="216" height="86" rx="12" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+      <text x="830" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">向量库</text>
+      <text x="830" y="168" text-anchor="middle" font-size="13" fill="#185fa5">存好待查</text>
+    </g>
+    <path d="M242 153 L282 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <path d="M462 153 L502 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <path d="M682 153 L722 153" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <path d="M830 196 L830 250 L180 250 L180 306" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#fi2-a3)"/>
+    <text x="505" y="240" text-anchor="middle" font-size="13" fill="#6e6e73">交接点：建好的库在这里被查询</text>
+    <rect x="40" y="306" width="920" height="180" rx="16" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1"/>
+    <text x="62" y="334" font-size="14" font-weight="700" fill="#085041">在线 · 问答（用户每问一次，跑一遍）</text>
+    <g>
+      <rect x="62" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="152" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">用户问题</text>
+      <text x="152" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">也变成向量</text>
+    </g>
+    <g>
+      <rect x="282" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="372" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">检索</text>
+      <text x="372" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">捞最像的几段</text>
+    </g>
+    <g>
+      <rect x="502" y="354" width="180" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="592" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">拼进提示词</text>
+      <text x="592" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">问题 + 资料</text>
+    </g>
+    <g>
+      <rect x="722" y="354" width="216" height="86" rx="12" fill="#fff" stroke="#1d9e75" stroke-width="1"/>
+      <text x="830" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#085041">大模型回答</text>
+      <text x="830" y="412" text-anchor="middle" font-size="13" fill="#1d9e75">照着资料作答</text>
+    </g>
+    <path d="M242 397 L282 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <path d="M462 397 L502 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <path d="M682 397 L722 397" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi2-a3)"/>
+    <text x="40" y="524" font-size="13" fill="#6e6e73">开卷考试：上行是「提前把资料摆上桌」，下行是「带着问题翻资料再作答」。离线和在线是分开的。</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：图分上下两行。<strong>上面一行是&quot;离线建库&quot;</strong>——原始文档切块、向量化、存进向量库，这事只做一次，资料变了才重跑。<strong>下面一行是&quot;在线问答&quot;</strong>——用户问题也变成向量，去库里捞最像的几段，拼进提示词，交给大模型作答，这事每问一次跑一遍。中间那条虚线是两条链路的<strong>唯一交接点</strong>：建好的库在这里被查询。开卷考试的比喻对应得很整齐——上行是&quot;提前把资料摆上桌&quot;，下行是&quot;带着问题翻资料再作答&quot;。</p></div></figure>
 <p>讲图的时候强调一个词：<strong>离线和在线是分开的</strong>。很多新手容易混的地方就在这——他以为用户每问一次都要重新读一遍文档。不是的，文档提前就位了，在线只做检索和生成。</p>
 <h2 id="sec-4">四、立刻讲它怎么坏：三个失败点</h2>
 <p>骨架讲完不要急着讲优化，先讲<strong>哪里会坏</strong>。否则听众会以为 RAG = 向量库 + 一段提示词，做出来效果不好都不知道往哪查。</p>
@@ -396,462 +525,175 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>失败点一：库里根本没有——检索不到。</strong> 文档没切好，一句话被切成两半，语义散了；或者问题里用的是业务简称，文档里写的是全称，向量相似度对不上。<strong>根因在建库那一步。</strong></p>
 <p><strong>失败点二：捞回来的不是想要的——检索错了。</strong>  Top-K 里混进了看着像、其实无关的段落，模型照单全收，答案就被带偏。<strong>根因在检索那一步。</strong></p>
 <p><strong>失败点三：资料对了，答案还是错——生成出问题。</strong> 给的资料彼此矛盾，或者模型没看清上下文，或者它压根没按资料说、凭自己的记忆答。<strong>根因在拼提示词和生成那一步。</strong></p>
-<p>（见图 3）<strong>怎么看这张图</strong>：三条链路环节上分别挂了三个红色警告标记——建库阶段的&quot;切坏&quot;、检索阶段的&quot;捞错&quot;、生成阶段的&quot;答偏&quot;。这张图的价值是教人<strong>按顺序排查</strong>：RAG 效果不好时，先问&quot;库里有没有&quot;，再问&quot;捞回来对不对&quot;，最后才问&quot;模型答得对不对&quot;。跳过前两步直接调提示词，是在错误的楼层装修。</p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">骨架讲完立刻讲：哪里会坏</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/rag-storyline.html#c3" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 图 3 骨架讲完立刻讲：哪里会坏">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi3-a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">RAG 效果不好？按三个环节顺序排查</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">别跳过前两步直接调提示词——那是在错误的楼层装修</text>
+    <g>
+      <rect x="40" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="140" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">建库</text>
+      <text x="140" y="158" text-anchor="middle" font-size="13" fill="#185fa5">切块 · 向量化 · 存入</text>
+    </g>
+    <g>
+      <rect x="400" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="500" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">检索</text>
+      <text x="500" y="158" text-anchor="middle" font-size="13" fill="#185fa5">捞最像的 Top-K</text>
+    </g>
+    <g>
+      <rect x="760" y="100" width="200" height="84" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1"/>
+      <text x="860" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0c447c">生成</text>
+      <text x="860" y="158" text-anchor="middle" font-size="13" fill="#185fa5">拼提示词 · 作答</text>
+    </g>
+    <path d="M240 142 L400 142" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi3-a4)"/>
+    <path d="M600 142 L760 142" fill="none" stroke="#6e6e73" stroke-width="1.6" marker-end="url(#fi3-a4)"/>
+    <g>
+      <rect x="40" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="140" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败① 检索不到</text>
+      <text x="140" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">库里根本没有</text>
+      <text x="140" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">一句话切成两半</text>
+      <text x="140" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">简称对不上全称</text>
+    </g>
+    <g>
+      <rect x="400" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="500" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败② 检索错了</text>
+      <text x="500" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">捞回看着像</text>
+      <text x="500" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">其实无关的段落</text>
+      <text x="500" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">模型照单全收</text>
+    </g>
+    <g>
+      <rect x="760" y="248" width="200" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="860" y="278" text-anchor="middle" font-size="15" font-weight="700" fill="#791f1f">失败③ 生成答偏</text>
+      <text x="860" y="304" text-anchor="middle" font-size="12.5" fill="#791f1f">资料彼此矛盾</text>
+      <text x="860" y="326" text-anchor="middle" font-size="12.5" fill="#791f1f">或没按资料说</text>
+      <text x="860" y="348" text-anchor="middle" font-size="12.5" fill="#791f1f">凭记忆作答</text>
+    </g>
+    <path d="M140 184 L140 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M500 184 L500 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M860 184 L860 248" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <rect x="40" y="392" width="920" height="66" rx="12" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="418" font-size="13.5" font-weight="700" fill="#1d1d1f">Anthropic Contextual Retrieval 实测：</text>
+    <text x="60" y="442" font-size="13" fill="#6e6e73">检索失败率 5.7% → 加上下文嵌入和 BM25 混合 → 3.7% → 再加重排 → 1.9%（相对降低 67%）。检索的改进远比调提示词值钱。</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：三条链路环节上分别挂了三个红色警告标记——建库阶段的&quot;切坏&quot;、检索阶段的&quot;捞错&quot;、生成阶段的&quot;答偏&quot;。这张图的价值是教人<strong>按顺序排查</strong>：RAG 效果不好时，先问&quot;库里有没有&quot;，再问&quot;捞回来对不对&quot;，最后才问&quot;模型答得对不对&quot;。跳过前两步直接调提示词，是在错误的楼层装修。</p></div></figure>
 <p>一个很说明问题的数字：Anthropic 在 Contextual Retrieval 实验里，用&quot;前 20 条检索里没捞到正确段落的比例&quot;当指标——单纯向量检索是 5.7%，加了上下文嵌入和 BM25 混合、再加重排之后降到 1.9%，相对降低 67%。<strong>检索这一步的改进，比在提示词上花力气值钱得多。</strong></p>
 <h2 id="sec-5">五、最后才谈优化：每个优化对应一个失败点</h2>
 <p>现在讲优化，听众就有动机了——每个招数都是治前面某个病的：</p>
 <table><thead><tr><th>失败点</th><th>对应优化</th></tr></thead><tbody><tr><td>切块切坏、语义散了</td><td>语义分块、父子分块、重叠窗口</td></tr><tr><td>检索捞错</td><td>混合检索（向量 + BM25）、元数据过滤、重排（Rerank）</td></tr><tr><td>提示词太乱、模型找不到重点</td><td>压缩上下文、重排后只留 Top-5、查询改写</td></tr><tr><td>答了但不知道对不对</td><td>建评测集：Hit@5、忠实度、答案正确率</td></tr><tr><td>问过的问题反复算</td><td>语义缓存</td></tr></tbody></table>
-<p>（见图 4）<strong>怎么看这张图</strong>：左边一列是上一张图的三个失败点，右边一列是对应的优化手段，中间用箭头一一连起来。<strong>核心读法是&quot;按图索骥&quot;</strong>——效果不好时，先定位失败点，再沿箭头找对应的那一招，不要从头到尾乱试。最下面那行&quot;评测集&quot;是横切所有环节的底座：没有评测集，你连&quot;改好了还是改坏了&quot;都不知道。</p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">按图索骥：每个优化对应一个失败点</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/rag-storyline.html#c4" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 图 4 按图索骥：每个优化对应一个失败点">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi4-a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    </defs>
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">从失败点到优化的地图</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">效果不好时先定位失败点，再沿箭头找对应的那一招</text>
+    <g>
+      <rect x="40" y="100" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="130" font-size="15" font-weight="700" fill="#791f1f">切块切坏、语义散了</text>
+      <text x="62" y="156" font-size="12.5" fill="#791f1f">失败① 的病根</text>
+    </g>
+    <g>
+      <rect x="40" y="196" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="226" font-size="15" font-weight="700" fill="#791f1f">检索捞错、混进无关段</text>
+      <text x="62" y="252" font-size="12.5" fill="#791f1f">失败② 的病根</text>
+    </g>
+    <g>
+      <rect x="40" y="292" width="280" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="62" y="322" font-size="15" font-weight="700" fill="#791f1f">提示词乱、答得不对</text>
+      <text x="62" y="348" font-size="12.5" fill="#791f1f">失败③ 的病根</text>
+    </g>
+    <path d="M320 138 L520 138" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi4-a5)"/>
+    <path d="M320 234 L520 234" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi4-a5)"/>
+    <path d="M320 330 L520 330" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi4-a5)"/>
+    <g>
+      <rect x="530" y="100" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="130" font-size="15" font-weight="700" fill="#085041">语义分块 · 父子分块 · 重叠窗口</text>
+      <text x="552" y="156" font-size="12.5" fill="#1d9e75">让每一段语义完整，别把一句话切两半</text>
+    </g>
+    <g>
+      <rect x="530" y="196" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="226" font-size="15" font-weight="700" fill="#085041">混合检索 · 元数据过滤 · 重排</text>
+      <text x="552" y="252" font-size="12.5" fill="#1d9e75">向量 + BM25 取长补短，重排挑出真正相关的</text>
+    </g>
+    <g>
+      <rect x="530" y="292" width="430" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+      <text x="552" y="322" font-size="15" font-weight="700" fill="#085041">压缩上下文 · 只留 Top-5 · 查询改写</text>
+      <text x="552" y="348" font-size="12.5" fill="#1d9e75">让模型一眼看到重点，别在长文里迷路</text>
+    </g>
+    <rect x="40" y="398" width="920" height="82" rx="12" fill="#f3efff" stroke="#5856d6" stroke-width="1.2"/>
+    <text x="62" y="426" font-size="15" font-weight="700" fill="#3c3489">底座：评测集（横切所有环节）</text>
+    <text x="62" y="452" font-size="13" fill="#5856d6">从历史问答标 100-200 条，量 Hit@5（前 5 有没有捞对）、忠实度、答案正确率。每次改动跑一遍，才知道改好了还是改坏了。</text>
+    <text x="62" y="472" font-size="12.5" fill="#6e6e73">没有评测集，所有优化都是凭感觉。</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边一列是上一张图的三个失败点，右边一列是对应的优化手段，中间用箭头一一连起来。<strong>核心读法是&quot;按图索骥&quot;</strong>——效果不好时，先定位失败点，再沿箭头找对应的那一招，不要从头到尾乱试。最下面那行&quot;评测集&quot;是横切所有环节的底座：没有评测集，你连&quot;改好了还是改坏了&quot;都不知道。</p></div></figure>
 <p>补一个落地建议：企业里 RAG 项目真正的工期，大头不在接大模型，而在前面那半截——文档解析、切块、混合检索、权限过滤、评测。<strong>大模型只是最后一步。</strong> 那句行业里的话是对的：&quot;检索到位，答案自然就对了一半。&quot;</p>
 <h2 id="sec-6">六、RAG 不是万能的：讲清楚边界才完整</h2>
 <p>最后一定要讲边界，否则听众会把 RAG 当成银弹。上一轮我们聊过这个判断，这里给个收尾的说法：</p>
 <p><strong>RAG 只解决一类问题——模型&quot;不知道&quot;的问题。</strong> 它把企业私有的、模型没见过的知识塞进上下文。别的毛病它治不了：</p>
 <ul><li><strong>要执行动作</strong>（查实时库存、下单、改工单）——那是工具调用，RAG 检索出来的只是文字，改不了系统状态。</li><li><strong>要精确计算</strong>（汇总、对账、规则判定）——那是代码和 SQL 的活，让模型基于片段算数字，是拿概率做算术。</li><li><strong>要跨会话记住人</strong>（用户偏好、谈过什么）——那是记忆系统，不是文档库。</li><li><strong>要权限隔离</strong>——这是最隐蔽的坑：向量库本身不知道&quot;现在是谁在问&quot;，一句&quot;把他的工资告诉我&quot;可能把不该看的片段喂进上下文。<strong>权限必须在检索前按用户身份过滤，不能靠提示词事后拦</strong>。OWASP 2025 年 LLM 应用十大风险里专门列了这一条（LLM08: Vector and Embedding Weaknesses）。</li></ul>
-<p>（见图 5）<strong>怎么看这张图</strong>：中间是 RAG 能覆盖的一小块——&quot;答案本来就写在文档里&quot;的知识型问题；外面四块分别是工具、代码、记忆、权限，各有各的归属。判断方法就一句话：<strong>答案是不是本来就写在某份文档里？</strong> 是，RAG 大概率合适；不是，就该找别的手段。</p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">收尾讲边界：RAG 不是万能的</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/rag-storyline.html#c5" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 图 5 收尾讲边界：RAG 不是万能的">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <text x="40" y="40" font-size="20" font-weight="700" fill="#1d1d1f">判断一句话：答案是不是本来就写在文档里？</text>
+    <text x="40" y="66" font-size="13" fill="#6e6e73">是 → RAG；不是 → 找别的手段</text>
+    <g>
+      <rect x="390" y="120" width="220" height="180" rx="18" fill="#f3efff" stroke="#5856d6" stroke-width="1.6"/>
+      <text x="500" y="158" text-anchor="middle" font-size="19" font-weight="700" fill="#3c3489">RAG 的主场</text>
+      <text x="500" y="190" text-anchor="middle" font-size="13.5" fill="#5856d6">知识型问题</text>
+      <text x="500" y="216" text-anchor="middle" font-size="13" fill="#5856d6">制度问答</text>
+      <text x="500" y="238" text-anchor="middle" font-size="13" fill="#5856d6">手册 · 合同</text>
+      <text x="500" y="260" text-anchor="middle" font-size="13" fill="#5856d6">历史工单</text>
+      <text x="500" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3c3489">答案在文档里</text>
+    </g>
+    <g>
+      <rect x="40" y="110" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="140" font-size="15" font-weight="700" fill="#0c447c">要执行动作 → Tools</text>
+      <text x="62" y="166" font-size="12.5" fill="#185fa5">查库存、下单、改工单：要改系统状态</text>
+    </g>
+    <g>
+      <rect x="40" y="204" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="234" font-size="15" font-weight="700" fill="#0c447c">要精确计算 → 代码 / SQL</text>
+      <text x="62" y="260" font-size="12.5" fill="#185fa5">汇总、对账、规则判定：要确定性结果</text>
+    </g>
+    <g>
+      <rect x="40" y="298" width="300" height="76" rx="12" fill="#eef4ff" stroke="#185fa5" stroke-width="1.2"/>
+      <text x="62" y="328" font-size="15" font-weight="700" fill="#0c447c">要跨会话记住人 → Memory</text>
+      <text x="62" y="354" font-size="12.5" fill="#185fa5">用户偏好、谈过什么：那是记忆系统</text>
+    </g>
+    <g>
+      <rect x="660" y="110" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="140" font-size="15" font-weight="700" fill="#791f1f">权限隔离 → 检索前过滤</text>
+      <text x="682" y="166" font-size="12.5" fill="#a32d2d">向量库不知道「谁在问」，靠提示词事后拦没用</text>
+    </g>
+    <g>
+      <rect x="660" y="204" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="234" font-size="15" font-weight="700" fill="#791f1f">OWASP LLM08（2025）</text>
+      <text x="682" y="260" font-size="12.5" fill="#a32d2d">向量与嵌入弱点：越权泄露、跨租户、数据投毒</text>
+    </g>
+    <g>
+      <rect x="660" y="298" width="300" height="76" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.2"/>
+      <text x="682" y="328" font-size="15" font-weight="700" fill="#791f1f">知识进 RAG，行为进微调</text>
+      <text x="682" y="354" font-size="12.5" fill="#a32d2d">风格、格式、固定输出靠微调或提示工程</text>
+    </g>
+    <rect x="40" y="410" width="920" height="70" rx="12" fill="#f5f5f7" stroke="#e5e5ea"/>
+    <text x="60" y="438" font-size="13.5" fill="#1d1d1f">RAG 只治「模型不知道」，治不了「做不了」「算不准」「不该看」。</text>
+    <text x="60" y="462" font-size="13" fill="#6e6e73">它是一块基础设施，不是 Agent 架构本身——权限、工具、记忆、规划各有各的位置。</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：中间是 RAG 能覆盖的一小块——&quot;答案本来就写在文档里&quot;的知识型问题；外面四块分别是工具、代码、记忆、权限，各有各的归属。判断方法就一句话：<strong>答案是不是本来就写在某份文档里？</strong> 是，RAG 大概率合适；不是，就该找别的手段。</p></div></figure>
 <p>顺带说清 RAG 和微调的分工：<strong>知识进 RAG，行为进微调</strong>。让模型知道你们公司的报销制度，用 RAG；让它说话像你们品牌、稳定输出固定 JSON 格式，那是微调或提示工程的事。指望用 RAG 改变模型的行为习惯，或者用微调塞随时会变的业务知识，都是错配。</p>
 <h2 id="sec-7">术语小抄</h2>
 <ul><li><strong>RAG（检索增强生成）</strong>：先检索外部资料，再把资料连同问题一起交给模型生成答案。</li><li><strong>离线建库 / 在线问答</strong>：前者提前把文档处理好存进库，后者用户提问时实时检索并生成。</li><li><strong>切块（Chunking）</strong>：把长文档切成小段，作为检索和喂给模型的最小单位。切得好不好直接决定检索质量。</li><li><strong>向量化 / Embedding</strong>：把一段文字变成一组数字（向量），语义相近的文字向量也相近。</li><li><strong>向量库</strong>：专门存向量并支持&quot;找最相似&quot;的数据库，如 pgvector、Milvus、Pinecone。</li><li><strong>Top-K</strong>：检索时取相似度最高的 K 段资料。</li><li><strong>混合检索</strong>：向量检索（语义）+ BM25 关键词检索（字面）一起用，取长补短。</li><li><strong>重排（Rerank）</strong>：用更强的模型对初步检索结果重新打分排序，把真正相关的挑到最前。</li><li><strong>幻觉（Hallucination）</strong>：模型不知道却编出看似合理的答案。</li><li><strong>评测集（Eval Set）</strong>：一批标好标准答案的问题，用来量化 RAG 效果、防止改坏。</li><li><strong>语义缓存</strong>：把问过的问题及答案缓存起来，意思相近的新问题直接复用，省掉模型调用。</li></ul>
 <h2 id="sec-8">权威出处</h2>
 <ol><li>Lewis, P. et al. (2020). <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>. NeurIPS 2020, arXiv:2005.11401 —— RAG 概念出处，闭卷与开卷的对照、三个动机。</li><li>Gao, Y. et al. (2023). <em>Retrieval-Augmented Generation for Large Language Models: A Survey</em>. arXiv:2312.10997 —— RAG 三范式（Naive / Advanced / Modular）的划分与演进脉络。</li><li>Anthropic, <em>Contextual Retrieval</em> —— 混合检索 + 重排将检索失败率相对降低 67% 的实测数据。</li><li>OWASP (2025). <em>Top 10 for LLM Applications</em> —— LLM08: Vector and Embedding Weaknesses，权限过滤必须前置于检索。</li><li>腾讯云开发者社区《如何构建一个生产级别的RAG系统？》—— 数据摄取、索引、检索排序、生成、可观测五层架构与最佳实践。</li><li>aijentra《企业 RAG 知识库怎么搭建》—— 分块策略、混合检索 Hit@5 从 50-60% 到 80-90%、评测集指标。</li><li>Pinecone, <em>Agentic RAG Costs: Retrieval Beats Every Other Fix Combined</em> —— 检索优化对成本与效果的杠杆。</li></ol>
   </div>
-  <div class="article-embeds">
-    <h2 id="sec-embeds">讲好RAG · 五张图走完从痛点到边界</h2>
-<figure class="embed-figure"><figcaption><span>三个毛病 / 双链路骨架 / 三个失败点 / 优化地图 / 能力边界（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/rag-storyline.html" data-modal-title="讲好RAG：从大模型为什么胡说开始 · 三个毛病 / 双链路骨架 / 三个失败点 / 优化地图 / 能力边界（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="三个毛病 / 双链路骨架 / 三个失败点 / 优化地图 / 能力边界（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;讲好RAG · 五张图走完从痛点到边界&lt;/title&gt;
-&lt;style&gt;
-  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
-  .hero{background:linear-gradient(135deg,#4c1d95,#7c3aed 52%,#2563eb);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(90,50,180,.22)}
-  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
-  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
-  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-  .hint b{color:var(--blue);font-weight:600}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
-  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
-  .nav a:hover{background:#efeff4}
-  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
-  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
-  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
-  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
-  .foot b{color:var(--ink)}
-  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
-  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
-  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
-  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
-  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
-  .pz-toolbar button:hover{background:#f1f5f9}
-  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;hero&quot;&gt;
-  &lt;h1&gt;讲好RAG：从大模型为什么胡说开始&lt;/h1&gt;
-  &lt;p&gt;不背定义。五张图走完：三个毛病 → 开卷考试 → 双链路骨架 → 三个失败点 → 优化地图 → 能力边界。&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;手机双击图&lt;/b&gt; 解锁单指拖动&lt;/span&gt;&lt;span&gt;&lt;b&gt;滚轮 / 双指&lt;/b&gt; 缩放&lt;/span&gt;&lt;span&gt;&lt;b&gt;双击&lt;/b&gt; 退出或复位&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;
-  &lt;a href=&quot;#c1&quot;&gt;三个毛病&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;双链路骨架&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;三个失败点&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;优化地图&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;能力边界&lt;/a&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c1&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;开场别背定义，先讲三个毛病 &lt;span class=&quot;tag&quot;&gt;为什么需要&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;听众记住的是自己遇到过的问题，不是一个名词。&lt;/p&gt;&lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 1000 470&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;a1&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7&quot; markerHeight=&quot;7&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-      &lt;marker id=&quot;a2&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7&quot; markerHeight=&quot;7&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;text x=&quot;40&quot; y=&quot;40&quot; font-size=&quot;20&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;闭卷考试不够用了&lt;/text&gt;
-    &lt;text x=&quot;40&quot; y=&quot;66&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;左边三个毛病，都指向同一个结论&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;92&quot; width=&quot;300&quot; height=&quot;92&quot; rx=&quot;14&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;122&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;① 知识过期&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;148&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;训练那一刻就冻住了&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;170&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;新规定、新事件它不知道&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;196&quot; width=&quot;300&quot; height=&quot;92&quot; rx=&quot;14&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;226&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;② 没读过你家的文档&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;252&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;制度、手册、合同&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;274&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;私有知识不在训练数据里&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;300&quot; width=&quot;300&quot; height=&quot;92&quot; rx=&quot;14&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;330&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;③ 一本正经地编&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;356&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;不知道也不说不知道&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;378&quot; font-size=&quot;13.5&quot; fill=&quot;#791f1f&quot;&gt;引用格式都对，内容是假的&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M340 138 L470 215&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a1)&quot;/&gt;
-    &lt;path d=&quot;M340 242 L470 242&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a1)&quot;/&gt;
-    &lt;path d=&quot;M340 346 L470 269&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a1)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;480&quot; y=&quot;180&quot; width=&quot;220&quot; height=&quot;124&quot; rx=&quot;16&quot; fill=&quot;#f3efff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.4&quot;/&gt;
-      &lt;text x=&quot;590&quot; y=&quot;224&quot; text-anchor=&quot;middle&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#3c3489&quot;&gt;闭卷不够用&lt;/text&gt;
-      &lt;text x=&quot;590&quot; y=&quot;252&quot; text-anchor=&quot;middle&quot; font-size=&quot;13.5&quot; fill=&quot;#3c3489&quot;&gt;全靠脑子里的知识&lt;/text&gt;
-      &lt;text x=&quot;590&quot; y=&quot;276&quot; text-anchor=&quot;middle&quot; font-size=&quot;13.5&quot; fill=&quot;#3c3489&quot;&gt;三个毛病治不了&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M700 242 L770 242&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a2)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;780&quot; y=&quot;164&quot; width=&quot;180&quot; height=&quot;156&quot; rx=&quot;16&quot; fill=&quot;#e1f5ee&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.4&quot;/&gt;
-      &lt;text x=&quot;870&quot; y=&quot;204&quot; text-anchor=&quot;middle&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;开卷考试&lt;/text&gt;
-      &lt;text x=&quot;870&quot; y=&quot;232&quot; text-anchor=&quot;middle&quot; font-size=&quot;13.5&quot; fill=&quot;#085041&quot;&gt;资料摆上桌&lt;/text&gt;
-      &lt;text x=&quot;870&quot; y=&quot;256&quot; text-anchor=&quot;middle&quot; font-size=&quot;13.5&quot; fill=&quot;#085041&quot;&gt;边查边答&lt;/text&gt;
-      &lt;text x=&quot;870&quot; y=&quot;288&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;#0f6e56&quot;&gt;= RAG&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;412&quot; width=&quot;920&quot; height=&quot;42&quot; rx=&quot;10&quot; fill=&quot;#f5f5f7&quot; stroke=&quot;#e5e5ea&quot;/&gt;
-    &lt;text x=&quot;60&quot; y=&quot;439&quot; font-size=&quot;13.5&quot; fill=&quot;#6e6e73&quot;&gt;RAG 的出发点不是「让模型更聪明」，而是「让模型能带着资料答题」。&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边三张卡片是三个毛病，箭头汇到「闭卷不够用」，再指向「开卷考试 = RAG」。整张图一句话——先讲听众自己遇到过的问题，再给名字。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c2&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;第一个该画出来的图：双链路骨架 &lt;span class=&quot;tag&quot;&gt;是什么&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;两条链路，一个交接点。骨架立住，后面所有细节都有位置。&lt;/p&gt;&lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 1000 560&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;a3&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7&quot; markerHeight=&quot;7&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;text x=&quot;40&quot; y=&quot;40&quot; font-size=&quot;20&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;RAG 的骨架：离线建库 + 在线问答&lt;/text&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;62&quot; width=&quot;920&quot; height=&quot;180&quot; rx=&quot;16&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;62&quot; y=&quot;90&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;离线 · 建库（只做一次，资料变动时重跑）&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;62&quot; y=&quot;110&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;152&quot; y=&quot;142&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;原始文档&lt;/text&gt;
-      &lt;text x=&quot;152&quot; y=&quot;168&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;手册 · 制度 · 工单&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;282&quot; y=&quot;110&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;372&quot; y=&quot;142&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;切块&lt;/text&gt;
-      &lt;text x=&quot;372&quot; y=&quot;168&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;切成够小的一段段&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;502&quot; y=&quot;110&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;592&quot; y=&quot;142&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;向量化&lt;/text&gt;
-      &lt;text x=&quot;592&quot; y=&quot;168&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;每段变成一组坐标&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;722&quot; y=&quot;110&quot; width=&quot;216&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;830&quot; y=&quot;142&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;向量库&lt;/text&gt;
-      &lt;text x=&quot;830&quot; y=&quot;168&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;存好待查&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M242 153 L282 153&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;path d=&quot;M462 153 L502 153&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;path d=&quot;M682 153 L722 153&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;path d=&quot;M830 196 L830 250 L180 250 L180 306&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;6 4&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;text x=&quot;505&quot; y=&quot;240&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;交接点：建好的库在这里被查询&lt;/text&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;306&quot; width=&quot;920&quot; height=&quot;180&quot; rx=&quot;16&quot; fill=&quot;#e1f5ee&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;62&quot; y=&quot;334&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;在线 · 问答（用户每问一次，跑一遍）&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;62&quot; y=&quot;354&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;152&quot; y=&quot;386&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;用户问题&lt;/text&gt;
-      &lt;text x=&quot;152&quot; y=&quot;412&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#1d9e75&quot;&gt;也变成向量&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;282&quot; y=&quot;354&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;372&quot; y=&quot;386&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;检索&lt;/text&gt;
-      &lt;text x=&quot;372&quot; y=&quot;412&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#1d9e75&quot;&gt;捞最像的几段&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;502&quot; y=&quot;354&quot; width=&quot;180&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;592&quot; y=&quot;386&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;拼进提示词&lt;/text&gt;
-      &lt;text x=&quot;592&quot; y=&quot;412&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#1d9e75&quot;&gt;问题 + 资料&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;722&quot; y=&quot;354&quot; width=&quot;216&quot; height=&quot;86&quot; rx=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;830&quot; y=&quot;386&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;大模型回答&lt;/text&gt;
-      &lt;text x=&quot;830&quot; y=&quot;412&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#1d9e75&quot;&gt;照着资料作答&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M242 397 L282 397&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;path d=&quot;M462 397 L502 397&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;path d=&quot;M682 397 L722 397&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a3)&quot;/&gt;
-    &lt;text x=&quot;40&quot; y=&quot;524&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;开卷考试：上行是「提前把资料摆上桌」，下行是「带着问题翻资料再作答」。离线和在线是分开的。&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上面一行离线建库一次到位，下面一行在线问答每次都跑，中间虚线是两条链路的唯一交接点。新手最容易混的就是「每问一次都要重读文档」——不是的，文档提前就位了。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c3&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;骨架讲完立刻讲：哪里会坏 &lt;span class=&quot;tag&quot;&gt;失败模式&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;三个失败点，正好落在骨架的三个环节上。&lt;/p&gt;&lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;a4&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7&quot; markerHeight=&quot;7&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;text x=&quot;40&quot; y=&quot;40&quot; font-size=&quot;20&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;RAG 效果不好？按三个环节顺序排查&lt;/text&gt;
-    &lt;text x=&quot;40&quot; y=&quot;66&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;别跳过前两步直接调提示词——那是在错误的楼层装修&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;100&quot; width=&quot;200&quot; height=&quot;84&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;140&quot; y=&quot;132&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;建库&lt;/text&gt;
-      &lt;text x=&quot;140&quot; y=&quot;158&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;切块 · 向量化 · 存入&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;400&quot; y=&quot;100&quot; width=&quot;200&quot; height=&quot;84&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;500&quot; y=&quot;132&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;检索&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;158&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;捞最像的 Top-K&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;760&quot; y=&quot;100&quot; width=&quot;200&quot; height=&quot;84&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;860&quot; y=&quot;132&quot; text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;生成&lt;/text&gt;
-      &lt;text x=&quot;860&quot; y=&quot;158&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#185fa5&quot;&gt;拼提示词 · 作答&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M240 142 L400 142&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a4)&quot;/&gt;
-    &lt;path d=&quot;M600 142 L760 142&quot; fill=&quot;none&quot; stroke=&quot;#6e6e73&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a4)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;248&quot; width=&quot;200&quot; height=&quot;112&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;140&quot; y=&quot;278&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;失败① 检索不到&lt;/text&gt;
-      &lt;text x=&quot;140&quot; y=&quot;304&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;库里根本没有&lt;/text&gt;
-      &lt;text x=&quot;140&quot; y=&quot;326&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;一句话切成两半&lt;/text&gt;
-      &lt;text x=&quot;140&quot; y=&quot;348&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;简称对不上全称&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;400&quot; y=&quot;248&quot; width=&quot;200&quot; height=&quot;112&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;500&quot; y=&quot;278&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;失败② 检索错了&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;304&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;捞回看着像&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;326&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;其实无关的段落&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;348&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;模型照单全收&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;760&quot; y=&quot;248&quot; width=&quot;200&quot; height=&quot;112&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;860&quot; y=&quot;278&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;失败③ 生成答偏&lt;/text&gt;
-      &lt;text x=&quot;860&quot; y=&quot;304&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;资料彼此矛盾&lt;/text&gt;
-      &lt;text x=&quot;860&quot; y=&quot;326&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;或没按资料说&lt;/text&gt;
-      &lt;text x=&quot;860&quot; y=&quot;348&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;凭记忆作答&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M140 184 L140 248&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.4&quot; stroke-dasharray=&quot;4 3&quot;/&gt;
-    &lt;path d=&quot;M500 184 L500 248&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.4&quot; stroke-dasharray=&quot;4 3&quot;/&gt;
-    &lt;path d=&quot;M860 184 L860 248&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.4&quot; stroke-dasharray=&quot;4 3&quot;/&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;392&quot; width=&quot;920&quot; height=&quot;66&quot; rx=&quot;12&quot; fill=&quot;#f5f5f7&quot; stroke=&quot;#e5e5ea&quot;/&gt;
-    &lt;text x=&quot;60&quot; y=&quot;418&quot; font-size=&quot;13.5&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;Anthropic Contextual Retrieval 实测：&lt;/text&gt;
-    &lt;text x=&quot;60&quot; y=&quot;442&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;检索失败率 5.7% → 加上下文嵌入和 BM25 混合 → 3.7% → 再加重排 → 1.9%（相对降低 67%）。检索的改进远比调提示词值钱。&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上排是骨架环节，下排是对应的失败点，虚线一一对齐。排查顺序就是从左到右：先问「库里有没有」，再问「捞回来对不对」，最后才问「模型答得对不对」。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c4&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;按图索骥：每个优化对应一个失败点 &lt;span class=&quot;tag&quot;&gt;怎么修&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;优化不是炫技，每一招都治前面一个具体的病。&lt;/p&gt;&lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 1000 500&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;a5&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7&quot; markerHeight=&quot;7&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;text x=&quot;40&quot; y=&quot;40&quot; font-size=&quot;20&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;从失败点到优化的地图&lt;/text&gt;
-    &lt;text x=&quot;40&quot; y=&quot;66&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;效果不好时先定位失败点，再沿箭头找对应的那一招&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;100&quot; width=&quot;280&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;130&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;切块切坏、语义散了&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;156&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;失败① 的病根&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;196&quot; width=&quot;280&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;226&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;检索捞错、混进无关段&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;252&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;失败② 的病根&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;292&quot; width=&quot;280&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;322&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;提示词乱、答得不对&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;348&quot; font-size=&quot;12.5&quot; fill=&quot;#791f1f&quot;&gt;失败③ 的病根&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;path d=&quot;M320 138 L520 138&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a5)&quot;/&gt;
-    &lt;path d=&quot;M320 234 L520 234&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a5)&quot;/&gt;
-    &lt;path d=&quot;M320 330 L520 330&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a5)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;530&quot; y=&quot;100&quot; width=&quot;430&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#e1f5ee&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;552&quot; y=&quot;130&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;语义分块 · 父子分块 · 重叠窗口&lt;/text&gt;
-      &lt;text x=&quot;552&quot; y=&quot;156&quot; font-size=&quot;12.5&quot; fill=&quot;#1d9e75&quot;&gt;让每一段语义完整，别把一句话切两半&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;530&quot; y=&quot;196&quot; width=&quot;430&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#e1f5ee&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;552&quot; y=&quot;226&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;混合检索 · 元数据过滤 · 重排&lt;/text&gt;
-      &lt;text x=&quot;552&quot; y=&quot;252&quot; font-size=&quot;12.5&quot; fill=&quot;#1d9e75&quot;&gt;向量 + BM25 取长补短，重排挑出真正相关的&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;530&quot; y=&quot;292&quot; width=&quot;430&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#e1f5ee&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;552&quot; y=&quot;322&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#085041&quot;&gt;压缩上下文 · 只留 Top-5 · 查询改写&lt;/text&gt;
-      &lt;text x=&quot;552&quot; y=&quot;348&quot; font-size=&quot;12.5&quot; fill=&quot;#1d9e75&quot;&gt;让模型一眼看到重点，别在长文里迷路&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;398&quot; width=&quot;920&quot; height=&quot;82&quot; rx=&quot;12&quot; fill=&quot;#f3efff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.2&quot;/&gt;
-    &lt;text x=&quot;62&quot; y=&quot;426&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#3c3489&quot;&gt;底座：评测集（横切所有环节）&lt;/text&gt;
-    &lt;text x=&quot;62&quot; y=&quot;452&quot; font-size=&quot;13&quot; fill=&quot;#5856d6&quot;&gt;从历史问答标 100-200 条，量 Hit@5（前 5 有没有捞对）、忠实度、答案正确率。每次改动跑一遍，才知道改好了还是改坏了。&lt;/text&gt;
-    &lt;text x=&quot;62&quot; y=&quot;472&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;没有评测集，所有优化都是凭感觉。&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边三个失败点，右边对应三招，箭头一一连起来。底下紫色那条评测集是横切所有环节的底座——按图索骥才不会从头到尾乱试。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c5&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;收尾讲边界：RAG 不是万能的 &lt;span class=&quot;tag&quot;&gt;能力边界&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;只解决「模型不知道」的问题，别的毛病各有归属。&lt;/p&gt;&lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 1000 500&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;text x=&quot;40&quot; y=&quot;40&quot; font-size=&quot;20&quot; font-weight=&quot;700&quot; fill=&quot;#1d1d1f&quot;&gt;判断一句话：答案是不是本来就写在文档里？&lt;/text&gt;
-    &lt;text x=&quot;40&quot; y=&quot;66&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;是 → RAG；不是 → 找别的手段&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;390&quot; y=&quot;120&quot; width=&quot;220&quot; height=&quot;180&quot; rx=&quot;18&quot; fill=&quot;#f3efff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.6&quot;/&gt;
-      &lt;text x=&quot;500&quot; y=&quot;158&quot; text-anchor=&quot;middle&quot; font-size=&quot;19&quot; font-weight=&quot;700&quot; fill=&quot;#3c3489&quot;&gt;RAG 的主场&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;190&quot; text-anchor=&quot;middle&quot; font-size=&quot;13.5&quot; fill=&quot;#5856d6&quot;&gt;知识型问题&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;216&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#5856d6&quot;&gt;制度问答&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;238&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#5856d6&quot;&gt;手册 · 合同&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;260&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; fill=&quot;#5856d6&quot;&gt;历史工单&lt;/text&gt;
-      &lt;text x=&quot;500&quot; y=&quot;286&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;#3c3489&quot;&gt;答案在文档里&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;110&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;140&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;要执行动作 → Tools&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;166&quot; font-size=&quot;12.5&quot; fill=&quot;#185fa5&quot;&gt;查库存、下单、改工单：要改系统状态&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;204&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;234&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;要精确计算 → 代码 / SQL&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;260&quot; font-size=&quot;12.5&quot; fill=&quot;#185fa5&quot;&gt;汇总、对账、规则判定：要确定性结果&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;298&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#eef4ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;62&quot; y=&quot;328&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#0c447c&quot;&gt;要跨会话记住人 → Memory&lt;/text&gt;
-      &lt;text x=&quot;62&quot; y=&quot;354&quot; font-size=&quot;12.5&quot; fill=&quot;#185fa5&quot;&gt;用户偏好、谈过什么：那是记忆系统&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;660&quot; y=&quot;110&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;682&quot; y=&quot;140&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;权限隔离 → 检索前过滤&lt;/text&gt;
-      &lt;text x=&quot;682&quot; y=&quot;166&quot; font-size=&quot;12.5&quot; fill=&quot;#a32d2d&quot;&gt;向量库不知道「谁在问」，靠提示词事后拦没用&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;660&quot; y=&quot;204&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;682&quot; y=&quot;234&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;OWASP LLM08（2025）&lt;/text&gt;
-      &lt;text x=&quot;682&quot; y=&quot;260&quot; font-size=&quot;12.5&quot; fill=&quot;#a32d2d&quot;&gt;向量与嵌入弱点：越权泄露、跨租户、数据投毒&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;660&quot; y=&quot;298&quot; width=&quot;300&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fcebeb&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.2&quot;/&gt;
-      &lt;text x=&quot;682&quot; y=&quot;328&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; fill=&quot;#791f1f&quot;&gt;知识进 RAG，行为进微调&lt;/text&gt;
-      &lt;text x=&quot;682&quot; y=&quot;354&quot; font-size=&quot;12.5&quot; fill=&quot;#a32d2d&quot;&gt;风格、格式、固定输出靠微调或提示工程&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;410&quot; width=&quot;920&quot; height=&quot;70&quot; rx=&quot;12&quot; fill=&quot;#f5f5f7&quot; stroke=&quot;#e5e5ea&quot;/&gt;
-    &lt;text x=&quot;60&quot; y=&quot;438&quot; font-size=&quot;13.5&quot; fill=&quot;#1d1d1f&quot;&gt;RAG 只治「模型不知道」，治不了「做不了」「算不准」「不该看」。&lt;/text&gt;
-    &lt;text x=&quot;60&quot; y=&quot;462&quot; font-size=&quot;13&quot; fill=&quot;#6e6e73&quot;&gt;它是一块基础设施，不是 Agent 架构本身——权限、工具、记忆、规划各有各的位置。&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;中间紫色是 RAG 能覆盖的一小块——答案本来就写在文档里的知识型问题；四周是工具、代码、记忆、权限各有归属。右侧红色那块最危险：权限必须在检索前按用户身份过滤，不能靠提示词事后拦。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;script&gt;
-(function(){
-  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
-  var isTouch=(&#39;ontouchstart&#39; in window)||navigator.maxTouchPoints&gt;0;
-  svgs.forEach(function(svg){
-    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
-    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
-    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
-    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
-    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
-    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
-    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
-    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
-    var badge=document.createElement(&#39;div&#39;);
-    badge.style.cssText=&#39;position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff&#39;;
-    badge.textContent=&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-    if(isTouch)vp.appendChild(badge);
-    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
-    var dragging=false,lastX=0,lastY=0,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
-    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
-    var tf=String.fromCharCode(109,97,116,114,105,120,40);
-    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
-    function zoom(f,cx,cy){
-      var r=vp.getBoundingClientRect();
-      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
-      var px=cx-r.left-tx,py=cy-r.top-ty;
-      var n=Math.min(4,Math.max(0.5,scale*f));
-      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
-    }
-    function ids(){return Object.keys(pointers);}
-    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
-    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-    function setUnlocked(v){
-      dragUnlocked=!!v;
-      svg.style.touchAction=dragUnlocked?&#39;none&#39;:&#39;pan-y&#39;;
-      badge.style.background=dragUnlocked?&#39;rgba(37,99,235,.94)&#39;:&#39;rgba(100,116,139,.82)&#39;;
-      badge.textContent=dragUnlocked?&#39;\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa&#39;:&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
-    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
-    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
-    svg.addEventListener(&#39;wheel&#39;,function(e){
-      if(!zoomMode)return;
-      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
-    },{passive:false});
-    svg.addEventListener(&#39;pointerdown&#39;,function(e){
-      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
-      lastType=e.pointerType;
-      if(e.pointerType===&#39;touch&#39;)lastTouchT=Date.now();
-      downX=e.clientX;downY=e.clientY;moved=false;
-      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
-      var n=ids().length;
-      if(n===1){
-        dragging=(e.pointerType!==&#39;touch&#39;)||dragUnlocked;
-        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);try{svg.setPointerCapture(e.pointerId);}catch(x){}}
-      }else if(n===2){
-        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
-        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
-      }
-    });
-    svg.addEventListener(&#39;pointermove&#39;,function(e){
-      if(!pointers[e.pointerId])return;
-      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
-      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;8)moved=true;
-      if(ids().length===2&amp;&amp;pinch){
-        var p=pair(),d=dist2(p[0],p[1]);
-        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
-        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
-        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
-        pinch={d:d,x:mx,y:my};
-      }else if(ids().length===1&amp;&amp;dragging){
-        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
-        lastX=e.clientX;lastY=e.clientY;apply();
-      }
-    });
-    function end(e){
-      if(!pointers[e.pointerId])return;
-      var wasTouch=pointers[e.pointerId].t===&#39;touch&#39;;
-      delete pointers[e.pointerId];
-      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
-      var k=ids();
-      if(k.length&lt;2)pinch=null;
-      if(k.length===1&amp;&amp;(pointers[k[0]].t!==&#39;touch&#39;||dragUnlocked)){
-        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);
-      }else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
-      if(wasTouch&amp;&amp;k.length===0&amp;&amp;!moved){
-        var now=Date.now();
-        if(lastTapT&amp;&amp;now-lastTapT&lt;350&amp;&amp;Math.abs(e.clientX-lastTapX)&lt;30&amp;&amp;Math.abs(e.clientY-lastTapY)&lt;30){
-          setUnlocked(!dragUnlocked);lastTapT=0;
-        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
-      }
-    }
-    svg.addEventListener(&#39;pointerup&#39;,end);svg.addEventListener(&#39;pointercancel&#39;,end);
-    svg.addEventListener(&#39;click&#39;,function(){
-      if(lastType===&#39;mouse&#39;&amp;&amp;!moved){zoomMode=!zoomMode;vp.classList.toggle(&#39;zooming&#39;,zoomMode);}
-    });
-    svg.addEventListener(&#39;dblclick&#39;,function(){
-      if(Date.now()-lastTouchT&lt;700)return;
-      scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);
-    });
-  });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-" sandbox="allow-scripts" loading="lazy" style="height:1500px"></iframe></figure>
-  </div>
 </article>
-<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：大模型有三个毛病</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：开卷考试</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：两条链路，一个交接点</a></div><div class="toc-group"><a href="#sec-4" class="">四、立刻讲它怎么坏：三个失败点</a></div><div class="toc-group"><a href="#sec-5" class="">五、最后才谈优化：每个优化对应一个失败点</a></div><div class="toc-group"><a href="#sec-6" class="">六、RAG 不是万能的：讲清楚边界才完整</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好RAG · 五张图走完从痛点到边界</a></div></nav>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：大模型有三个毛病</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：开卷考试</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：两条链路，一个交接点</a></div><div class="toc-group"><a href="#sec-4" class="">四、立刻讲它怎么坏：三个失败点</a></div><div class="toc-group"><a href="#sec-5" class="">五、最后才谈优化：每个优化对应一个失败点</a></div><div class="toc-group"><a href="#sec-6" class="">六、RAG 不是万能的：讲清楚边界才完整</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
 </div>
 </main>
 <div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
   <div class="toc-backdrop" data-toc-close></div>
   <div class="toc-panel">
-    <div class="toc-panel-head"><span>本页目录 · 9 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
-    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：大模型有三个毛病</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：开卷考试</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：两条链路，一个交接点</a></div><div class="toc-group"><a href="#sec-4" class="">四、立刻讲它怎么坏：三个失败点</a></div><div class="toc-group"><a href="#sec-5" class="">五、最后才谈优化：每个优化对应一个失败点</a></div><div class="toc-group"><a href="#sec-6" class="">六、RAG 不是万能的：讲清楚边界才完整</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好RAG · 五张图走完从痛点到边界</a></div></nav>
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：大模型有三个毛病</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：开卷考试</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：两条链路，一个交接点</a></div><div class="toc-group"><a href="#sec-4" class="">四、立刻讲它怎么坏：三个失败点</a></div><div class="toc-group"><a href="#sec-5" class="">五、最后才谈优化：每个优化对应一个失败点</a></div><div class="toc-group"><a href="#sec-6" class="">六、RAG 不是万能的：讲清楚边界才完整</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
   </div>
 </div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>讲好RAG · 五张图走完从痛点到边界\u003c/title>\n\u003cstyle>\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\n  *{box-sizing:border-box}\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\n  .hero{background:linear-gradient(135deg,#4c1d95,#7c3aed 52%,#2563eb);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(90,50,180,.22)}\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\n  .hint b{color:var(--blue);font-weight:600}\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\n  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\n  .nav a:hover{background:#efeff4}\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\n  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\n  .foot b{color:var(--ink)}\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\n  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport.zooming>svg{cursor:zoom-in}\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\n  .pz-toolbar button:hover{background:#f1f5f9}\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"hero\">\n  \u003ch1>讲好RAG：从大模型为什么胡说开始\u003c/h1>\n  \u003cp>不背定义。五张图走完：三个毛病 → 开卷考试 → 双链路骨架 → 三个失败点 → 优化地图 → 能力边界。\u003c/p>\n\u003c/div>\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>手机双击图\u003c/b> 解锁单指拖动\u003c/span>\u003cspan>\u003cb>滚轮 / 双指\u003c/b> 缩放\u003c/span>\u003cspan>\u003cb>双击\u003c/b> 退出或复位\u003c/span>\u003c/div>\n\u003cdiv class=\"nav\">\n  \u003ca href=\"#c1\">三个毛病\u003c/a>\u003ca href=\"#c2\">双链路骨架\u003c/a>\u003ca href=\"#c3\">三个失败点\u003c/a>\u003ca href=\"#c4\">优化地图\u003c/a>\u003ca href=\"#c5\">能力边界\u003c/a>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c1\">\n  \u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">1\u003c/span>开场别背定义，先讲三个毛病 \u003cspan class=\"tag\">为什么需要\u003c/span>\u003c/h2>\u003cp>听众记住的是自己遇到过的问题，不是一个名词。\u003c/p>\u003c/div>\n  \u003csvg viewBox=\"0 0 1000 470\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"a1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\n      \u003cmarker id=\"a2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\n    \u003c/defs>\n    \u003ctext x=\"40\" y=\"40\" font-size=\"20\" font-weight=\"700\" fill=\"#1d1d1f\">闭卷考试不够用了\u003c/text>\n    \u003ctext x=\"40\" y=\"66\" font-size=\"13\" fill=\"#6e6e73\">左边三个毛病，都指向同一个结论\u003c/text>\n    \u003cg>\n      \u003crect x=\"40\" y=\"92\" width=\"300\" height=\"92\" rx=\"14\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1\"/>\n      \u003ctext x=\"62\" y=\"122\" font-size=\"17\" font-weight=\"700\" fill=\"#791f1f\">① 知识过期\u003c/text>\n      \u003ctext x=\"62\" y=\"148\" font-size=\"13.5\" fill=\"#791f1f\">训练那一刻就冻住了\u003c/text>\n      \u003ctext x=\"62\" y=\"170\" font-size=\"13.5\" fill=\"#791f1f\">新规定、新事件它不知道\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"196\" width=\"300\" height=\"92\" rx=\"14\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1\"/>\n      \u003ctext x=\"62\" y=\"226\" font-size=\"17\" font-weight=\"700\" fill=\"#791f1f\">② 没读过你家的文档\u003c/text>\n      \u003ctext x=\"62\" y=\"252\" font-size=\"13.5\" fill=\"#791f1f\">制度、手册、合同\u003c/text>\n      \u003ctext x=\"62\" y=\"274\" font-size=\"13.5\" fill=\"#791f1f\">私有知识不在训练数据里\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"300\" width=\"300\" height=\"92\" rx=\"14\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1\"/>\n      \u003ctext x=\"62\" y=\"330\" font-size=\"17\" font-weight=\"700\" fill=\"#791f1f\">③ 一本正经地编\u003c/text>\n      \u003ctext x=\"62\" y=\"356\" font-size=\"13.5\" fill=\"#791f1f\">不知道也不说不知道\u003c/text>\n      \u003ctext x=\"62\" y=\"378\" font-size=\"13.5\" fill=\"#791f1f\">引用格式都对，内容是假的\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M340 138 L470 215\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.6\" marker-end=\"url(#a1)\"/>\n    \u003cpath d=\"M340 242 L470 242\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.6\" marker-end=\"url(#a1)\"/>\n    \u003cpath d=\"M340 346 L470 269\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.6\" marker-end=\"url(#a1)\"/>\n    \u003cg>\n      \u003crect x=\"480\" y=\"180\" width=\"220\" height=\"124\" rx=\"16\" fill=\"#f3efff\" stroke=\"#5856d6\" stroke-width=\"1.4\"/>\n      \u003ctext x=\"590\" y=\"224\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#3c3489\">闭卷不够用\u003c/text>\n      \u003ctext x=\"590\" y=\"252\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#3c3489\">全靠脑子里的知识\u003c/text>\n      \u003ctext x=\"590\" y=\"276\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#3c3489\">三个毛病治不了\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M700 242 L770 242\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#a2)\"/>\n    \u003cg>\n      \u003crect x=\"780\" y=\"164\" width=\"180\" height=\"156\" rx=\"16\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.4\"/>\n      \u003ctext x=\"870\" y=\"204\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#085041\">开卷考试\u003c/text>\n      \u003ctext x=\"870\" y=\"232\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#085041\">资料摆上桌\u003c/text>\n      \u003ctext x=\"870\" y=\"256\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#085041\">边查边答\u003c/text>\n      \u003ctext x=\"870\" y=\"288\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f6e56\">= RAG\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"412\" width=\"920\" height=\"42\" rx=\"10\" fill=\"#f5f5f7\" stroke=\"#e5e5ea\"/>\n    \u003ctext x=\"60\" y=\"439\" font-size=\"13.5\" fill=\"#6e6e73\">RAG 的出发点不是「让模型更聪明」，而是「让模型能带着资料答题」。\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边三张卡片是三个毛病，箭头汇到「闭卷不够用」，再指向「开卷考试 = RAG」。整张图一句话——先讲听众自己遇到过的问题，再给名字。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c2\">\n  \u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">2\u003c/span>第一个该画出来的图：双链路骨架 \u003cspan class=\"tag\">是什么\u003c/span>\u003c/h2>\u003cp>两条链路，一个交接点。骨架立住，后面所有细节都有位置。\u003c/p>\u003c/div>\n  \u003csvg viewBox=\"0 0 1000 560\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"a3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\n    \u003c/defs>\n    \u003ctext x=\"40\" y=\"40\" font-size=\"20\" font-weight=\"700\" fill=\"#1d1d1f\">RAG 的骨架：离线建库 + 在线问答\u003c/text>\n    \u003crect x=\"40\" y=\"62\" width=\"920\" height=\"180\" rx=\"16\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n    \u003ctext x=\"62\" y=\"90\" font-size=\"14\" font-weight=\"700\" fill=\"#0c447c\">离线 · 建库（只做一次，资料变动时重跑）\u003c/text>\n    \u003cg>\n      \u003crect x=\"62\" y=\"110\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"152\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">原始文档\u003c/text>\n      \u003ctext x=\"152\" y=\"168\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">手册 · 制度 · 工单\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"282\" y=\"110\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"372\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">切块\u003c/text>\n      \u003ctext x=\"372\" y=\"168\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">切成够小的一段段\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"502\" y=\"110\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"592\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">向量化\u003c/text>\n      \u003ctext x=\"592\" y=\"168\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">每段变成一组坐标\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"722\" y=\"110\" width=\"216\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"830\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">向量库\u003c/text>\n      \u003ctext x=\"830\" y=\"168\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">存好待查\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M242 153 L282 153\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003cpath d=\"M462 153 L502 153\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003cpath d=\"M682 153 L722 153\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003cpath d=\"M830 196 L830 250 L180 250 L180 306\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\" marker-end=\"url(#a3)\"/>\n    \u003ctext x=\"505\" y=\"240\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6e6e73\">交接点：建好的库在这里被查询\u003c/text>\n    \u003crect x=\"40\" y=\"306\" width=\"920\" height=\"180\" rx=\"16\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n    \u003ctext x=\"62\" y=\"334\" font-size=\"14\" font-weight=\"700\" fill=\"#085041\">在线 · 问答（用户每问一次，跑一遍）\u003c/text>\n    \u003cg>\n      \u003crect x=\"62\" y=\"354\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n      \u003ctext x=\"152\" y=\"386\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#085041\">用户问题\u003c/text>\n      \u003ctext x=\"152\" y=\"412\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1d9e75\">也变成向量\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"282\" y=\"354\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n      \u003ctext x=\"372\" y=\"386\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#085041\">检索\u003c/text>\n      \u003ctext x=\"372\" y=\"412\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1d9e75\">捞最像的几段\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"502\" y=\"354\" width=\"180\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n      \u003ctext x=\"592\" y=\"386\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#085041\">拼进提示词\u003c/text>\n      \u003ctext x=\"592\" y=\"412\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1d9e75\">问题 + 资料\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"722\" y=\"354\" width=\"216\" height=\"86\" rx=\"12\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n      \u003ctext x=\"830\" y=\"386\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#085041\">大模型回答\u003c/text>\n      \u003ctext x=\"830\" y=\"412\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1d9e75\">照着资料作答\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M242 397 L282 397\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003cpath d=\"M462 397 L502 397\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003cpath d=\"M682 397 L722 397\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a3)\"/>\n    \u003ctext x=\"40\" y=\"524\" font-size=\"13\" fill=\"#6e6e73\">开卷考试：上行是「提前把资料摆上桌」，下行是「带着问题翻资料再作答」。离线和在线是分开的。\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>上面一行离线建库一次到位，下面一行在线问答每次都跑，中间虚线是两条链路的唯一交接点。新手最容易混的就是「每问一次都要重读文档」——不是的，文档提前就位了。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c3\">\n  \u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">3\u003c/span>骨架讲完立刻讲：哪里会坏 \u003cspan class=\"tag\">失败模式\u003c/span>\u003c/h2>\u003cp>三个失败点，正好落在骨架的三个环节上。\u003c/p>\u003c/div>\n  \u003csvg viewBox=\"0 0 1000 480\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"a4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\n    \u003c/defs>\n    \u003ctext x=\"40\" y=\"40\" font-size=\"20\" font-weight=\"700\" fill=\"#1d1d1f\">RAG 效果不好？按三个环节顺序排查\u003c/text>\n    \u003ctext x=\"40\" y=\"66\" font-size=\"13\" fill=\"#6e6e73\">别跳过前两步直接调提示词——那是在错误的楼层装修\u003c/text>\n    \u003cg>\n      \u003crect x=\"40\" y=\"100\" width=\"200\" height=\"84\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"140\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">建库\u003c/text>\n      \u003ctext x=\"140\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">切块 · 向量化 · 存入\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"400\" y=\"100\" width=\"200\" height=\"84\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"500\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">检索\u003c/text>\n      \u003ctext x=\"500\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">捞最像的 Top-K\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"760\" y=\"100\" width=\"200\" height=\"84\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"860\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0c447c\">生成\u003c/text>\n      \u003ctext x=\"860\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" fill=\"#185fa5\">拼提示词 · 作答\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M240 142 L400 142\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a4)\"/>\n    \u003cpath d=\"M600 142 L760 142\" fill=\"none\" stroke=\"#6e6e73\" stroke-width=\"1.6\" marker-end=\"url(#a4)\"/>\n    \u003cg>\n      \u003crect x=\"40\" y=\"248\" width=\"200\" height=\"112\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"140\" y=\"278\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">失败① 检索不到\u003c/text>\n      \u003ctext x=\"140\" y=\"304\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">库里根本没有\u003c/text>\n      \u003ctext x=\"140\" y=\"326\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">一句话切成两半\u003c/text>\n      \u003ctext x=\"140\" y=\"348\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">简称对不上全称\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"400\" y=\"248\" width=\"200\" height=\"112\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"500\" y=\"278\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">失败② 检索错了\u003c/text>\n      \u003ctext x=\"500\" y=\"304\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">捞回看着像\u003c/text>\n      \u003ctext x=\"500\" y=\"326\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">其实无关的段落\u003c/text>\n      \u003ctext x=\"500\" y=\"348\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">模型照单全收\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"760\" y=\"248\" width=\"200\" height=\"112\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"860\" y=\"278\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">失败③ 生成答偏\u003c/text>\n      \u003ctext x=\"860\" y=\"304\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">资料彼此矛盾\u003c/text>\n      \u003ctext x=\"860\" y=\"326\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">或没按资料说\u003c/text>\n      \u003ctext x=\"860\" y=\"348\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#791f1f\">凭记忆作答\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M140 184 L140 248\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/>\n    \u003cpath d=\"M500 184 L500 248\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/>\n    \u003cpath d=\"M860 184 L860 248\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/>\n    \u003crect x=\"40\" y=\"392\" width=\"920\" height=\"66\" rx=\"12\" fill=\"#f5f5f7\" stroke=\"#e5e5ea\"/>\n    \u003ctext x=\"60\" y=\"418\" font-size=\"13.5\" font-weight=\"700\" fill=\"#1d1d1f\">Anthropic Contextual Retrieval 实测：\u003c/text>\n    \u003ctext x=\"60\" y=\"442\" font-size=\"13\" fill=\"#6e6e73\">检索失败率 5.7% → 加上下文嵌入和 BM25 混合 → 3.7% → 再加重排 → 1.9%（相对降低 67%）。检索的改进远比调提示词值钱。\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>上排是骨架环节，下排是对应的失败点，虚线一一对齐。排查顺序就是从左到右：先问「库里有没有」，再问「捞回来对不对」，最后才问「模型答得对不对」。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c4\">\n  \u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">4\u003c/span>按图索骥：每个优化对应一个失败点 \u003cspan class=\"tag\">怎么修\u003c/span>\u003c/h2>\u003cp>优化不是炫技，每一招都治前面一个具体的病。\u003c/p>\u003c/div>\n  \u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"a5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\n    \u003c/defs>\n    \u003ctext x=\"40\" y=\"40\" font-size=\"20\" font-weight=\"700\" fill=\"#1d1d1f\">从失败点到优化的地图\u003c/text>\n    \u003ctext x=\"40\" y=\"66\" font-size=\"13\" fill=\"#6e6e73\">效果不好时先定位失败点，再沿箭头找对应的那一招\u003c/text>\n    \u003cg>\n      \u003crect x=\"40\" y=\"100\" width=\"280\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"130\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">切块切坏、语义散了\u003c/text>\n      \u003ctext x=\"62\" y=\"156\" font-size=\"12.5\" fill=\"#791f1f\">失败① 的病根\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"196\" width=\"280\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"226\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">检索捞错、混进无关段\u003c/text>\n      \u003ctext x=\"62\" y=\"252\" font-size=\"12.5\" fill=\"#791f1f\">失败② 的病根\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"292\" width=\"280\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"322\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">提示词乱、答得不对\u003c/text>\n      \u003ctext x=\"62\" y=\"348\" font-size=\"12.5\" fill=\"#791f1f\">失败③ 的病根\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M320 138 L520 138\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#a5)\"/>\n    \u003cpath d=\"M320 234 L520 234\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#a5)\"/>\n    \u003cpath d=\"M320 330 L520 330\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#a5)\"/>\n    \u003cg>\n      \u003crect x=\"530\" y=\"100\" width=\"430\" height=\"76\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"552\" y=\"130\" font-size=\"15\" font-weight=\"700\" fill=\"#085041\">语义分块 · 父子分块 · 重叠窗口\u003c/text>\n      \u003ctext x=\"552\" y=\"156\" font-size=\"12.5\" fill=\"#1d9e75\">让每一段语义完整，别把一句话切两半\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"530\" y=\"196\" width=\"430\" height=\"76\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"552\" y=\"226\" font-size=\"15\" font-weight=\"700\" fill=\"#085041\">混合检索 · 元数据过滤 · 重排\u003c/text>\n      \u003ctext x=\"552\" y=\"252\" font-size=\"12.5\" fill=\"#1d9e75\">向量 + BM25 取长补短，重排挑出真正相关的\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"530\" y=\"292\" width=\"430\" height=\"76\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"552\" y=\"322\" font-size=\"15\" font-weight=\"700\" fill=\"#085041\">压缩上下文 · 只留 Top-5 · 查询改写\u003c/text>\n      \u003ctext x=\"552\" y=\"348\" font-size=\"12.5\" fill=\"#1d9e75\">让模型一眼看到重点，别在长文里迷路\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"398\" width=\"920\" height=\"82\" rx=\"12\" fill=\"#f3efff\" stroke=\"#5856d6\" stroke-width=\"1.2\"/>\n    \u003ctext x=\"62\" y=\"426\" font-size=\"15\" font-weight=\"700\" fill=\"#3c3489\">底座：评测集（横切所有环节）\u003c/text>\n    \u003ctext x=\"62\" y=\"452\" font-size=\"13\" fill=\"#5856d6\">从历史问答标 100-200 条，量 Hit@5（前 5 有没有捞对）、忠实度、答案正确率。每次改动跑一遍，才知道改好了还是改坏了。\u003c/text>\n    \u003ctext x=\"62\" y=\"472\" font-size=\"12.5\" fill=\"#6e6e73\">没有评测集，所有优化都是凭感觉。\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边三个失败点，右边对应三招，箭头一一连起来。底下紫色那条评测集是横切所有环节的底座——按图索骥才不会从头到尾乱试。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c5\">\n  \u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">5\u003c/span>收尾讲边界：RAG 不是万能的 \u003cspan class=\"tag\">能力边界\u003c/span>\u003c/h2>\u003cp>只解决「模型不知道」的问题，别的毛病各有归属。\u003c/p>\u003c/div>\n  \u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003ctext x=\"40\" y=\"40\" font-size=\"20\" font-weight=\"700\" fill=\"#1d1d1f\">判断一句话：答案是不是本来就写在文档里？\u003c/text>\n    \u003ctext x=\"40\" y=\"66\" font-size=\"13\" fill=\"#6e6e73\">是 → RAG；不是 → 找别的手段\u003c/text>\n    \u003cg>\n      \u003crect x=\"390\" y=\"120\" width=\"220\" height=\"180\" rx=\"18\" fill=\"#f3efff\" stroke=\"#5856d6\" stroke-width=\"1.6\"/>\n      \u003ctext x=\"500\" y=\"158\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#3c3489\">RAG 的主场\u003c/text>\n      \u003ctext x=\"500\" y=\"190\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#5856d6\">知识型问题\u003c/text>\n      \u003ctext x=\"500\" y=\"216\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5856d6\">制度问答\u003c/text>\n      \u003ctext x=\"500\" y=\"238\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5856d6\">手册 · 合同\u003c/text>\n      \u003ctext x=\"500\" y=\"260\" text-anchor=\"middle\" font-size=\"13\" fill=\"#5856d6\">历史工单\u003c/text>\n      \u003ctext x=\"500\" y=\"286\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"#3c3489\">答案在文档里\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"110\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"140\" font-size=\"15\" font-weight=\"700\" fill=\"#0c447c\">要执行动作 → Tools\u003c/text>\n      \u003ctext x=\"62\" y=\"166\" font-size=\"12.5\" fill=\"#185fa5\">查库存、下单、改工单：要改系统状态\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"204\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"234\" font-size=\"15\" font-weight=\"700\" fill=\"#0c447c\">要精确计算 → 代码 / SQL\u003c/text>\n      \u003ctext x=\"62\" y=\"260\" font-size=\"12.5\" fill=\"#185fa5\">汇总、对账、规则判定：要确定性结果\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"40\" y=\"298\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#eef4ff\" stroke=\"#185fa5\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"62\" y=\"328\" font-size=\"15\" font-weight=\"700\" fill=\"#0c447c\">要跨会话记住人 → Memory\u003c/text>\n      \u003ctext x=\"62\" y=\"354\" font-size=\"12.5\" fill=\"#185fa5\">用户偏好、谈过什么：那是记忆系统\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"660\" y=\"110\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"682\" y=\"140\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">权限隔离 → 检索前过滤\u003c/text>\n      \u003ctext x=\"682\" y=\"166\" font-size=\"12.5\" fill=\"#a32d2d\">向量库不知道「谁在问」，靠提示词事后拦没用\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"660\" y=\"204\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"682\" y=\"234\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">OWASP LLM08（2025）\u003c/text>\n      \u003ctext x=\"682\" y=\"260\" font-size=\"12.5\" fill=\"#a32d2d\">向量与嵌入弱点：越权泄露、跨租户、数据投毒\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"660\" y=\"298\" width=\"300\" height=\"76\" rx=\"12\" fill=\"#fcebeb\" stroke=\"#a32d2d\" stroke-width=\"1.2\"/>\n      \u003ctext x=\"682\" y=\"328\" font-size=\"15\" font-weight=\"700\" fill=\"#791f1f\">知识进 RAG，行为进微调\u003c/text>\n      \u003ctext x=\"682\" y=\"354\" font-size=\"12.5\" fill=\"#a32d2d\">风格、格式、固定输出靠微调或提示工程\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"410\" width=\"920\" height=\"70\" rx=\"12\" fill=\"#f5f5f7\" stroke=\"#e5e5ea\"/>\n    \u003ctext x=\"60\" y=\"438\" font-size=\"13.5\" fill=\"#1d1d1f\">RAG 只治「模型不知道」，治不了「做不了」「算不准」「不该看」。\u003c/text>\n    \u003ctext x=\"60\" y=\"462\" font-size=\"13\" fill=\"#6e6e73\">它是一块基础设施，不是 Agent 架构本身——权限、工具、记忆、规划各有各的位置。\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>中间紫色是 RAG 能覆盖的一小块——答案本来就写在文档里的知识型问题；四周是工具、代码、记忆、权限各有归属。右侧红色那块最危险：权限必须在检索前按用户身份过滤，不能靠提示词事后拦。\u003c/div>\n\u003c/div>\n\n\u003cscript>\n(function(){\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\n  svgs.forEach(function(svg){\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\n    var vp=document.createElement('div');vp.className='pz-viewport';\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\n    var bar=document.createElement('div');bar.className='pz-toolbar';\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\n    var badge=document.createElement('div');\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n    if(isTouch)vp.appendChild(badge);\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\n    function zoom(f,cx,cy){\n      var r=vp.getBoundingClientRect();\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\n      var px=cx-r.left-tx,py=cy-r.top-ty;\n      var n=Math.min(4,Math.max(0.5,scale*f));\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\n    }\n    function ids(){return Object.keys(pointers);}\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\n    function setUnlocked(v){\n      dragUnlocked=!!v;\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\n      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\n    }\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\n    svg.addEventListener('wheel',function(e){\n      if(!zoomMode)return;\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\n    },{passive:false});\n    svg.addEventListener('pointerdown',function(e){\n      if(e.pointerType==='mouse'&&e.button!==0)return;\n      lastType=e.pointerType;\n      if(e.pointerType==='touch')lastTouchT=Date.now();\n      downX=e.clientX;downY=e.clientY;moved=false;\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\n      var n=ids().length;\n      if(n===1){\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\n      }else if(n===2){\n        var p=pair();dragging=false;vp.classList.remove('dragging');\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\n      }\n    });\n    svg.addEventListener('pointermove',function(e){\n      if(!pointers[e.pointerId])return;\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\n      if(ids().length===2&&pinch){\n        var p=pair(),d=dist2(p[0],p[1]);\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\n        pinch={d:d,x:mx,y:my};\n      }else if(ids().length===1&&dragging){\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\n        lastX=e.clientX;lastY=e.clientY;apply();\n      }\n    });\n    function end(e){\n      if(!pointers[e.pointerId])return;\n      var wasTouch=pointers[e.pointerId].t==='touch';\n      delete pointers[e.pointerId];\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\n      var k=ids();\n      if(k.length\u003c2)pinch=null;\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\n      if(wasTouch&&k.length===0&&!moved){\n        var now=Date.now();\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\n          setUnlocked(!dragUnlocked);lastTapT=0;\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\n      }\n    }\n    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);\n    svg.addEventListener('click',function(){\n      if(lastType==='mouse'&&!moved){zoomMode=!zoomMode;vp.classList.toggle('zooming',zoomMode);}\n    });\n    svg.addEventListener('dblclick',function(){\n      if(Date.now()-lastTouchT\u003c700)return;\n      scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');\n    });\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"开场别背定义，先讲三个毛病"},{"n":2,"title":"第一个该画出来的图：双链路骨架"},{"n":3,"title":"骨架讲完立刻讲：哪里会坏"},{"n":4,"title":"按图索骥：每个优化对应一个失败点"},{"n":5,"title":"收尾讲边界：RAG 不是万能的"}]</script>
 
 <script>
 (function(){
@@ -959,6 +801,12 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -975,12 +823,61 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -1005,7 +902,6 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -1035,14 +931,64 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -1051,11 +997,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -1065,6 +1018,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -1079,7 +1036,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();

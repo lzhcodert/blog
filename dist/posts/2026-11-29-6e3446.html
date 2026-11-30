@@ -195,6 +195,21 @@ a{color:inherit}
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -254,6 +269,15 @@ a{color:inherit}
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -274,6 +298,9 @@ a{color:inherit}
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }
 
 /* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
@@ -385,7 +412,69 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>反过来，harness 缺一样东西：<strong>判断力</strong>。它能跑循环、能记日志、能挂工具，但它不知道下一步该干什么——那得问模型。所以这层关系可以写成一条等式：<strong>模型 + harness = agent</strong>。少了任何一半都不成立：只有模型，是个会说话但动不了的脑袋；只有 harness，是一条空转的生产线。</p>
 <p>这里有个细节容易漏掉：<strong>模型也在这份清单里</strong>。这不是笔误——接哪个模型、怎么调它、超时重试几轮，本身就是 harness 管的事。所以在实现上，模型适配器是个插件，模型是<strong>插进插槽</strong>的，不是被壳包住的核。</p>
 <p>还有一条边界要划清：<strong>环境不属于 harness</strong>。沙箱归 harness 管，但你的仓库、你的机器、你的数据库归环境。这条线决定了一件事：harness 换得掉，环境里的东西换不掉。所以跨模型、跨 harness 迁移真正疼的地方，从来不在 harness 那一层。</p>
-<p>（见图 1）<strong>怎么看这张图</strong>：左中右三栏。左边模型只有一个出口「token」，下面列着它的三个缺：看不见、动不了、记不住。中间 harness 竖着四块——模型适配器（接哪个模型、怎么调）、工具与沙箱（说动手就真动手）、会话日志（每一步都记下来）、Agent 循环（下一步该问谁）。右边环境是你的仓库、命令、网络。重点看两条线：模型往右只送 token，harness 对外动手、对内把结果回填。<strong>回填这条线是关键</strong>：模型没有记忆，它「记得」的东西，是每次请求被重新拼上去的。图里只画了与三个缺直接相关的四块，存储和 UI 省掉了。</p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">先把三样东西分开：模型、harness、环境</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/harness-storyline.html#c1" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 图 1 先把三样东西分开：模型、harness、环境">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模型、harness与环境三层职责及其信息流">
+<defs>
+<marker id="fi1-ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="fi1-ar1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#0f6e56" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">模型有判断力，harness 有手和记事本</text>
+
+<text x="145" y="76" font-size="13" font-weight="600" fill="#a16207" text-anchor="middle">马 · 出力的那半</text>
+<text x="495" y="76" font-size="13" font-weight="600" fill="#0f6e56" text-anchor="middle">马具 · 传导的那半</text>
+<text x="860" y="76" font-size="13" font-weight="600" fill="#5f5e5a" text-anchor="middle">车 · 要去的方向</text>
+
+<rect x="30" y="90" width="230" height="300" rx="14" fill="#fffaf0" stroke="#eab676" stroke-width="1.5"/>
+<text x="145" y="128" font-size="18" font-weight="600" fill="#8a4b0f" text-anchor="middle">模型</text>
+<text x="145" y="156" font-size="12.5" fill="#a16207" text-anchor="middle">判断力在这里</text>
+<text x="145" y="196" font-size="13" fill="#7c2d12" text-anchor="middle">看不见</text>
+<text x="145" y="222" font-size="11.5" fill="#a16207" text-anchor="middle">不知道你的文件写着什么</text>
+<text x="145" y="258" font-size="13" fill="#7c2d12" text-anchor="middle">动不了</text>
+<text x="145" y="284" font-size="11.5" fill="#a16207" text-anchor="middle">碰不到键盘，跑不了命令</text>
+<text x="145" y="320" font-size="13" fill="#7c2d12" text-anchor="middle">记不住</text>
+<text x="145" y="346" font-size="11.5" fill="#a16207" text-anchor="middle">每次调用都是新的一次</text>
+<text x="145" y="376" font-size="12" fill="#8a4b0f" text-anchor="middle">它的全部输出：token</text>
+
+<rect x="320" y="80" width="350" height="330" rx="18" fill="#f2fbf8" stroke="#5dcaa5" stroke-width="1.5"/>
+<text x="495" y="112" font-size="18" font-weight="600" fill="#0f6e56" text-anchor="middle">harness</text>
+
+<rect x="340" y="128" width="310" height="56" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="358" y="152" font-size="13.5" font-weight="600" fill="#0f6e56">模型适配器</text>
+<text x="358" y="172" font-size="11.5" fill="#1d9e75">接哪个模型、怎么调、超时重试几轮</text>
+
+<rect x="340" y="194" width="310" height="56" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="358" y="218" font-size="13.5" font-weight="600" fill="#0f6e56">工具与沙箱</text>
+<text x="358" y="238" font-size="11.5" fill="#1d9e75">说动手就真动手，动在受限的地方</text>
+
+<rect x="340" y="260" width="310" height="56" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="358" y="284" font-size="13.5" font-weight="600" fill="#0f6e56">会话日志</text>
+<text x="358" y="304" font-size="11.5" fill="#1d9e75">每一步都记下来，下一轮重新拼给它</text>
+
+<rect x="340" y="326" width="310" height="56" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="358" y="350" font-size="13.5" font-weight="600" fill="#0f6e56">Agent 循环</text>
+<text x="358" y="370" font-size="11.5" fill="#1d9e75">下一步该问谁、跑到什么时候算完</text>
+
+<rect x="750" y="90" width="220" height="300" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.5"/>
+<text x="860" y="128" font-size="18" font-weight="600" fill="#444441" text-anchor="middle">环境</text>
+<text x="860" y="172" font-size="12.5" fill="#5f5e5a" text-anchor="middle">你的仓库</text>
+<text x="860" y="198" font-size="12.5" fill="#5f5e5a" text-anchor="middle">命令与网络</text>
+<text x="860" y="224" font-size="12.5" fill="#5f5e5a" text-anchor="middle">报错与日志</text>
+<text x="860" y="250" font-size="12.5" fill="#5f5e5a" text-anchor="middle">数据库与 API</text>
+<text x="860" y="330" font-size="11.5" fill="#888780" text-anchor="middle">harness 换得掉</text>
+<text x="860" y="352" font-size="11.5" fill="#888780" text-anchor="middle">环境换不掉</text>
+
+<path d="M262 180 L316 180" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#fi1-ar1)"/>
+<text x="289" y="170" font-size="11.5" fill="#5f5e5a" text-anchor="middle">token</text>
+<path d="M316 300 L262 300" fill="none" stroke="#0f6e56" stroke-width="2" marker-end="url(#fi1-ar1g)"/>
+<text x="289" y="292" font-size="11.5" font-weight="600" fill="#0f6e56" text-anchor="middle">回填</text>
+
+<path d="M672 160 L746 160" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#fi1-ar1)"/>
+<text x="709" y="150" font-size="11.5" fill="#5f5e5a" text-anchor="middle">动手</text>
+<path d="M746 250 L672 250" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#fi1-ar1)"/>
+<text x="709" y="242" font-size="11.5" fill="#5f5e5a" text-anchor="middle">结果</text>
+
+<text x="24" y="432" font-size="13" font-weight="600" fill="#1d1d1f">模型 + harness = agent：一个是会想但动不了，一个是能动手但不做判断</text>
+<text x="24" y="458" font-size="12.5" fill="#6e6e73">模型适配器本身是插件——所以模型是「插进插槽」的，不是被壳包住的核</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左中右三栏。左边模型只有一个出口「token」，下面列着它的三个缺：看不见、动不了、记不住。中间 harness 竖着四块——模型适配器（接哪个模型、怎么调）、工具与沙箱（说动手就真动手）、会话日志（每一步都记下来）、Agent 循环（下一步该问谁）。右边环境是你的仓库、命令、网络。重点看两条线：模型往右只送 token，harness 对外动手、对内把结果回填。<strong>回填这条线是关键</strong>：模型没有记忆，它「记得」的东西，是每次请求被重新拼上去的。图里只画了与三个缺直接相关的四块，存储和 UI 省掉了。</p></div></figure>
 <h2 id="sec-2">二、大多数 harness 的形状：一个内核，外面一圈钩子</h2>
 <p>如果你去看主流的 agent 框架，形状高度一致：中间一个内核，外面一圈扩展点。</p>
 <p>内核算三件事：<strong>主循环怎么转</strong>（什么时候继续、什么时候停）、<strong>上下文怎么拼</strong>（系统提示、历史、工具结果按什么顺序塞进去）、<strong>工具怎么调</strong>（串行还是并行、失败重试几次）。这三件事通常写死在代码里。</p>
@@ -393,7 +482,76 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>想改「每一轮到底怎么拼上下文」，或者「工具失败以后重试几次、什么条件下放弃」，你会发现钩子不够用，只能改内核源码。改完就欠了一笔债：上游一升级，你得把补丁重新打一遍。这就是 fork 的代价，也是这类框架最真实的边界。</p>
 <p>这不是设计失误，是权衡。内核稳定换来三样东西：升级不炸、行为可预测、出问题知道该找谁。对绝大多数团队来说，这笔交易划得来。</p>
 <p>但在有些场景里，它不划算。举个具体的：内部合规要求「任何写操作类工具调用，必须先落审批，审批没过不许执行」。这个要求不是加个工具能解决的——它要插在主循环的「决定」和「动手」之间。在内核写死的框架里，你只能进内核加一个 if，加完就分叉了。</p>
-<p>（见图 2）<strong>怎么看这张图</strong>：左半是一个大方块标着「内核（写死在源码里）」，里面三行小字（主循环怎么转／上下文怎么拼／工具怎么调），四角伸出钩子，钩子上只能挂小插件。左半那行红字才是真正的成本：想改「每轮怎么拼上下文」→ 只能进内核加 if。右半没有大方块，六个一样大的插件围成一圈，中间只剩一个小圆写着「Cordis：只管装配」。看那个尺寸对比就够了——<strong>左边内核占了大半张图，右边「内核」小到只剩一个协调者。</strong></p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">大多数 harness：一个内核，外面一圈钩子</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/harness-storyline.html#c2" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 图 2 大多数 harness：一个内核，外面一圈钩子">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="内核加扩展点的框架与无特权内核的对比">
+<defs><marker id="fi2-ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同样是插件化，两种骨架差在「内核有多大」</text>
+
+<rect x="20" y="62" width="460" height="400" rx="16" fill="#fff5f5" stroke="#fecaca" stroke-width="1.5"/>
+<text x="44" y="94" font-size="15" font-weight="600" fill="#7f1d1d">内核 + 扩展点</text>
+<text x="44" y="116" font-size="11.5" fill="#b91c1c">插件只能挂在预留的钩子上</text>
+
+<rect x="90" y="140" width="320" height="190" rx="12" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+<text x="250" y="168" font-size="14" font-weight="600" fill="#7f1d1d" text-anchor="middle">内核（写死在源码里）</text>
+<rect x="112" y="184" width="276" height="38" rx="7" fill="#fff" stroke="#f09595"/>
+<text x="250" y="209" font-size="13" fill="#7f1d1d" text-anchor="middle">主循环怎么转</text>
+<rect x="112" y="230" width="276" height="38" rx="7" fill="#fff" stroke="#f09595"/>
+<text x="250" y="255" font-size="13" fill="#7f1d1d" text-anchor="middle">上下文怎么拼</text>
+<rect x="112" y="276" width="276" height="38" rx="7" fill="#fff" stroke="#f09595"/>
+<text x="250" y="301" font-size="13" fill="#7f1d1d" text-anchor="middle">工具怎么调</text>
+
+<circle cx="62" cy="172" r="12" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="438" cy="172" r="12" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="62" cy="298" r="12" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="438" cy="298" r="12" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+<g stroke="#dc2626" stroke-width="1.2" fill="none">
+<path d="M74 172 L88 172"/><path d="M426 172 L412 172"/><path d="M74 298 L88 298"/><path d="M426 298 L412 298"/>
+</g>
+<text x="62" y="152" font-size="10.5" fill="#b91c1c" text-anchor="middle">钩子</text>
+<text x="438" y="152" font-size="10.5" fill="#b91c1c" text-anchor="middle">钩子</text>
+<text x="62" y="330" font-size="10.5" fill="#b91c1c" text-anchor="middle">钩子</text>
+<text x="438" y="330" font-size="10.5" fill="#b91c1c" text-anchor="middle">钩子</text>
+
+<text x="44" y="368" font-size="13" font-weight="600" fill="#991b1b">想改「每轮怎么拼上下文」→ 只能进内核加 if</text>
+<text x="44" y="392" font-size="13" font-weight="600" fill="#991b1b">加完就分叉：上游升级，补丁重打一遍</text>
+<text x="44" y="424" font-size="12.5" fill="#b91c1c">换来的是稳：升级不炸、行为可预测、出事知道找谁</text>
+<text x="44" y="446" font-size="12.5" fill="#b91c1c">代价是：能加零件，改不了传动方式</text>
+
+<rect x="520" y="62" width="460" height="400" rx="16" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+<text x="544" y="94" font-size="15" font-weight="600" fill="#14532d">无特权内核</text>
+<text x="544" y="116" font-size="11.5" fill="#15803d">每个零件一样大，谁也不特殊</text>
+
+<g stroke="#86efac" stroke-width="1.2" fill="none">
+<path d="M750 210 L870 272"/><path d="M750 210 L810 356"/><path d="M750 210 L690 356"/>
+<path d="M750 210 L630 272"/><path d="M750 210 L690 160"/><path d="M750 210 L810 160"/>
+</g>
+<circle cx="750" cy="210" r="46" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+<text x="750" y="204" font-size="12.5" font-weight="600" fill="#14532d" text-anchor="middle">Cordis</text>
+<text x="750" y="222" font-size="10.5" fill="#15803d" text-anchor="middle">只管装配</text>
+
+<circle cx="870" cy="272" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="870" y="268" font-size="12.5" fill="#0f6e56" text-anchor="middle">工具</text>
+<text x="870" y="285" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+<circle cx="810" cy="356" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="810" y="352" font-size="12.5" fill="#0f6e56" text-anchor="middle">循环</text>
+<text x="810" y="369" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+<circle cx="690" cy="356" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="690" y="352" font-size="12.5" fill="#0f6e56" text-anchor="middle">会话</text>
+<text x="690" y="369" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+<circle cx="630" cy="272" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="630" y="268" font-size="12.5" fill="#0f6e56" text-anchor="middle">模型</text>
+<text x="630" y="285" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+<circle cx="690" cy="160" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="690" y="156" font-size="12.5" fill="#0f6e56" text-anchor="middle">沙箱</text>
+<text x="690" y="173" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+<circle cx="810" cy="160" r="36" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="810" y="156" font-size="12.5" fill="#0f6e56" text-anchor="middle">UI</text>
+<text x="810" y="173" font-size="10.5" fill="#1d9e75" text-anchor="middle">插件</text>
+
+<text x="544" y="418" font-size="13" font-weight="600" fill="#14532d">没有需要打补丁的内核：谁都可以被换掉</text>
+<text x="544" y="442" font-size="12.5" fill="#15803d">换掉 agent-loop 那个包，别的包不用动</text>
+
+<text x="24" y="492" font-size="13" fill="#1d1d1f">左边内核占了大半张图，右边「内核」小到只剩一个协调者——这就是两种哲学的全部区别</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左半是一个大方块标着「内核（写死在源码里）」，里面三行小字（主循环怎么转／上下文怎么拼／工具怎么调），四角伸出钩子，钩子上只能挂小插件。左半那行红字才是真正的成本：想改「每轮怎么拼上下文」→ 只能进内核加 if。右半没有大方块，六个一样大的插件围成一圈，中间只剩一个小圆写着「Cordis：只管装配」。看那个尺寸对比就够了——<strong>左边内核占了大半张图，右边「内核」小到只剩一个协调者。</strong></p></div></figure>
 <h2 id="sec-3">三、DeepSeek 的答案：连内核都拆了</h2>
 <p>DeepSeek Harness 把这件事推到了极端。架构文档里有一句话：<strong>不存在需要打补丁的特权内核。</strong></p>
 <p>扩展现有框架的方式，是把插件挂到其他插件旁边；每一项注册都是副作用，会在插件卸载时撤销。底下那个叫 Cordis 的东西本身是个<strong>元框架</strong>——它不提供任何业务能力，只提供「怎么组装」。这句话拆开有三层，一层比一层狠。</p>
@@ -401,7 +559,67 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>第二层：插件之间靠服务名找，不靠 import。</strong> 上下文（ctx）是个容器，一个服务占一个 key。插件声明自己依赖什么（inject），框架等依赖就绪再启动它——<strong>启动顺序由依赖关系表达，不用人手写启动脚本</strong>。这一条看着平淡，其实决定了「换一个实现」的成本：调用方只认 key，不认具体是谁实现的。</p>
 <p><strong>第三层：注册是可撤回的。</strong> 这一层最容易被略过，但它才是「能热插拔」的前提。热插拔真正难的不是装上去，是<strong>摘干净</strong>：你注册了一个工具 schema、往系统提示里插了一段话、挂了一个事件监听，卸载时漏摘一样，框架就进入一种「看着正常、其实带着垃圾在跑」的状态。Cordis 的做法是把这些注册都做成可逆的副作用（<code>ctx.effect</code>），返回一个释放函数，卸载和重载时按预期撤销。</p>
 <p>再往下还有个概念值得说：<strong>能力接缝</strong>（capability seam）。它有三个角色——声明接口的服务定义、实现接口的服务提供方、使用它的消费方。文档里有一句把价值说透了：<strong>换一个提供方，整个产品的行为就跟着变。</strong> 举个具体的：文件系统和子进程两个提供方共享同一个执行世界，把它们一起指向远程沙箱，Bash、PTY、LSP 就跟着一起搬过去了，不需要给任何一个提供方打补丁。</p>
-<p>（见图 3）<strong>怎么看这张图</strong>：左边一棵挂载树，根是运行时，下面挂着模型适配器、工具注册表、Agent 循环、会话日志，每个节点旁边标着它占了 ctx 上哪个 key。右边两栏对照「装着」和「摘掉」：装着那栏，工具插件往三个地方注册了东西（工具 schema、提示词片段、事件监听）；摘掉那栏，三样同时消失、连箭头都变灰，而其他节点一根线都没动。看最下面那行字：<strong>摘不干净的热插拔，比不能热插拔更危险。</strong></p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">把内核也拆成插件：挂上去，摘干净</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/harness-storyline.html#c3" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 图 3 把内核也拆成插件：挂上去，摘干净">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="插件挂载树与装着摘掉两态对比">
+<defs><marker id="fi3-ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一棵插件树，每个节点占一个稳定的 key</text>
+
+<rect x="40" y="76" width="150" height="48" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+<text x="115" y="106" font-size="14" font-weight="600" fill="#14532d" text-anchor="middle">运行时</text>
+
+<path d="M190 100 L215 100 L215 176 L238 176" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<path d="M190 100 L215 100 L215 240 L238 240" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<path d="M190 100 L215 100 L215 304 L238 304" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<path d="M190 100 L215 100 L215 368 L238 368" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+<rect x="240" y="152" width="260" height="48" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="256" y="172" font-size="12.5" font-weight="600" fill="#0f6e56">模型适配器</text>
+<text x="256" y="190" font-size="11" fill="#1d9e75">ctx.llm</text>
+
+<rect x="240" y="216" width="260" height="48" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="256" y="236" font-size="12.5" font-weight="600" fill="#0f6e56">工具注册表</text>
+<text x="256" y="254" font-size="11" fill="#1d9e75">ctx.tools</text>
+
+<rect x="240" y="280" width="260" height="48" rx="9" fill="#e8f6f1" stroke="#0f6e56" stroke-width="1.5"/>
+<text x="256" y="300" font-size="12.5" font-weight="600" fill="#0f6e56">Agent 循环</text>
+<text x="256" y="318" font-size="11" fill="#1d9e75">ctx.agentLoop（默认驱动器）</text>
+
+<rect x="240" y="344" width="260" height="48" rx="9" fill="#fff" stroke="#1d9e75"/>
+<text x="256" y="364" font-size="12.5" font-weight="600" fill="#0f6e56">会话日志</text>
+<text x="256" y="382" font-size="11" fill="#1d9e75">ctx.sessions（append-only）</text>
+
+<text x="40" y="436" font-size="12.5" fill="#6e6e73">调用方只认 key，不认实现；</text>
+<text x="40" y="458" font-size="12.5" fill="#6e6e73">插件用 inject 声明依赖，启动顺序由依赖决定</text>
+
+<text x="560" y="76" font-size="13" font-weight="600" fill="#14532d">装着</text>
+<text x="790" y="76" font-size="13" font-weight="600" fill="#a32d2d">摘掉</text>
+
+<rect x="540" y="92" width="200" height="42" rx="8" fill="#fff" stroke="#22c55e" stroke-width="1.2"/>
+<text x="640" y="118" font-size="12.5" fill="#14532d" text-anchor="middle">工具 schema</text>
+<rect x="540" y="146" width="200" height="42" rx="8" fill="#fff" stroke="#22c55e" stroke-width="1.2"/>
+<text x="640" y="172" font-size="12.5" fill="#14532d" text-anchor="middle">提示词片段</text>
+<rect x="540" y="200" width="200" height="42" rx="8" fill="#fff" stroke="#22c55e" stroke-width="1.2"/>
+<text x="640" y="226" font-size="12.5" fill="#14532d" text-anchor="middle">事件监听</text>
+
+<rect x="790" y="92" width="200" height="42" rx="8" fill="#fff" stroke="#b4b2a9" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="890" y="118" font-size="12.5" fill="#888780" text-anchor="middle">已撤销</text>
+<rect x="790" y="146" width="200" height="42" rx="8" fill="#fff" stroke="#b4b2a9" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="890" y="172" font-size="12.5" fill="#888780" text-anchor="middle">已撤销</text>
+<rect x="790" y="200" width="200" height="42" rx="8" fill="#fff" stroke="#b4b2a9" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="890" y="226" font-size="12.5" fill="#888780" text-anchor="middle">已撤销</text>
+
+<path d="M744 113 L786 113" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#fi3-ar3)"/>
+<path d="M744 167 L786 167" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#fi3-ar3)"/>
+<path d="M744 221 L786 221" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#fi3-ar3)"/>
+
+<text x="540" y="286" font-size="12.5" font-weight="600" fill="#14532d">一次 ctx.effect() 注册，返回一个释放函数</text>
+<text x="540" y="308" font-size="12.5" fill="#6e6e73">卸载或重载时按序撤销，三样一起摘干净</text>
+<text x="540" y="340" font-size="12.5" fill="#6e6e73">树上的其他节点：一根线都没动</text>
+
+<rect x="536" y="366" width="450" height="52" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="556" y="398" font-size="13" font-weight="600" fill="#991b1b">摘不干净的热插拔，比不能热插拔更危险</text>
+
+<text x="24" y="500" font-size="13" fill="#1d1d1f">「默认驱动器」四个字是关键：默认，意味着可以不是它</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边一棵挂载树，根是运行时，下面挂着模型适配器、工具注册表、Agent 循环、会话日志，每个节点旁边标着它占了 ctx 上哪个 key。右边两栏对照「装着」和「摘掉」：装着那栏，工具插件往三个地方注册了东西（工具 schema、提示词片段、事件监听）；摘掉那栏，三样同时消失、连箭头都变灰，而其他节点一根线都没动。看最下面那行字：<strong>摘不干净的热插拔，比不能热插拔更危险。</strong></p></div></figure>
 <h2 id="sec-4">四、「模式」不是开关，是几份写好的组装清单</h2>
 <p>理解了「一切皆插件」，运行形态就不用背了。它不是一个开关切来切去，是几份组装清单，选哪份就叠哪份。</p>
 <p>官方管这个叫 <strong>profile</strong>：一份 profile 是存放在 Harness home 里的具名组装，列出自己叠哪几个组合包、装哪些树外插件、以及用户自己的 <code>cordis.patch.yml</code>。随发行版带五个模板：<code>web</code>、<code>headless</code>、<code>sdk</code>、<code>sdk-minimal</code>、<code>acp</code>。</p>
@@ -411,14 +629,106 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>那「模式」这个词还剩什么？多半是同一份 profile 换了展示方式。官方开发文档里 PTC 那条写得很直白：它「演示启用代码式工具展示，并运行同一个 headless profile」。同一个 profile，只是展示层不同——这反过来说明，模式不是另一套能力。</p>
 <p>顺着这条线，有个常见的归因错误值得提前说破：<strong>拿能力全开的形态去比两个模型，你测的其实是「模型 + 这圈插件」的组合，把成绩算在模型头上。</strong> 想比模型，就把 harness 剥到最薄；想比 harness，就把模型固定住。两样一起动，得到的数字什么也说明不了。</p>
 <p>至于「让模型写一段程序、中间结果在程序里流转」这类设计，动机跟前面几篇讲过的是同一个：多步工具调用的中间结果如果每一步都穿过模型上下文，token 会炸、延迟会叠。把编排从对话挪进代码，只让结论回到上下文。</p>
-<p>（见图 4）<strong>怎么看这张图</strong>：五行，每行一个随附 profile，右边那条色带是它叠上的层。看三件事：前四行同色，都从深色那块 dsh-base 起步，差别只在后面接了哪个 app 层；第五行单独一条，颜色和描边都不一样，它就是那个「不应用 dsh-base」的例外；最右那列不是功能表，是「这套组装跑起来长什么样」。<strong>图的结构本身就是结论：形态不是开关，是清单——换形态等于换一份叠加顺序。</strong></p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">「模式」不是开关，是几份组装清单</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/harness-storyline.html#c4" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 图 4 「模式」不是开关，是几份组装清单">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五个随附 profile 各自叠加的层，sdk-minimal 不应用 dsh-base">
+<text x="24" y="34" font-size="19" font-weight="600" fill="#1d1d1f">同一块底座，叠出五种形态</text>
+<text x="24" y="58" font-size="12.5" fill="#6e6e73">配置树以空根为起点：组合包 patch → profile patch → home patch → --patch</text>
+
+<text x="40" y="96" font-size="12" font-weight="600" fill="#8a8780">随附 profile</text>
+<text x="210" y="96" font-size="12" font-weight="600" fill="#8a8780">叠上去的层</text>
+<text x="640" y="96" font-size="12" font-weight="600" fill="#8a8780">跑起来是什么</text>
+
+<text x="40" y="146" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">web</text>
+<rect x="210" y="120" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="143" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="120" width="160" height="36" rx="6" fill="#cfe6dc" stroke="#8fb9a8"/>
+<text x="476" y="143" font-size="12.5" fill="#25514a" text-anchor="middle">web-app</text>
+<text x="640" y="143" font-size="12.5" fill="#6e6e73">浏览器界面 + RPC 与流</text>
+
+<text x="40" y="198" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">headless</text>
+<rect x="210" y="172" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="195" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="172" width="160" height="36" rx="6" fill="#d6e4f0" stroke="#9db8cc"/>
+<text x="476" y="195" font-size="12.5" fill="#1e3d52" text-anchor="middle">headless</text>
+<text x="640" y="195" font-size="12.5" fill="#6e6e73">跑一次、打印答案、退出</text>
+
+<text x="40" y="250" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">sdk</text>
+<rect x="210" y="224" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="247" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="224" width="160" height="36" rx="6" fill="#e6dcf5" stroke="#b3a2d4"/>
+<text x="476" y="247" font-size="12.5" fill="#3c3489" text-anchor="middle">sdk-app</text>
+<text x="640" y="247" font-size="12.5" fill="#6e6e73">JSON-RPC 服务器</text>
+
+<text x="40" y="302" font-size="14" font-weight="600" fill="#1d1d1f" font-family="ui-monospace,Menlo,monospace">acp</text>
+<rect x="210" y="276" width="180" height="36" rx="6" fill="#2f6b5e"/>
+<text x="300" y="299" font-size="12.5" fill="#ffffff" text-anchor="middle">dsh-base</text>
+<rect x="396" y="276" width="160" height="36" rx="6" fill="#f5e6cf" stroke="#cfae7c"/>
+<text x="476" y="299" font-size="12.5" fill="#6b4410" text-anchor="middle">acp-app</text>
+<text x="640" y="299" font-size="12.5" fill="#6e6e73">只给自动化客户端用</text>
+
+<text x="40" y="354" font-size="14" font-weight="600" fill="#ba7517" font-family="ui-monospace,Menlo,monospace">sdk-minimal</text>
+<rect x="210" y="328" width="346" height="36" rx="6" fill="#ba7517" stroke="#8a4b0f" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="383" y="351" font-size="12.5" fill="#ffffff" text-anchor="middle">完整显式配置树（不应用 dsh-base）</text>
+<text x="640" y="351" font-size="12.5" fill="#8a4b0f">独立的极简配置树</text>
+
+<line x1="40" y1="392" x2="960" y2="392" stroke="#e5e5ea" stroke-width="1.2"/>
+
+<text x="40" y="424" font-size="13" fill="#1d1d1f">前四行都从 dsh-base 开始：模型适配器、工具、持久化、沙箱与审批、设置、凭据、遥测</text>
+<text x="40" y="450" font-size="13" fill="#8a4b0f">sdk-minimal 是刻意保留的例外：它有完整的显式配置树，不应用 dsh-base</text>
+<text x="40" y="486" font-size="13" font-weight="600" fill="#1d1d1f">形态不是开关，是清单——选哪份，就等于在空根上叠哪几层</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：五行，每行一个随附 profile，右边那条色带是它叠上的层。看三件事：前四行同色，都从深色那块 dsh-base 起步，差别只在后面接了哪个 app 层；第五行单独一条，颜色和描边都不一样，它就是那个「不应用 dsh-base」的例外；最右那列不是功能表，是「这套组装跑起来长什么样」。<strong>图的结构本身就是结论：形态不是开关，是清单——换形态等于换一份叠加顺序。</strong></p></div></figure>
 <h2 id="sec-5">五、它为什么敢让你拆：日志，以及现在的软肋</h2>
 <p>拆得这么碎，一个自然的问题：出了事怎么查？</p>
 <p>答案在会话日志。而且这个日志的地位比一般框架里的「日志」高得多——架构文档里那句话是：<strong>会话日志是模型所见上下文的来源，模型历史是从它投影出来的。</strong></p>
 <p>翻译一下：不是「跑的时候顺手记一份」，而是反过来——<strong>只追加的事件流是唯一事实来源，模型这一轮看到什么，是从日志里算出来的。</strong> 系统提示词、思维链、工具调用与结果、子 Agent 的调度、每一次上下文注入，全都落进这条流。</p>
 <p>这条路顺带解开了三件事：恢复（接着上次接着跑）、分叉（从某个点岔出去试另一条路）、回放（把一次运行原样重看一遍）——三者用的是同一份事件流。按来源看这些事件的界面，官方叫 <strong>Trajectory</strong>。文档还加了一条硬约束：抵达模型请求的一切都必须能从日志重建，并由运行时的不变式断言这一点。这是整篇里最硬的一句，它把「可追溯」从愿望变成了不变量。</p>
 <p>这也正好补上 Agent 那篇讲过的「回退重试」：能回退的前提，不是有个撤销按钮，而是每一步都在、且能重建。</p>
-<p>（见图 5）<strong>怎么看这张图</strong>：上面一条时间轴，从左到右依次是系统提示、用户输入、思维链、工具调用、工具结果、上下文注入，每一格都画成实心方块，表示已落盘、不可改。下面三个出口都挂在这同一条轴上：恢复（从最后一个事件接着跑）、分叉（从某个事件另起一条）、回放（重看）。注意三个箭头来自轴上不同位置，却共用同一条轴——<strong>三条出口都挂在这同一条轴上</strong>。轴上没有「删除」这个动作，这就是 append-only 的含义。</p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">为什么敢让你拆：一条只追加的事件流</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/harness-storyline.html#c5" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 图 5 为什么敢让你拆：一条只追加的事件流">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="会话事件流与恢复分叉回放三个出口">
+<defs><marker id="fi5-ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">模型看到的每一格，都在这条轴上</text>
+
+<rect x="60" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="126" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">系统提示</text>
+<rect x="204" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="270" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">用户输入</text>
+<rect x="348" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="414" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">思维链</text>
+<rect x="492" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="558" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">工具调用</text>
+<rect x="636" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="702" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">工具结果</text>
+<rect x="780" y="96" width="132" height="54" rx="7" fill="#e8f6f1" stroke="#1d9e75"/>
+<text x="846" y="128" font-size="12.5" fill="#0f6e56" text-anchor="middle">上下文注入</text>
+
+<path d="M60 168 L940 168" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#fi5-ar5)"/>
+<text x="60" y="196" font-size="12" fill="#6e6e73">只增不改，永不回删</text>
+
+<path d="M180 170 L214 244" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi5-ar5)"/>
+<path d="M540 170 L500 244" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi5-ar5)"/>
+<path d="M840 170 L806 244" fill="none" stroke="#1d9e75" stroke-width="1.6" marker-end="url(#fi5-ar5)"/>
+
+<rect x="90" y="250" width="250" height="86" rx="10" fill="#fff" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="110" y="280" font-size="14" font-weight="600" fill="#0f6e56">恢复</text>
+<text x="110" y="304" font-size="11.5" fill="#6e6e73">从最后一个事件接着跑</text>
+<text x="110" y="322" font-size="11.5" fill="#6e6e73">不用从头重来</text>
+
+<rect x="376" y="250" width="250" height="86" rx="10" fill="#fff" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="396" y="280" font-size="14" font-weight="600" fill="#0f6e56">分叉</text>
+<text x="396" y="304" font-size="11.5" fill="#6e6e73">从某个事件另起一条</text>
+<text x="396" y="322" font-size="11.5" fill="#6e6e73">试另一条路，不动原来那条</text>
+
+<rect x="662" y="250" width="250" height="86" rx="10" fill="#fff" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="682" y="280" font-size="14" font-weight="600" fill="#0f6e56">回放</text>
+<text x="682" y="304" font-size="11.5" fill="#6e6e73">按来源看每一格从哪来</text>
+<text x="682" y="322" font-size="11.5" fill="#6e6e73">Trajectory 视图</text>
+
+<text x="60" y="384" font-size="13" font-weight="600" fill="#1d1d1f">三个出口共用同一条轴：恢复、分叉、回放，都是这只追加流的不同读法</text>
+<text x="60" y="408" font-size="12.5" fill="#6e6e73">硬约束：抵达模型请求的一切都必须能从日志重建，由运行时不变式断言</text>
+
+<rect x="56" y="428" width="460" height="46" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text x="76" y="457" font-size="12.5" font-weight="600" fill="#991b1b">轴上没有「删除」这个动作</text>
+<rect x="536" y="428" width="410" height="46" rx="9" fill="#fffaf0" stroke="#eab676" stroke-width="1.5"/>
+<text x="556" y="457" font-size="12.5" font-weight="600" fill="#8a4b0f">代价：敏感内容也会一起进日志</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：上面一条时间轴，从左到右依次是系统提示、用户输入、思维链、工具调用、工具结果、上下文注入，每一格都画成实心方块，表示已落盘、不可改。下面三个出口都挂在这同一条轴上：恢复（从最后一个事件接着跑）、分叉（从某个事件另起一条）、回放（重看）。注意三个箭头来自轴上不同位置，却共用同一条轴——<strong>三条出口都挂在这同一条轴上</strong>。轴上没有「删除」这个动作，这就是 append-only 的含义。</p></div></figure>
 <p>讲完设计，得讲讲现在不能忽视的几件事。</p>
 <p><strong>它是开发者预览，不是稳定版。</strong> README 里这句话是全大写的：THERE WILL BE COMPATIBILITY-BREAKING CHANGES。这不是法务免责，是路线图——它明确告诉你核心插件和基础接口还会变。</p>
 <p><strong>无特权内核，等于没有官方默认答案。</strong> 框架省掉的耦合，变成了你要自己拼的组合。配错了，报错信息往往只会说某个服务缺失，不会告诉你少装了一个提供方——这份排查成本是从框架作者转移到你身上的，它守恒，不会消失。</p>
@@ -435,486 +745,19 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <h2 id="sec-8">权威出处</h2>
 <ol><li>DeepSeek Harness 官方架构文档 <code>docs/architecture.zh.md</code> —— 产品的每一部分都是插件（含模型适配器、工具注册表、会话日志与 agent loop 本身）、「不存在需要打补丁的特权内核」、核心包与 <code>ctx</code> key 对应表（<code>core/agent-loop</code> 为「实现该接口的默认驱动器」）、profile 与组合包的定义、五个随附模板、<code>dsh-sdk-minimal</code> 为「刻意保留的例外」（完整显式 SDK 配置树、不应用 <code>dsh-base</code>）、<code>dsh-base</code> 的构成（模型适配器、工具、持久化、沙箱与审批策略、设置、凭据、遥测）、会话日志是模型所见上下文的来源且 <code>deriveMessages()</code> 由其投影、「模型可见即已记录」、能力接缝三角色与「替换一个提供方就能改变整个产品」、文件系统与子进程提供方共享执行世界。https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.zh.md</li><li>DeepSeek Harness 官方 CLI 文档 <code>apps/cli/README.zh.md</code> —— profile 由组合包 patch 层依次叠加而成、<code>dsh --profile &lt;name&gt;</code> 的入口、<code>web</code> / <code>headless</code> / <code>sdk</code> / <code>sdk-minimal</code> / <code>acp</code> 五个随附模板各自的用途、配置树以空根为起点依次叠加组合包 patch、profile patch、home 级 patch 与 <code>--patch</code> overlay、一条 patch 按 id 定位条目并替换整个 config 或插入新条目。https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.zh.md</li><li>DeepSeek Harness 官方开发文档 <code>docs/development.zh.md</code> —— PTC mode 的说明：「演示启用代码式工具展示，并运行同一个 headless profile」。https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/development.zh.md</li><li>DeepSeek 官方文档《Cordis 入门》—— Cordis 以 vendor 方式引入、五个核心概念（插件是实现 Service 的对象、上下文是服务的容器、通过 inject 声明依赖、类型化事件、注册是可逆的副作用）、<code>ctx.effect()</code> 与 <code>ctx.on()</code> 在 reload 和 teardown 时撤销、每个注册都应有对应 disposer。https://deepseek-harness.github.io/deepseek-harness/reference/cordis-primer</li><li>GitHub 仓库 <code>deepseek-ai/deepseek-harness</code> —— README 的 everything-is-a-plugin 定位、Cordis 与论文《A Programming Paradigm for Spatiotemporal Composability》(arXiv:2608.25512)、MIT 许可、developer preview 与全大写的兼容性变更警告、<code>npx @deepseek-ai/dsh web</code> 与默认端口 3080；以及仓库指定的文档站 https://deepseek-harness.github.io/deepseek-harness/ 。https://github.com/deepseek-ai/deepseek-harness</li></ol>
   </div>
-  <div class="article-embeds">
-    <h2 id="sec-embeds">讲好Harness · 五张图走完从马具到代价</h2>
-<figure class="embed-figure"><figcaption><span>五步叙事 / 模型与马具 / 内核+扩展点 / 插件树与撤销 / 具名组装 / 日志与代价（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/harness-storyline.html" data-modal-title="讲好Harness：从「同一个模型换个壳」讲起 · 五步叙事 / 模型与马具 / 内核+扩展点 / 插件树与撤销 / 具名组装 / 日志与代价（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 模型与马具 / 内核+扩展点 / 插件树与撤销 / 具名组装 / 日志与代价（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;讲好Harness · 五张图走完从马具到代价&lt;/title&gt;
-&lt;style&gt;
-  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
-  .hero{background:linear-gradient(135deg,#0b3d33,#12705c 55%,#185fa5);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(12,70,60,.22)}
-  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
-  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
-  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-  .hint b{color:var(--green);font-weight:600}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
-  .nav a{font-size:12px;text-decoration:none;color:#0f6e56;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
-  .nav a:hover{background:#efeff4}
-  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
-  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--green);color:#fff;font-size:12px;font-weight:700;flex:none}
-  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-  .tag{display:inline-block;font-size:11px;color:#0f6e56;background:#e8f6f1;padding:2px 8px;border-radius:6px;font-weight:500}
-  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
-  .foot b{color:var(--ink)}
-  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
-  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
-  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
-  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
-  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
-  .pz-toolbar button:hover{background:#f1f5f9}
-  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;hero&quot;&gt;
-  &lt;h1&gt;讲好Harness：从「同一个模型换个壳」讲起&lt;/h1&gt;
-  &lt;p&gt;五张图走完：模型、马具与环境的三角 → 大多数框架为什么改不动循环 → 把内核也拆成插件 → 四种模式其实是四份清单 → 日志留痕与现在的软肋。&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;桌面&lt;/b&gt; 双击图进入缩放，滚轮缩放，拖动平移&lt;/span&gt;&lt;span&gt;&lt;b&gt;手机&lt;/b&gt; 双击图解锁单指拖动，再次双击退出&lt;/span&gt;&lt;span&gt;每张图右上角有 + / − / ↺ 工具条&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;&lt;a href=&quot;#c1&quot;&gt;图1 模型与马具&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;图2 内核+扩展点&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;图3 插件树与撤销&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;图4 四份清单&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;图5 日志与代价&lt;/a&gt;&lt;/div&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c1&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;先把三样东西分开：模型、harness、环境 &lt;span class=&quot;tag&quot;&gt;马 / 马具 / 车&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;同一个模型换个壳判若两人，差的就是中间那一层。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;模型、harness与环境三层职责及其信息流&quot;&gt;
-&lt;defs&gt;
-&lt;marker id=&quot;ar1&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;marker id=&quot;ar1g&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;模型有判断力，harness 有手和记事本&lt;/text&gt;
-
-&lt;text x=&quot;145&quot; y=&quot;76&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;马 · 出力的那半&lt;/text&gt;
-&lt;text x=&quot;495&quot; y=&quot;76&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;马具 · 传导的那半&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;76&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;车 · 要去的方向&lt;/text&gt;
-
-&lt;rect x=&quot;30&quot; y=&quot;90&quot; width=&quot;230&quot; height=&quot;300&quot; rx=&quot;14&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#eab676&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;145&quot; y=&quot;128&quot; font-size=&quot;18&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;156&quot; font-size=&quot;12.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;判断力在这里&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;196&quot; font-size=&quot;13&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;看不见&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;222&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;不知道你的文件写着什么&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;258&quot; font-size=&quot;13&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;动不了&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;284&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;碰不到键盘，跑不了命令&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;320&quot; font-size=&quot;13&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;记不住&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;346&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;每次调用都是新的一次&lt;/text&gt;
-&lt;text x=&quot;145&quot; y=&quot;376&quot; font-size=&quot;12&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;它的全部输出：token&lt;/text&gt;
-
-&lt;rect x=&quot;320&quot; y=&quot;80&quot; width=&quot;350&quot; height=&quot;330&quot; rx=&quot;18&quot; fill=&quot;#f2fbf8&quot; stroke=&quot;#5dcaa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;495&quot; y=&quot;112&quot; font-size=&quot;18&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;harness&lt;/text&gt;
-
-&lt;rect x=&quot;340&quot; y=&quot;128&quot; width=&quot;310&quot; height=&quot;56&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;358&quot; y=&quot;152&quot; font-size=&quot;13.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;模型适配器&lt;/text&gt;
-&lt;text x=&quot;358&quot; y=&quot;172&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot;&gt;接哪个模型、怎么调、超时重试几轮&lt;/text&gt;
-
-&lt;rect x=&quot;340&quot; y=&quot;194&quot; width=&quot;310&quot; height=&quot;56&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;358&quot; y=&quot;218&quot; font-size=&quot;13.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;工具与沙箱&lt;/text&gt;
-&lt;text x=&quot;358&quot; y=&quot;238&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot;&gt;说动手就真动手，动在受限的地方&lt;/text&gt;
-
-&lt;rect x=&quot;340&quot; y=&quot;260&quot; width=&quot;310&quot; height=&quot;56&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;358&quot; y=&quot;284&quot; font-size=&quot;13.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;会话日志&lt;/text&gt;
-&lt;text x=&quot;358&quot; y=&quot;304&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot;&gt;每一步都记下来，下一轮重新拼给它&lt;/text&gt;
-
-&lt;rect x=&quot;340&quot; y=&quot;326&quot; width=&quot;310&quot; height=&quot;56&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;358&quot; y=&quot;350&quot; font-size=&quot;13.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;Agent 循环&lt;/text&gt;
-&lt;text x=&quot;358&quot; y=&quot;370&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot;&gt;下一步该问谁、跑到什么时候算完&lt;/text&gt;
-
-&lt;rect x=&quot;750&quot; y=&quot;90&quot; width=&quot;220&quot; height=&quot;300&quot; rx=&quot;14&quot; fill=&quot;#f7f6f2&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;860&quot; y=&quot;128&quot; font-size=&quot;18&quot; font-weight=&quot;600&quot; fill=&quot;#444441&quot; text-anchor=&quot;middle&quot;&gt;环境&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;172&quot; font-size=&quot;12.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;你的仓库&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;198&quot; font-size=&quot;12.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;命令与网络&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;224&quot; font-size=&quot;12.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;报错与日志&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;250&quot; font-size=&quot;12.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;数据库与 API&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;330&quot; font-size=&quot;11.5&quot; fill=&quot;#888780&quot; text-anchor=&quot;middle&quot;&gt;harness 换得掉&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;352&quot; font-size=&quot;11.5&quot; fill=&quot;#888780&quot; text-anchor=&quot;middle&quot;&gt;环境换不掉&lt;/text&gt;
-
-&lt;path d=&quot;M262 180 L316 180&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.8&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-&lt;text x=&quot;289&quot; y=&quot;170&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;token&lt;/text&gt;
-&lt;path d=&quot;M316 300 L262 300&quot; fill=&quot;none&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar1g)&quot;/&gt;
-&lt;text x=&quot;289&quot; y=&quot;292&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;回填&lt;/text&gt;
-
-&lt;path d=&quot;M672 160 L746 160&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.8&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-&lt;text x=&quot;709&quot; y=&quot;150&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;动手&lt;/text&gt;
-&lt;path d=&quot;M746 250 L672 250&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.8&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-&lt;text x=&quot;709&quot; y=&quot;242&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;结果&lt;/text&gt;
-
-&lt;text x=&quot;24&quot; y=&quot;432&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;模型 + harness = agent：一个是会想但动不了，一个是能动手但不做判断&lt;/text&gt;
-&lt;text x=&quot;24&quot; y=&quot;458&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;模型适配器本身是插件——所以模型是「插进插槽」的，不是被壳包住的核&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左中右三栏，注意三条线。左边模型只有一个出口「token」，下面列着它的三个缺。中间 harness 竖着四块，正好一一对应那三个缺，外加一个循环。右边环境不属于 harness——&lt;b&gt;沙箱归 harness 管，但仓库、机器、数据库归环境&lt;/b&gt;，这条线决定了迁移时哪儿疼。最该盯的是那条绿色「回填」箭头：模型没有记忆，它「记得」的东西是每次请求被重新拼上去的。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c2&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;大多数 harness：一个内核，外面一圈钩子 &lt;span class=&quot;tag&quot;&gt;改不动传动方式&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;能加零件，不能改传动——想改循环本身，只能 fork。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 510&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;内核加扩展点的框架与无特权内核的对比&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar2&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;同样是插件化，两种骨架差在「内核有多大」&lt;/text&gt;
-
-&lt;rect x=&quot;20&quot; y=&quot;62&quot; width=&quot;460&quot; height=&quot;400&quot; rx=&quot;16&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#fecaca&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;44&quot; y=&quot;94&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#7f1d1d&quot;&gt;内核 + 扩展点&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;116&quot; font-size=&quot;11.5&quot; fill=&quot;#b91c1c&quot;&gt;插件只能挂在预留的钩子上&lt;/text&gt;
-
-&lt;rect x=&quot;90&quot; y=&quot;140&quot; width=&quot;320&quot; height=&quot;190&quot; rx=&quot;12&quot; fill=&quot;#fecaca&quot; stroke=&quot;#dc2626&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;250&quot; y=&quot;168&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;内核（写死在源码里）&lt;/text&gt;
-&lt;rect x=&quot;112&quot; y=&quot;184&quot; width=&quot;276&quot; height=&quot;38&quot; rx=&quot;7&quot; fill=&quot;#fff&quot; stroke=&quot;#f09595&quot;/&gt;
-&lt;text x=&quot;250&quot; y=&quot;209&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;主循环怎么转&lt;/text&gt;
-&lt;rect x=&quot;112&quot; y=&quot;230&quot; width=&quot;276&quot; height=&quot;38&quot; rx=&quot;7&quot; fill=&quot;#fff&quot; stroke=&quot;#f09595&quot;/&gt;
-&lt;text x=&quot;250&quot; y=&quot;255&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;上下文怎么拼&lt;/text&gt;
-&lt;rect x=&quot;112&quot; y=&quot;276&quot; width=&quot;276&quot; height=&quot;38&quot; rx=&quot;7&quot; fill=&quot;#fff&quot; stroke=&quot;#f09595&quot;/&gt;
-&lt;text x=&quot;250&quot; y=&quot;301&quot; font-size=&quot;13&quot; fill=&quot;#7f1d1d&quot; text-anchor=&quot;middle&quot;&gt;工具怎么调&lt;/text&gt;
-
-&lt;circle cx=&quot;62&quot; cy=&quot;172&quot; r=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;circle cx=&quot;438&quot; cy=&quot;172&quot; r=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;circle cx=&quot;62&quot; cy=&quot;298&quot; r=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;circle cx=&quot;438&quot; cy=&quot;298&quot; r=&quot;12&quot; fill=&quot;#fff&quot; stroke=&quot;#dc2626&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;g stroke=&quot;#dc2626&quot; stroke-width=&quot;1.2&quot; fill=&quot;none&quot;&gt;
-&lt;path d=&quot;M74 172 L88 172&quot;/&gt;&lt;path d=&quot;M426 172 L412 172&quot;/&gt;&lt;path d=&quot;M74 298 L88 298&quot;/&gt;&lt;path d=&quot;M426 298 L412 298&quot;/&gt;
-&lt;/g&gt;
-&lt;text x=&quot;62&quot; y=&quot;152&quot; font-size=&quot;10.5&quot; fill=&quot;#b91c1c&quot; text-anchor=&quot;middle&quot;&gt;钩子&lt;/text&gt;
-&lt;text x=&quot;438&quot; y=&quot;152&quot; font-size=&quot;10.5&quot; fill=&quot;#b91c1c&quot; text-anchor=&quot;middle&quot;&gt;钩子&lt;/text&gt;
-&lt;text x=&quot;62&quot; y=&quot;330&quot; font-size=&quot;10.5&quot; fill=&quot;#b91c1c&quot; text-anchor=&quot;middle&quot;&gt;钩子&lt;/text&gt;
-&lt;text x=&quot;438&quot; y=&quot;330&quot; font-size=&quot;10.5&quot; fill=&quot;#b91c1c&quot; text-anchor=&quot;middle&quot;&gt;钩子&lt;/text&gt;
-
-&lt;text x=&quot;44&quot; y=&quot;368&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;想改「每轮怎么拼上下文」→ 只能进内核加 if&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;392&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;加完就分叉：上游升级，补丁重打一遍&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;424&quot; font-size=&quot;12.5&quot; fill=&quot;#b91c1c&quot;&gt;换来的是稳：升级不炸、行为可预测、出事知道找谁&lt;/text&gt;
-&lt;text x=&quot;44&quot; y=&quot;446&quot; font-size=&quot;12.5&quot; fill=&quot;#b91c1c&quot;&gt;代价是：能加零件，改不了传动方式&lt;/text&gt;
-
-&lt;rect x=&quot;520&quot; y=&quot;62&quot; width=&quot;460&quot; height=&quot;400&quot; rx=&quot;16&quot; fill=&quot;#f0fdf4&quot; stroke=&quot;#bbf7d0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;544&quot; y=&quot;94&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;无特权内核&lt;/text&gt;
-&lt;text x=&quot;544&quot; y=&quot;116&quot; font-size=&quot;11.5&quot; fill=&quot;#15803d&quot;&gt;每个零件一样大，谁也不特殊&lt;/text&gt;
-
-&lt;g stroke=&quot;#86efac&quot; stroke-width=&quot;1.2&quot; fill=&quot;none&quot;&gt;
-&lt;path d=&quot;M750 210 L870 272&quot;/&gt;&lt;path d=&quot;M750 210 L810 356&quot;/&gt;&lt;path d=&quot;M750 210 L690 356&quot;/&gt;
-&lt;path d=&quot;M750 210 L630 272&quot;/&gt;&lt;path d=&quot;M750 210 L690 160&quot;/&gt;&lt;path d=&quot;M750 210 L810 160&quot;/&gt;
-&lt;/g&gt;
-&lt;circle cx=&quot;750&quot; cy=&quot;210&quot; r=&quot;46&quot; fill=&quot;#dcfce7&quot; stroke=&quot;#22c55e&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;750&quot; y=&quot;204&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;Cordis&lt;/text&gt;
-&lt;text x=&quot;750&quot; y=&quot;222&quot; font-size=&quot;10.5&quot; fill=&quot;#15803d&quot; text-anchor=&quot;middle&quot;&gt;只管装配&lt;/text&gt;
-
-&lt;circle cx=&quot;870&quot; cy=&quot;272&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;870&quot; y=&quot;268&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;工具&lt;/text&gt;
-&lt;text x=&quot;870&quot; y=&quot;285&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-&lt;circle cx=&quot;810&quot; cy=&quot;356&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;810&quot; y=&quot;352&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;循环&lt;/text&gt;
-&lt;text x=&quot;810&quot; y=&quot;369&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-&lt;circle cx=&quot;690&quot; cy=&quot;356&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;690&quot; y=&quot;352&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;会话&lt;/text&gt;
-&lt;text x=&quot;690&quot; y=&quot;369&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-&lt;circle cx=&quot;630&quot; cy=&quot;272&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;630&quot; y=&quot;268&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;text x=&quot;630&quot; y=&quot;285&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-&lt;circle cx=&quot;690&quot; cy=&quot;160&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;690&quot; y=&quot;156&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;沙箱&lt;/text&gt;
-&lt;text x=&quot;690&quot; y=&quot;173&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-&lt;circle cx=&quot;810&quot; cy=&quot;160&quot; r=&quot;36&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;810&quot; y=&quot;156&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;UI&lt;/text&gt;
-&lt;text x=&quot;810&quot; y=&quot;173&quot; font-size=&quot;10.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;插件&lt;/text&gt;
-
-&lt;text x=&quot;544&quot; y=&quot;418&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;没有需要打补丁的内核：谁都可以被换掉&lt;/text&gt;
-&lt;text x=&quot;544&quot; y=&quot;442&quot; font-size=&quot;12.5&quot; fill=&quot;#15803d&quot;&gt;换掉 agent-loop 那个包，别的包不用动&lt;/text&gt;
-
-&lt;text x=&quot;24&quot; y=&quot;492&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;左边内核占了大半张图，右边「内核」小到只剩一个协调者——这就是两种哲学的全部区别&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左右两边插件数量差不多，差别全在中间那块的大小。左边内核是实心红块，把「循环、上下文、工具调度」三件事包在源码里，外面四个钩子只能挂小零件；左下那两行红字是真正的成本——改内核就要 fork，fork 就欠下每次升级都要重打的补丁。右边中心只剩一个 r=46 的小圆，六个插件等大。&lt;b&gt;注意右边不是「更松散」，是把「装配」这件事单独抽了出来。&lt;/b&gt;&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c3&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;把内核也拆成插件：挂上去，摘干净 &lt;span class=&quot;tag&quot;&gt;ctx + effect&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;热插拔真正难的不是装上去，是卸载时不留垃圾。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 520&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;插件挂载树与装着摘掉两态对比&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar3&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;一棵插件树，每个节点占一个稳定的 key&lt;/text&gt;
-
-&lt;rect x=&quot;40&quot; y=&quot;76&quot; width=&quot;150&quot; height=&quot;48&quot; rx=&quot;9&quot; fill=&quot;#dcfce7&quot; stroke=&quot;#22c55e&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;115&quot; y=&quot;106&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;运行时&lt;/text&gt;
-
-&lt;path d=&quot;M190 100 L215 100 L215 176 L238 176&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;path d=&quot;M190 100 L215 100 L215 240 L238 240&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;path d=&quot;M190 100 L215 100 L215 304 L238 304&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;path d=&quot;M190 100 L215 100 L215 368 L238 368&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-
-&lt;rect x=&quot;240&quot; y=&quot;152&quot; width=&quot;260&quot; height=&quot;48&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;256&quot; y=&quot;172&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;模型适配器&lt;/text&gt;
-&lt;text x=&quot;256&quot; y=&quot;190&quot; font-size=&quot;11&quot; fill=&quot;#1d9e75&quot;&gt;ctx.llm&lt;/text&gt;
-
-&lt;rect x=&quot;240&quot; y=&quot;216&quot; width=&quot;260&quot; height=&quot;48&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;256&quot; y=&quot;236&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;工具注册表&lt;/text&gt;
-&lt;text x=&quot;256&quot; y=&quot;254&quot; font-size=&quot;11&quot; fill=&quot;#1d9e75&quot;&gt;ctx.tools&lt;/text&gt;
-
-&lt;rect x=&quot;240&quot; y=&quot;280&quot; width=&quot;260&quot; height=&quot;48&quot; rx=&quot;9&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;256&quot; y=&quot;300&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;Agent 循环&lt;/text&gt;
-&lt;text x=&quot;256&quot; y=&quot;318&quot; font-size=&quot;11&quot; fill=&quot;#1d9e75&quot;&gt;ctx.agentLoop（默认驱动器）&lt;/text&gt;
-
-&lt;rect x=&quot;240&quot; y=&quot;344&quot; width=&quot;260&quot; height=&quot;48&quot; rx=&quot;9&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;256&quot; y=&quot;364&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;会话日志&lt;/text&gt;
-&lt;text x=&quot;256&quot; y=&quot;382&quot; font-size=&quot;11&quot; fill=&quot;#1d9e75&quot;&gt;ctx.sessions（append-only）&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;436&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;调用方只认 key，不认实现；&lt;/text&gt;
-&lt;text x=&quot;40&quot; y=&quot;458&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;插件用 inject 声明依赖，启动顺序由依赖决定&lt;/text&gt;
-
-&lt;text x=&quot;560&quot; y=&quot;76&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;装着&lt;/text&gt;
-&lt;text x=&quot;790&quot; y=&quot;76&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot;&gt;摘掉&lt;/text&gt;
-
-&lt;rect x=&quot;540&quot; y=&quot;92&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#22c55e&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;640&quot; y=&quot;118&quot; font-size=&quot;12.5&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;工具 schema&lt;/text&gt;
-&lt;rect x=&quot;540&quot; y=&quot;146&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#22c55e&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;640&quot; y=&quot;172&quot; font-size=&quot;12.5&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;提示词片段&lt;/text&gt;
-&lt;rect x=&quot;540&quot; y=&quot;200&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#22c55e&quot; stroke-width=&quot;1.2&quot;/&gt;
-&lt;text x=&quot;640&quot; y=&quot;226&quot; font-size=&quot;12.5&quot; fill=&quot;#14532d&quot; text-anchor=&quot;middle&quot;&gt;事件监听&lt;/text&gt;
-
-&lt;rect x=&quot;790&quot; y=&quot;92&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.2&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
-&lt;text x=&quot;890&quot; y=&quot;118&quot; font-size=&quot;12.5&quot; fill=&quot;#888780&quot; text-anchor=&quot;middle&quot;&gt;已撤销&lt;/text&gt;
-&lt;rect x=&quot;790&quot; y=&quot;146&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.2&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
-&lt;text x=&quot;890&quot; y=&quot;172&quot; font-size=&quot;12.5&quot; fill=&quot;#888780&quot; text-anchor=&quot;middle&quot;&gt;已撤销&lt;/text&gt;
-&lt;rect x=&quot;790&quot; y=&quot;200&quot; width=&quot;200&quot; height=&quot;42&quot; rx=&quot;8&quot; fill=&quot;#fff&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.2&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
-&lt;text x=&quot;890&quot; y=&quot;226&quot; font-size=&quot;12.5&quot; fill=&quot;#888780&quot; text-anchor=&quot;middle&quot;&gt;已撤销&lt;/text&gt;
-
-&lt;path d=&quot;M744 113 L786 113&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;4 4&quot; marker-end=&quot;url(#ar3)&quot;/&gt;
-&lt;path d=&quot;M744 167 L786 167&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;4 4&quot; marker-end=&quot;url(#ar3)&quot;/&gt;
-&lt;path d=&quot;M744 221 L786 221&quot; fill=&quot;none&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;4 4&quot; marker-end=&quot;url(#ar3)&quot;/&gt;
-
-&lt;text x=&quot;540&quot; y=&quot;286&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#14532d&quot;&gt;一次 ctx.effect() 注册，返回一个释放函数&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;308&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;卸载或重载时按序撤销，三样一起摘干净&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;340&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;树上的其他节点：一根线都没动&lt;/text&gt;
-
-&lt;rect x=&quot;536&quot; y=&quot;366&quot; width=&quot;450&quot; height=&quot;52&quot; rx=&quot;9&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;556&quot; y=&quot;398&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;摘不干净的热插拔，比不能热插拔更危险&lt;/text&gt;
-
-&lt;text x=&quot;24&quot; y=&quot;500&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;「默认驱动器」四个字是关键：默认，意味着可以不是它&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边每条子节点后面标着它占了哪个 key——这就是「靠服务名找、不靠 import」的具体形态。Agent 循环那行写着「默认驱动器」，含义是它可以被换掉，而不是内核的一部分。右边两栏对照：同一组三个注册，装着是绿色实线，摘掉是灰色虚线、且写「已撤销」。&lt;b&gt;最该留意的是「其他节点一根线都没动」这句&lt;/b&gt;——热插拔失败的典型症状不是装不上，是摘掉之后框架看着正常、其实带着残渣在跑。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c4&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;「模式」不是开关，是几份组装清单 &lt;span class=&quot;tag&quot;&gt;五个随附 profile&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;选哪份，就等于在空根上叠哪几层。sdk-minimal 是刻意不装底座的例外。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 520&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;五个随附 profile 各自叠加的层，sdk-minimal 不应用 dsh-base&quot;&gt;
-&lt;text x=&quot;24&quot; y=&quot;34&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;同一块底座，叠出五种形态&lt;/text&gt;
-&lt;text x=&quot;24&quot; y=&quot;58&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;配置树以空根为起点：组合包 patch → profile patch → home patch → --patch&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;96&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a8780&quot;&gt;随附 profile&lt;/text&gt;
-&lt;text x=&quot;210&quot; y=&quot;96&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a8780&quot;&gt;叠上去的层&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;96&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#8a8780&quot;&gt;跑起来是什么&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;146&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot;&gt;web&lt;/text&gt;
-&lt;rect x=&quot;210&quot; y=&quot;120&quot; width=&quot;180&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#2f6b5e&quot;/&gt;
-&lt;text x=&quot;300&quot; y=&quot;143&quot; font-size=&quot;12.5&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;dsh-base&lt;/text&gt;
-&lt;rect x=&quot;396&quot; y=&quot;120&quot; width=&quot;160&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#cfe6dc&quot; stroke=&quot;#8fb9a8&quot;/&gt;
-&lt;text x=&quot;476&quot; y=&quot;143&quot; font-size=&quot;12.5&quot; fill=&quot;#25514a&quot; text-anchor=&quot;middle&quot;&gt;web-app&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;143&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;浏览器界面 + RPC 与流&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;198&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot;&gt;headless&lt;/text&gt;
-&lt;rect x=&quot;210&quot; y=&quot;172&quot; width=&quot;180&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#2f6b5e&quot;/&gt;
-&lt;text x=&quot;300&quot; y=&quot;195&quot; font-size=&quot;12.5&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;dsh-base&lt;/text&gt;
-&lt;rect x=&quot;396&quot; y=&quot;172&quot; width=&quot;160&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#d6e4f0&quot; stroke=&quot;#9db8cc&quot;/&gt;
-&lt;text x=&quot;476&quot; y=&quot;195&quot; font-size=&quot;12.5&quot; fill=&quot;#1e3d52&quot; text-anchor=&quot;middle&quot;&gt;headless&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;195&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;跑一次、打印答案、退出&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;250&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot;&gt;sdk&lt;/text&gt;
-&lt;rect x=&quot;210&quot; y=&quot;224&quot; width=&quot;180&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#2f6b5e&quot;/&gt;
-&lt;text x=&quot;300&quot; y=&quot;247&quot; font-size=&quot;12.5&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;dsh-base&lt;/text&gt;
-&lt;rect x=&quot;396&quot; y=&quot;224&quot; width=&quot;160&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#e6dcf5&quot; stroke=&quot;#b3a2d4&quot;/&gt;
-&lt;text x=&quot;476&quot; y=&quot;247&quot; font-size=&quot;12.5&quot; fill=&quot;#3c3489&quot; text-anchor=&quot;middle&quot;&gt;sdk-app&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;247&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;JSON-RPC 服务器&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;302&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot;&gt;acp&lt;/text&gt;
-&lt;rect x=&quot;210&quot; y=&quot;276&quot; width=&quot;180&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#2f6b5e&quot;/&gt;
-&lt;text x=&quot;300&quot; y=&quot;299&quot; font-size=&quot;12.5&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;dsh-base&lt;/text&gt;
-&lt;rect x=&quot;396&quot; y=&quot;276&quot; width=&quot;160&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#f5e6cf&quot; stroke=&quot;#cfae7c&quot;/&gt;
-&lt;text x=&quot;476&quot; y=&quot;299&quot; font-size=&quot;12.5&quot; fill=&quot;#6b4410&quot; text-anchor=&quot;middle&quot;&gt;acp-app&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;299&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;只给自动化客户端用&lt;/text&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;354&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#ba7517&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot;&gt;sdk-minimal&lt;/text&gt;
-&lt;rect x=&quot;210&quot; y=&quot;328&quot; width=&quot;346&quot; height=&quot;36&quot; rx=&quot;6&quot; fill=&quot;#ba7517&quot; stroke=&quot;#8a4b0f&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;7 4&quot;/&gt;
-&lt;text x=&quot;383&quot; y=&quot;351&quot; font-size=&quot;12.5&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;完整显式配置树（不应用 dsh-base）&lt;/text&gt;
-&lt;text x=&quot;640&quot; y=&quot;351&quot; font-size=&quot;12.5&quot; fill=&quot;#8a4b0f&quot;&gt;独立的极简配置树&lt;/text&gt;
-
-&lt;line x1=&quot;40&quot; y1=&quot;392&quot; x2=&quot;960&quot; y2=&quot;392&quot; stroke=&quot;#e5e5ea&quot; stroke-width=&quot;1.2&quot;/&gt;
-
-&lt;text x=&quot;40&quot; y=&quot;424&quot; font-size=&quot;13&quot; fill=&quot;#1d1d1f&quot;&gt;前四行都从 dsh-base 开始：模型适配器、工具、持久化、沙箱与审批、设置、凭据、遥测&lt;/text&gt;
-&lt;text x=&quot;40&quot; y=&quot;450&quot; font-size=&quot;13&quot; fill=&quot;#8a4b0f&quot;&gt;sdk-minimal 是刻意保留的例外：它有完整的显式配置树，不应用 dsh-base&lt;/text&gt;
-&lt;text x=&quot;40&quot; y=&quot;486&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;形态不是开关，是清单——选哪份，就等于在空根上叠哪几层&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;五行，每行一个随附 profile，右边那条色带是它叠上的层。前三件事：&lt;b&gt;前四行同色&lt;/b&gt;，都从深色那块 dsh-base 起步，差别只在后面接了哪个 app 层；&lt;b&gt;第五行单独一条&lt;/b&gt;，颜色和描边都不一样，它就是那个「不应用 dsh-base」的例外；&lt;b&gt;右列不是功能表&lt;/b&gt;，是「这套组装跑起来长什么样」，所以同一套底座能长成浏览器、一次性任务、服务器三种东西。&lt;b&gt;结论就在图的形状里：形态不是开关，是清单——换形态等于换一份叠加顺序。&lt;/b&gt;&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c5&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;为什么敢让你拆：一条只追加的事件流 &lt;span class=&quot;tag&quot;&gt;append-only + 回放&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;不是跑的时候顺手记一份，而是反过来——日志是唯一事实来源，上下文从它投影出来。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 500&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;会话事件流与恢复分叉回放三个出口&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;ar5&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;36&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;模型看到的每一格，都在这条轴上&lt;/text&gt;
-
-&lt;rect x=&quot;60&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;126&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;系统提示&lt;/text&gt;
-&lt;rect x=&quot;204&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;270&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;用户输入&lt;/text&gt;
-&lt;rect x=&quot;348&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;414&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;思维链&lt;/text&gt;
-&lt;rect x=&quot;492&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;558&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;工具调用&lt;/text&gt;
-&lt;rect x=&quot;636&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;702&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;工具结果&lt;/text&gt;
-&lt;rect x=&quot;780&quot; y=&quot;96&quot; width=&quot;132&quot; height=&quot;54&quot; rx=&quot;7&quot; fill=&quot;#e8f6f1&quot; stroke=&quot;#1d9e75&quot;/&gt;
-&lt;text x=&quot;846&quot; y=&quot;128&quot; font-size=&quot;12.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;上下文注入&lt;/text&gt;
-
-&lt;path d=&quot;M60 168 L940 168&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;196&quot; font-size=&quot;12&quot; fill=&quot;#6e6e73&quot;&gt;只增不改，永不回删&lt;/text&gt;
-
-&lt;path d=&quot;M180 170 L214 244&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-&lt;path d=&quot;M540 170 L500 244&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-&lt;path d=&quot;M840 170 L806 244&quot; fill=&quot;none&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#ar5)&quot;/&gt;
-
-&lt;rect x=&quot;90&quot; y=&quot;250&quot; width=&quot;250&quot; height=&quot;86&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;110&quot; y=&quot;280&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;恢复&lt;/text&gt;
-&lt;text x=&quot;110&quot; y=&quot;304&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;从最后一个事件接着跑&lt;/text&gt;
-&lt;text x=&quot;110&quot; y=&quot;322&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;不用从头重来&lt;/text&gt;
-
-&lt;rect x=&quot;376&quot; y=&quot;250&quot; width=&quot;250&quot; height=&quot;86&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;396&quot; y=&quot;280&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;分叉&lt;/text&gt;
-&lt;text x=&quot;396&quot; y=&quot;304&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;从某个事件另起一条&lt;/text&gt;
-&lt;text x=&quot;396&quot; y=&quot;322&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;试另一条路，不动原来那条&lt;/text&gt;
-
-&lt;rect x=&quot;662&quot; y=&quot;250&quot; width=&quot;250&quot; height=&quot;86&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;682&quot; y=&quot;280&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot;&gt;回放&lt;/text&gt;
-&lt;text x=&quot;682&quot; y=&quot;304&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;按来源看每一格从哪来&lt;/text&gt;
-&lt;text x=&quot;682&quot; y=&quot;322&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;Trajectory 视图&lt;/text&gt;
-
-&lt;text x=&quot;60&quot; y=&quot;384&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;三个出口共用同一条轴：恢复、分叉、回放，都是这只追加流的不同读法&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;408&quot; font-size=&quot;12.5&quot; fill=&quot;#6e6e73&quot;&gt;硬约束：抵达模型请求的一切都必须能从日志重建，由运行时不变式断言&lt;/text&gt;
-
-&lt;rect x=&quot;56&quot; y=&quot;428&quot; width=&quot;460&quot; height=&quot;46&quot; rx=&quot;9&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#fca5a5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;76&quot; y=&quot;457&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#991b1b&quot;&gt;轴上没有「删除」这个动作&lt;/text&gt;
-&lt;rect x=&quot;536&quot; y=&quot;428&quot; width=&quot;410&quot; height=&quot;46&quot; rx=&quot;9&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#eab676&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;556&quot; y=&quot;457&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot;&gt;代价：敏感内容也会一起进日志&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上面一排方块是事件流，从左到右按发生顺序排，每一格都是「已落盘、不可改」。下面三个出口的箭头分别从轴上的不同位置出发，却共用这一条轴——这就是「恢复、分叉、回放共享同一份事件流」的字面意思。轴上没有删除动作，所以叫 append-only。&lt;b&gt;这里的关键不是「有日志」，而是日志的地位：模型历史是从它投影出来的，它是唯一事实来源，不是旁路副本。&lt;/b&gt;最后那两块红黄标签是同一个设计的两个后果：可追溯，以及敏感内容也会被完整记下来。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;script&gt;
-(function(){
-  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
-  var isTouch=(&#39;ontouchstart&#39; in window)||navigator.maxTouchPoints&gt;0;
-  svgs.forEach(function(svg){
-    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
-    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
-    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
-    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
-    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
-    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
-    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
-    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
-    var badge=document.createElement(&#39;div&#39;);
-    badge.style.cssText=&#39;position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff&#39;;
-    badge.textContent=&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-    if(isTouch)vp.appendChild(badge);
-    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
-    var dragging=false,lastX=0,lastY=0,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
-    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
-    var tf=String.fromCharCode(109,97,116,114,105,120,40);
-    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
-    function zoom(f,cx,cy){
-      var r=vp.getBoundingClientRect();
-      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
-      var px=cx-r.left-tx,py=cy-r.top-ty;
-      var n=Math.min(4,Math.max(0.5,scale*f));
-      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
-    }
-    function ids(){return Object.keys(pointers);}
-    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
-    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-    function setUnlocked(v){
-      dragUnlocked=!!v;
-      svg.style.touchAction=dragUnlocked?&#39;none&#39;:&#39;pan-y&#39;;
-      badge.style.background=dragUnlocked?&#39;rgba(37,99,235,.94)&#39;:&#39;rgba(100,116,139,.82)&#39;;
-      badge.textContent=dragUnlocked?&#39;\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa&#39;:&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
-    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
-    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
-    svg.addEventListener(&#39;wheel&#39;,function(e){
-      if(!zoomMode)return;
-      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
-    },{passive:false});
-    svg.addEventListener(&#39;pointerdown&#39;,function(e){
-      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
-      lastType=e.pointerType;
-      if(e.pointerType===&#39;touch&#39;)lastTouchT=Date.now();
-      downX=e.clientX;downY=e.clientY;moved=false;
-      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
-      var n=ids().length;
-      if(n===1){
-        dragging=(e.pointerType!==&#39;touch&#39;)||dragUnlocked;
-        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);try{svg.setPointerCapture(e.pointerId);}catch(x){}}
-      }else if(n===2){
-        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
-        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
-      }
-    });
-    svg.addEventListener(&#39;pointermove&#39;,function(e){
-      if(!pointers[e.pointerId])return;
-      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
-      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;8)moved=true;
-      if(ids().length===2&amp;&amp;pinch){
-        var p=pair(),d=dist2(p[0],p[1]);
-        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
-        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
-        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
-        pinch={d:d,x:mx,y:my};
-      }else if(ids().length===1&amp;&amp;dragging){
-        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
-        lastX=e.clientX;lastY=e.clientY;apply();
-      }
-    });
-    function end(e){
-      if(!pointers[e.pointerId])return;
-      var wasTouch=pointers[e.pointerId].t===&#39;touch&#39;;
-      delete pointers[e.pointerId];
-      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
-      var k=ids();
-      if(k.length&lt;2)pinch=null;
-      if(k.length===1&amp;&amp;(pointers[k[0]].t!==&#39;touch&#39;||dragUnlocked)){
-        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);
-      }else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
-      if(wasTouch&amp;&amp;k.length===0&amp;&amp;!moved){
-        var now=Date.now();
-        if(lastTapT&amp;&amp;now-lastTapT&lt;350&amp;&amp;Math.abs(e.clientX-lastTapX)&lt;30&amp;&amp;Math.abs(e.clientY-lastTapY)&lt;30){
-          setUnlocked(!dragUnlocked);lastTapT=0;
-        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
-      }
-      if(wasTouch&amp;&amp;lastType===&#39;mouse&#39;&amp;&amp;Date.now()-lastTouchT&lt;400){zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    svg.addEventListener(&#39;pointerup&#39;,end);
-    svg.addEventListener(&#39;pointercancel&#39;,end);
-    svg.addEventListener(&#39;dblclick&#39;,function(e){
-      if(isTouch)return;
-      zoomMode=!zoomMode;
-      vp.classList.toggle(&#39;zooming&#39;,zoomMode);
-      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
-    });
-  });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-" sandbox="allow-scripts" loading="lazy" style="height:1500px"></iframe></figure>
-  </div>
 </article>
-<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先把三样东西分开：模型、harness、环境</a></div><div class="toc-group"><a href="#sec-2" class="">二、大多数 harness 的形状：一个内核，外面一圈钩子</a></div><div class="toc-group"><a href="#sec-3" class="">三、DeepSeek 的答案：连内核都拆了</a></div><div class="toc-group"><a href="#sec-4" class="">四、「模式」不是开关，是几份写好的组装清单</a></div><div class="toc-group"><a href="#sec-5" class="">五、它为什么敢让你拆：日志，以及现在的软肋</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Harness · 五张图走完从马具到代价</a></div></nav>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先把三样东西分开：模型、harness、环境</a></div><div class="toc-group"><a href="#sec-2" class="">二、大多数 harness 的形状：一个内核，外面一圈钩子</a></div><div class="toc-group"><a href="#sec-3" class="">三、DeepSeek 的答案：连内核都拆了</a></div><div class="toc-group"><a href="#sec-4" class="">四、「模式」不是开关，是几份写好的组装清单</a></div><div class="toc-group"><a href="#sec-5" class="">五、它为什么敢让你拆：日志，以及现在的软肋</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
 </div>
 </main>
 <div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
   <div class="toc-backdrop" data-toc-close></div>
   <div class="toc-panel">
-    <div class="toc-panel-head"><span>本页目录 · 9 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
-    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先把三样东西分开：模型、harness、环境</a></div><div class="toc-group"><a href="#sec-2" class="">二、大多数 harness 的形状：一个内核，外面一圈钩子</a></div><div class="toc-group"><a href="#sec-3" class="">三、DeepSeek 的答案：连内核都拆了</a></div><div class="toc-group"><a href="#sec-4" class="">四、「模式」不是开关，是几份写好的组装清单</a></div><div class="toc-group"><a href="#sec-5" class="">五、它为什么敢让你拆：日志，以及现在的软肋</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Harness · 五张图走完从马具到代价</a></div></nav>
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先把三样东西分开：模型、harness、环境</a></div><div class="toc-group"><a href="#sec-2" class="">二、大多数 harness 的形状：一个内核，外面一圈钩子</a></div><div class="toc-group"><a href="#sec-3" class="">三、DeepSeek 的答案：连内核都拆了</a></div><div class="toc-group"><a href="#sec-4" class="">四、「模式」不是开关，是几份写好的组装清单</a></div><div class="toc-group"><a href="#sec-5" class="">五、它为什么敢让你拆：日志，以及现在的软肋</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
   </div>
 </div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\r\n\u003chtml lang=\"zh-CN\">\r\n\u003chead>\r\n\u003cmeta charset=\"UTF-8\">\r\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\r\n\u003ctitle>讲好Harness · 五张图走完从马具到代价\u003c/title>\r\n\u003cstyle>\r\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\r\n  *{box-sizing:border-box}\r\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\r\n  .hero{background:linear-gradient(135deg,#0b3d33,#12705c 55%,#185fa5);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(12,70,60,.22)}\r\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\r\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\r\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\r\n  .hint b{color:var(--green);font-weight:600}\r\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\r\n  .nav a{font-size:12px;text-decoration:none;color:#0f6e56;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\r\n  .nav a:hover{background:#efeff4}\r\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\r\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\r\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\r\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--green);color:#fff;font-size:12px;font-weight:700;flex:none}\r\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\r\n  .tag{display:inline-block;font-size:11px;color:#0f6e56;background:#e8f6f1;padding:2px 8px;border-radius:6px;font-weight:500}\r\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\r\n  .foot b{color:var(--ink)}\r\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\r\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\r\n  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}\r\n  .pz-viewport.zooming>svg{cursor:zoom-in}\r\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\r\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\r\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\r\n  .pz-toolbar button:hover{background:#f1f5f9}\r\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\r\n\u003c/style>\r\n\u003c/head>\r\n\u003cbody>\r\n\u003cdiv class=\"hero\">\r\n  \u003ch1>讲好Harness：从「同一个模型换个壳」讲起\u003c/h1>\r\n  \u003cp>五张图走完：模型、马具与环境的三角 → 大多数框架为什么改不动循环 → 把内核也拆成插件 → 四种模式其实是四份清单 → 日志留痕与现在的软肋。\u003c/p>\r\n\u003c/div>\r\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>桌面\u003c/b> 双击图进入缩放，滚轮缩放，拖动平移\u003c/span>\u003cspan>\u003cb>手机\u003c/b> 双击图解锁单指拖动，再次双击退出\u003c/span>\u003cspan>每张图右上角有 + / − / ↺ 工具条\u003c/span>\u003c/div>\r\n\u003cdiv class=\"nav\">\u003ca href=\"#c1\">图1 模型与马具\u003c/a>\u003ca href=\"#c2\">图2 内核+扩展点\u003c/a>\u003ca href=\"#c3\">图3 插件树与撤销\u003c/a>\u003ca href=\"#c4\">图4 四份清单\u003c/a>\u003ca href=\"#c5\">图5 日志与代价\u003c/a>\u003c/div>\r\n\r\n\u003csection class=\"card\" id=\"c1\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">1\u003c/span>先把三样东西分开：模型、harness、环境 \u003cspan class=\"tag\">马 / 马具 / 车\u003c/span>\u003c/h2>\u003cp>同一个模型换个壳判若两人，差的就是中间那一层。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 480\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"模型、harness与环境三层职责及其信息流\">\r\n\u003cdefs>\r\n\u003cmarker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003cmarker id=\"ar1g\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#0f6e56\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003c/defs>\r\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">模型有判断力，harness 有手和记事本\u003c/text>\r\n\r\n\u003ctext x=\"145\" y=\"76\" font-size=\"13\" font-weight=\"600\" fill=\"#a16207\" text-anchor=\"middle\">马 · 出力的那半\u003c/text>\r\n\u003ctext x=\"495\" y=\"76\" font-size=\"13\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">马具 · 传导的那半\u003c/text>\r\n\u003ctext x=\"860\" y=\"76\" font-size=\"13\" font-weight=\"600\" fill=\"#5f5e5a\" text-anchor=\"middle\">车 · 要去的方向\u003c/text>\r\n\r\n\u003crect x=\"30\" y=\"90\" width=\"230\" height=\"300\" rx=\"14\" fill=\"#fffaf0\" stroke=\"#eab676\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"145\" y=\"128\" font-size=\"18\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">模型\u003c/text>\r\n\u003ctext x=\"145\" y=\"156\" font-size=\"12.5\" fill=\"#a16207\" text-anchor=\"middle\">判断力在这里\u003c/text>\r\n\u003ctext x=\"145\" y=\"196\" font-size=\"13\" fill=\"#7c2d12\" text-anchor=\"middle\">看不见\u003c/text>\r\n\u003ctext x=\"145\" y=\"222\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">不知道你的文件写着什么\u003c/text>\r\n\u003ctext x=\"145\" y=\"258\" font-size=\"13\" fill=\"#7c2d12\" text-anchor=\"middle\">动不了\u003c/text>\r\n\u003ctext x=\"145\" y=\"284\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">碰不到键盘，跑不了命令\u003c/text>\r\n\u003ctext x=\"145\" y=\"320\" font-size=\"13\" fill=\"#7c2d12\" text-anchor=\"middle\">记不住\u003c/text>\r\n\u003ctext x=\"145\" y=\"346\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">每次调用都是新的一次\u003c/text>\r\n\u003ctext x=\"145\" y=\"376\" font-size=\"12\" fill=\"#8a4b0f\" text-anchor=\"middle\">它的全部输出：token\u003c/text>\r\n\r\n\u003crect x=\"320\" y=\"80\" width=\"350\" height=\"330\" rx=\"18\" fill=\"#f2fbf8\" stroke=\"#5dcaa5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"495\" y=\"112\" font-size=\"18\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">harness\u003c/text>\r\n\r\n\u003crect x=\"340\" y=\"128\" width=\"310\" height=\"56\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"358\" y=\"152\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0f6e56\">模型适配器\u003c/text>\r\n\u003ctext x=\"358\" y=\"172\" font-size=\"11.5\" fill=\"#1d9e75\">接哪个模型、怎么调、超时重试几轮\u003c/text>\r\n\r\n\u003crect x=\"340\" y=\"194\" width=\"310\" height=\"56\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"358\" y=\"218\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0f6e56\">工具与沙箱\u003c/text>\r\n\u003ctext x=\"358\" y=\"238\" font-size=\"11.5\" fill=\"#1d9e75\">说动手就真动手，动在受限的地方\u003c/text>\r\n\r\n\u003crect x=\"340\" y=\"260\" width=\"310\" height=\"56\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"358\" y=\"284\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0f6e56\">会话日志\u003c/text>\r\n\u003ctext x=\"358\" y=\"304\" font-size=\"11.5\" fill=\"#1d9e75\">每一步都记下来，下一轮重新拼给它\u003c/text>\r\n\r\n\u003crect x=\"340\" y=\"326\" width=\"310\" height=\"56\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"358\" y=\"350\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0f6e56\">Agent 循环\u003c/text>\r\n\u003ctext x=\"358\" y=\"370\" font-size=\"11.5\" fill=\"#1d9e75\">下一步该问谁、跑到什么时候算完\u003c/text>\r\n\r\n\u003crect x=\"750\" y=\"90\" width=\"220\" height=\"300\" rx=\"14\" fill=\"#f7f6f2\" stroke=\"#b4b2a9\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"860\" y=\"128\" font-size=\"18\" font-weight=\"600\" fill=\"#444441\" text-anchor=\"middle\">环境\u003c/text>\r\n\u003ctext x=\"860\" y=\"172\" font-size=\"12.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">你的仓库\u003c/text>\r\n\u003ctext x=\"860\" y=\"198\" font-size=\"12.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">命令与网络\u003c/text>\r\n\u003ctext x=\"860\" y=\"224\" font-size=\"12.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">报错与日志\u003c/text>\r\n\u003ctext x=\"860\" y=\"250\" font-size=\"12.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">数据库与 API\u003c/text>\r\n\u003ctext x=\"860\" y=\"330\" font-size=\"11.5\" fill=\"#888780\" text-anchor=\"middle\">harness 换得掉\u003c/text>\r\n\u003ctext x=\"860\" y=\"352\" font-size=\"11.5\" fill=\"#888780\" text-anchor=\"middle\">环境换不掉\u003c/text>\r\n\r\n\u003cpath d=\"M262 180 L316 180\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.8\" marker-end=\"url(#ar1)\"/>\r\n\u003ctext x=\"289\" y=\"170\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">token\u003c/text>\r\n\u003cpath d=\"M316 300 L262 300\" fill=\"none\" stroke=\"#0f6e56\" stroke-width=\"2\" marker-end=\"url(#ar1g)\"/>\r\n\u003ctext x=\"289\" y=\"292\" font-size=\"11.5\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">回填\u003c/text>\r\n\r\n\u003cpath d=\"M672 160 L746 160\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.8\" marker-end=\"url(#ar1)\"/>\r\n\u003ctext x=\"709\" y=\"150\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">动手\u003c/text>\r\n\u003cpath d=\"M746 250 L672 250\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.8\" marker-end=\"url(#ar1)\"/>\r\n\u003ctext x=\"709\" y=\"242\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">结果\u003c/text>\r\n\r\n\u003ctext x=\"24\" y=\"432\" font-size=\"13\" font-weight=\"600\" fill=\"#1d1d1f\">模型 + harness = agent：一个是会想但动不了，一个是能动手但不做判断\u003c/text>\r\n\u003ctext x=\"24\" y=\"458\" font-size=\"12.5\" fill=\"#6e6e73\">模型适配器本身是插件——所以模型是「插进插槽」的，不是被壳包住的核\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左中右三栏，注意三条线。左边模型只有一个出口「token」，下面列着它的三个缺。中间 harness 竖着四块，正好一一对应那三个缺，外加一个循环。右边环境不属于 harness——\u003cb>沙箱归 harness 管，但仓库、机器、数据库归环境\u003c/b>，这条线决定了迁移时哪儿疼。最该盯的是那条绿色「回填」箭头：模型没有记忆，它「记得」的东西是每次请求被重新拼上去的。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c2\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">2\u003c/span>大多数 harness：一个内核，外面一圈钩子 \u003cspan class=\"tag\">改不动传动方式\u003c/span>\u003c/h2>\u003cp>能加零件，不能改传动——想改循环本身，只能 fork。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 510\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"内核加扩展点的框架与无特权内核的对比\">\r\n\u003cdefs>\u003cmarker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\r\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">同样是插件化，两种骨架差在「内核有多大」\u003c/text>\r\n\r\n\u003crect x=\"20\" y=\"62\" width=\"460\" height=\"400\" rx=\"16\" fill=\"#fff5f5\" stroke=\"#fecaca\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"44\" y=\"94\" font-size=\"15\" font-weight=\"600\" fill=\"#7f1d1d\">内核 + 扩展点\u003c/text>\r\n\u003ctext x=\"44\" y=\"116\" font-size=\"11.5\" fill=\"#b91c1c\">插件只能挂在预留的钩子上\u003c/text>\r\n\r\n\u003crect x=\"90\" y=\"140\" width=\"320\" height=\"190\" rx=\"12\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"250\" y=\"168\" font-size=\"14\" font-weight=\"600\" fill=\"#7f1d1d\" text-anchor=\"middle\">内核（写死在源码里）\u003c/text>\r\n\u003crect x=\"112\" y=\"184\" width=\"276\" height=\"38\" rx=\"7\" fill=\"#fff\" stroke=\"#f09595\"/>\r\n\u003ctext x=\"250\" y=\"209\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">主循环怎么转\u003c/text>\r\n\u003crect x=\"112\" y=\"230\" width=\"276\" height=\"38\" rx=\"7\" fill=\"#fff\" stroke=\"#f09595\"/>\r\n\u003ctext x=\"250\" y=\"255\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">上下文怎么拼\u003c/text>\r\n\u003crect x=\"112\" y=\"276\" width=\"276\" height=\"38\" rx=\"7\" fill=\"#fff\" stroke=\"#f09595\"/>\r\n\u003ctext x=\"250\" y=\"301\" font-size=\"13\" fill=\"#7f1d1d\" text-anchor=\"middle\">工具怎么调\u003c/text>\r\n\r\n\u003ccircle cx=\"62\" cy=\"172\" r=\"12\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\r\n\u003ccircle cx=\"438\" cy=\"172\" r=\"12\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\r\n\u003ccircle cx=\"62\" cy=\"298\" r=\"12\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\r\n\u003ccircle cx=\"438\" cy=\"298\" r=\"12\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\r\n\u003cg stroke=\"#dc2626\" stroke-width=\"1.2\" fill=\"none\">\r\n\u003cpath d=\"M74 172 L88 172\"/>\u003cpath d=\"M426 172 L412 172\"/>\u003cpath d=\"M74 298 L88 298\"/>\u003cpath d=\"M426 298 L412 298\"/>\r\n\u003c/g>\r\n\u003ctext x=\"62\" y=\"152\" font-size=\"10.5\" fill=\"#b91c1c\" text-anchor=\"middle\">钩子\u003c/text>\r\n\u003ctext x=\"438\" y=\"152\" font-size=\"10.5\" fill=\"#b91c1c\" text-anchor=\"middle\">钩子\u003c/text>\r\n\u003ctext x=\"62\" y=\"330\" font-size=\"10.5\" fill=\"#b91c1c\" text-anchor=\"middle\">钩子\u003c/text>\r\n\u003ctext x=\"438\" y=\"330\" font-size=\"10.5\" fill=\"#b91c1c\" text-anchor=\"middle\">钩子\u003c/text>\r\n\r\n\u003ctext x=\"44\" y=\"368\" font-size=\"13\" font-weight=\"600\" fill=\"#991b1b\">想改「每轮怎么拼上下文」→ 只能进内核加 if\u003c/text>\r\n\u003ctext x=\"44\" y=\"392\" font-size=\"13\" font-weight=\"600\" fill=\"#991b1b\">加完就分叉：上游升级，补丁重打一遍\u003c/text>\r\n\u003ctext x=\"44\" y=\"424\" font-size=\"12.5\" fill=\"#b91c1c\">换来的是稳：升级不炸、行为可预测、出事知道找谁\u003c/text>\r\n\u003ctext x=\"44\" y=\"446\" font-size=\"12.5\" fill=\"#b91c1c\">代价是：能加零件，改不了传动方式\u003c/text>\r\n\r\n\u003crect x=\"520\" y=\"62\" width=\"460\" height=\"400\" rx=\"16\" fill=\"#f0fdf4\" stroke=\"#bbf7d0\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"544\" y=\"94\" font-size=\"15\" font-weight=\"600\" fill=\"#14532d\">无特权内核\u003c/text>\r\n\u003ctext x=\"544\" y=\"116\" font-size=\"11.5\" fill=\"#15803d\">每个零件一样大，谁也不特殊\u003c/text>\r\n\r\n\u003cg stroke=\"#86efac\" stroke-width=\"1.2\" fill=\"none\">\r\n\u003cpath d=\"M750 210 L870 272\"/>\u003cpath d=\"M750 210 L810 356\"/>\u003cpath d=\"M750 210 L690 356\"/>\r\n\u003cpath d=\"M750 210 L630 272\"/>\u003cpath d=\"M750 210 L690 160\"/>\u003cpath d=\"M750 210 L810 160\"/>\r\n\u003c/g>\r\n\u003ccircle cx=\"750\" cy=\"210\" r=\"46\" fill=\"#dcfce7\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"750\" y=\"204\" font-size=\"12.5\" font-weight=\"600\" fill=\"#14532d\" text-anchor=\"middle\">Cordis\u003c/text>\r\n\u003ctext x=\"750\" y=\"222\" font-size=\"10.5\" fill=\"#15803d\" text-anchor=\"middle\">只管装配\u003c/text>\r\n\r\n\u003ccircle cx=\"870\" cy=\"272\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"870\" y=\"268\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">工具\u003c/text>\r\n\u003ctext x=\"870\" y=\"285\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\u003ccircle cx=\"810\" cy=\"356\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"810\" y=\"352\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">循环\u003c/text>\r\n\u003ctext x=\"810\" y=\"369\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\u003ccircle cx=\"690\" cy=\"356\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"690\" y=\"352\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">会话\u003c/text>\r\n\u003ctext x=\"690\" y=\"369\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\u003ccircle cx=\"630\" cy=\"272\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"630\" y=\"268\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">模型\u003c/text>\r\n\u003ctext x=\"630\" y=\"285\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\u003ccircle cx=\"690\" cy=\"160\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"690\" y=\"156\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">沙箱\u003c/text>\r\n\u003ctext x=\"690\" y=\"173\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\u003ccircle cx=\"810\" cy=\"160\" r=\"36\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"810\" y=\"156\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">UI\u003c/text>\r\n\u003ctext x=\"810\" y=\"173\" font-size=\"10.5\" fill=\"#1d9e75\" text-anchor=\"middle\">插件\u003c/text>\r\n\r\n\u003ctext x=\"544\" y=\"418\" font-size=\"13\" font-weight=\"600\" fill=\"#14532d\">没有需要打补丁的内核：谁都可以被换掉\u003c/text>\r\n\u003ctext x=\"544\" y=\"442\" font-size=\"12.5\" fill=\"#15803d\">换掉 agent-loop 那个包，别的包不用动\u003c/text>\r\n\r\n\u003ctext x=\"24\" y=\"492\" font-size=\"13\" fill=\"#1d1d1f\">左边内核占了大半张图，右边「内核」小到只剩一个协调者——这就是两种哲学的全部区别\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左右两边插件数量差不多，差别全在中间那块的大小。左边内核是实心红块，把「循环、上下文、工具调度」三件事包在源码里，外面四个钩子只能挂小零件；左下那两行红字是真正的成本——改内核就要 fork，fork 就欠下每次升级都要重打的补丁。右边中心只剩一个 r=46 的小圆，六个插件等大。\u003cb>注意右边不是「更松散」，是把「装配」这件事单独抽了出来。\u003c/b>\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c3\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">3\u003c/span>把内核也拆成插件：挂上去，摘干净 \u003cspan class=\"tag\">ctx + effect\u003c/span>\u003c/h2>\u003cp>热插拔真正难的不是装上去，是卸载时不留垃圾。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"插件挂载树与装着摘掉两态对比\">\r\n\u003cdefs>\u003cmarker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\r\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">一棵插件树，每个节点占一个稳定的 key\u003c/text>\r\n\r\n\u003crect x=\"40\" y=\"76\" width=\"150\" height=\"48\" rx=\"9\" fill=\"#dcfce7\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"115\" y=\"106\" font-size=\"14\" font-weight=\"600\" fill=\"#14532d\" text-anchor=\"middle\">运行时\u003c/text>\r\n\r\n\u003cpath d=\"M190 100 L215 100 L215 176 L238 176\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\r\n\u003cpath d=\"M190 100 L215 100 L215 240 L238 240\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\r\n\u003cpath d=\"M190 100 L215 100 L215 304 L238 304\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\r\n\u003cpath d=\"M190 100 L215 100 L215 368 L238 368\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\r\n\r\n\u003crect x=\"240\" y=\"152\" width=\"260\" height=\"48\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"256\" y=\"172\" font-size=\"12.5\" font-weight=\"600\" fill=\"#0f6e56\">模型适配器\u003c/text>\r\n\u003ctext x=\"256\" y=\"190\" font-size=\"11\" fill=\"#1d9e75\">ctx.llm\u003c/text>\r\n\r\n\u003crect x=\"240\" y=\"216\" width=\"260\" height=\"48\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"256\" y=\"236\" font-size=\"12.5\" font-weight=\"600\" fill=\"#0f6e56\">工具注册表\u003c/text>\r\n\u003ctext x=\"256\" y=\"254\" font-size=\"11\" fill=\"#1d9e75\">ctx.tools\u003c/text>\r\n\r\n\u003crect x=\"240\" y=\"280\" width=\"260\" height=\"48\" rx=\"9\" fill=\"#e8f6f1\" stroke=\"#0f6e56\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"256\" y=\"300\" font-size=\"12.5\" font-weight=\"600\" fill=\"#0f6e56\">Agent 循环\u003c/text>\r\n\u003ctext x=\"256\" y=\"318\" font-size=\"11\" fill=\"#1d9e75\">ctx.agentLoop（默认驱动器）\u003c/text>\r\n\r\n\u003crect x=\"240\" y=\"344\" width=\"260\" height=\"48\" rx=\"9\" fill=\"#fff\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"256\" y=\"364\" font-size=\"12.5\" font-weight=\"600\" fill=\"#0f6e56\">会话日志\u003c/text>\r\n\u003ctext x=\"256\" y=\"382\" font-size=\"11\" fill=\"#1d9e75\">ctx.sessions（append-only）\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"436\" font-size=\"12.5\" fill=\"#6e6e73\">调用方只认 key，不认实现；\u003c/text>\r\n\u003ctext x=\"40\" y=\"458\" font-size=\"12.5\" fill=\"#6e6e73\">插件用 inject 声明依赖，启动顺序由依赖决定\u003c/text>\r\n\r\n\u003ctext x=\"560\" y=\"76\" font-size=\"13\" font-weight=\"600\" fill=\"#14532d\">装着\u003c/text>\r\n\u003ctext x=\"790\" y=\"76\" font-size=\"13\" font-weight=\"600\" fill=\"#a32d2d\">摘掉\u003c/text>\r\n\r\n\u003crect x=\"540\" y=\"92\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#22c55e\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"640\" y=\"118\" font-size=\"12.5\" fill=\"#14532d\" text-anchor=\"middle\">工具 schema\u003c/text>\r\n\u003crect x=\"540\" y=\"146\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#22c55e\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"640\" y=\"172\" font-size=\"12.5\" fill=\"#14532d\" text-anchor=\"middle\">提示词片段\u003c/text>\r\n\u003crect x=\"540\" y=\"200\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#22c55e\" stroke-width=\"1.2\"/>\r\n\u003ctext x=\"640\" y=\"226\" font-size=\"12.5\" fill=\"#14532d\" text-anchor=\"middle\">事件监听\u003c/text>\r\n\r\n\u003crect x=\"790\" y=\"92\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#b4b2a9\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\r\n\u003ctext x=\"890\" y=\"118\" font-size=\"12.5\" fill=\"#888780\" text-anchor=\"middle\">已撤销\u003c/text>\r\n\u003crect x=\"790\" y=\"146\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#b4b2a9\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\r\n\u003ctext x=\"890\" y=\"172\" font-size=\"12.5\" fill=\"#888780\" text-anchor=\"middle\">已撤销\u003c/text>\r\n\u003crect x=\"790\" y=\"200\" width=\"200\" height=\"42\" rx=\"8\" fill=\"#fff\" stroke=\"#b4b2a9\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\r\n\u003ctext x=\"890\" y=\"226\" font-size=\"12.5\" fill=\"#888780\" text-anchor=\"middle\">已撤销\u003c/text>\r\n\r\n\u003cpath d=\"M744 113 L786 113\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" marker-end=\"url(#ar3)\"/>\r\n\u003cpath d=\"M744 167 L786 167\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" marker-end=\"url(#ar3)\"/>\r\n\u003cpath d=\"M744 221 L786 221\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" marker-end=\"url(#ar3)\"/>\r\n\r\n\u003ctext x=\"540\" y=\"286\" font-size=\"12.5\" font-weight=\"600\" fill=\"#14532d\">一次 ctx.effect() 注册，返回一个释放函数\u003c/text>\r\n\u003ctext x=\"540\" y=\"308\" font-size=\"12.5\" fill=\"#6e6e73\">卸载或重载时按序撤销，三样一起摘干净\u003c/text>\r\n\u003ctext x=\"540\" y=\"340\" font-size=\"12.5\" fill=\"#6e6e73\">树上的其他节点：一根线都没动\u003c/text>\r\n\r\n\u003crect x=\"536\" y=\"366\" width=\"450\" height=\"52\" rx=\"9\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"556\" y=\"398\" font-size=\"13\" font-weight=\"600\" fill=\"#991b1b\">摘不干净的热插拔，比不能热插拔更危险\u003c/text>\r\n\r\n\u003ctext x=\"24\" y=\"500\" font-size=\"13\" fill=\"#1d1d1f\">「默认驱动器」四个字是关键：默认，意味着可以不是它\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边每条子节点后面标着它占了哪个 key——这就是「靠服务名找、不靠 import」的具体形态。Agent 循环那行写着「默认驱动器」，含义是它可以被换掉，而不是内核的一部分。右边两栏对照：同一组三个注册，装着是绿色实线，摘掉是灰色虚线、且写「已撤销」。\u003cb>最该留意的是「其他节点一根线都没动」这句\u003c/b>——热插拔失败的典型症状不是装不上，是摘掉之后框架看着正常、其实带着残渣在跑。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c4\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">4\u003c/span>「模式」不是开关，是几份组装清单 \u003cspan class=\"tag\">五个随附 profile\u003c/span>\u003c/h2>\u003cp>选哪份，就等于在空根上叠哪几层。sdk-minimal 是刻意不装底座的例外。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"五个随附 profile 各自叠加的层，sdk-minimal 不应用 dsh-base\">\r\n\u003ctext x=\"24\" y=\"34\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">同一块底座，叠出五种形态\u003c/text>\r\n\u003ctext x=\"24\" y=\"58\" font-size=\"12.5\" fill=\"#6e6e73\">配置树以空根为起点：组合包 patch → profile patch → home patch → --patch\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"96\" font-size=\"12\" font-weight=\"600\" fill=\"#8a8780\">随附 profile\u003c/text>\r\n\u003ctext x=\"210\" y=\"96\" font-size=\"12\" font-weight=\"600\" fill=\"#8a8780\">叠上去的层\u003c/text>\r\n\u003ctext x=\"640\" y=\"96\" font-size=\"12\" font-weight=\"600\" fill=\"#8a8780\">跑起来是什么\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"146\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\" font-family=\"ui-monospace,Menlo,monospace\">web\u003c/text>\r\n\u003crect x=\"210\" y=\"120\" width=\"180\" height=\"36\" rx=\"6\" fill=\"#2f6b5e\"/>\r\n\u003ctext x=\"300\" y=\"143\" font-size=\"12.5\" fill=\"#ffffff\" text-anchor=\"middle\">dsh-base\u003c/text>\r\n\u003crect x=\"396\" y=\"120\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#cfe6dc\" stroke=\"#8fb9a8\"/>\r\n\u003ctext x=\"476\" y=\"143\" font-size=\"12.5\" fill=\"#25514a\" text-anchor=\"middle\">web-app\u003c/text>\r\n\u003ctext x=\"640\" y=\"143\" font-size=\"12.5\" fill=\"#6e6e73\">浏览器界面 + RPC 与流\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"198\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\" font-family=\"ui-monospace,Menlo,monospace\">headless\u003c/text>\r\n\u003crect x=\"210\" y=\"172\" width=\"180\" height=\"36\" rx=\"6\" fill=\"#2f6b5e\"/>\r\n\u003ctext x=\"300\" y=\"195\" font-size=\"12.5\" fill=\"#ffffff\" text-anchor=\"middle\">dsh-base\u003c/text>\r\n\u003crect x=\"396\" y=\"172\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#d6e4f0\" stroke=\"#9db8cc\"/>\r\n\u003ctext x=\"476\" y=\"195\" font-size=\"12.5\" fill=\"#1e3d52\" text-anchor=\"middle\">headless\u003c/text>\r\n\u003ctext x=\"640\" y=\"195\" font-size=\"12.5\" fill=\"#6e6e73\">跑一次、打印答案、退出\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"250\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\" font-family=\"ui-monospace,Menlo,monospace\">sdk\u003c/text>\r\n\u003crect x=\"210\" y=\"224\" width=\"180\" height=\"36\" rx=\"6\" fill=\"#2f6b5e\"/>\r\n\u003ctext x=\"300\" y=\"247\" font-size=\"12.5\" fill=\"#ffffff\" text-anchor=\"middle\">dsh-base\u003c/text>\r\n\u003crect x=\"396\" y=\"224\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#e6dcf5\" stroke=\"#b3a2d4\"/>\r\n\u003ctext x=\"476\" y=\"247\" font-size=\"12.5\" fill=\"#3c3489\" text-anchor=\"middle\">sdk-app\u003c/text>\r\n\u003ctext x=\"640\" y=\"247\" font-size=\"12.5\" fill=\"#6e6e73\">JSON-RPC 服务器\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"302\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\" font-family=\"ui-monospace,Menlo,monospace\">acp\u003c/text>\r\n\u003crect x=\"210\" y=\"276\" width=\"180\" height=\"36\" rx=\"6\" fill=\"#2f6b5e\"/>\r\n\u003ctext x=\"300\" y=\"299\" font-size=\"12.5\" fill=\"#ffffff\" text-anchor=\"middle\">dsh-base\u003c/text>\r\n\u003crect x=\"396\" y=\"276\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#f5e6cf\" stroke=\"#cfae7c\"/>\r\n\u003ctext x=\"476\" y=\"299\" font-size=\"12.5\" fill=\"#6b4410\" text-anchor=\"middle\">acp-app\u003c/text>\r\n\u003ctext x=\"640\" y=\"299\" font-size=\"12.5\" fill=\"#6e6e73\">只给自动化客户端用\u003c/text>\r\n\r\n\u003ctext x=\"40\" y=\"354\" font-size=\"14\" font-weight=\"600\" fill=\"#ba7517\" font-family=\"ui-monospace,Menlo,monospace\">sdk-minimal\u003c/text>\r\n\u003crect x=\"210\" y=\"328\" width=\"346\" height=\"36\" rx=\"6\" fill=\"#ba7517\" stroke=\"#8a4b0f\" stroke-width=\"1.6\" stroke-dasharray=\"7 4\"/>\r\n\u003ctext x=\"383\" y=\"351\" font-size=\"12.5\" fill=\"#ffffff\" text-anchor=\"middle\">完整显式配置树（不应用 dsh-base）\u003c/text>\r\n\u003ctext x=\"640\" y=\"351\" font-size=\"12.5\" fill=\"#8a4b0f\">独立的极简配置树\u003c/text>\r\n\r\n\u003cline x1=\"40\" y1=\"392\" x2=\"960\" y2=\"392\" stroke=\"#e5e5ea\" stroke-width=\"1.2\"/>\r\n\r\n\u003ctext x=\"40\" y=\"424\" font-size=\"13\" fill=\"#1d1d1f\">前四行都从 dsh-base 开始：模型适配器、工具、持久化、沙箱与审批、设置、凭据、遥测\u003c/text>\r\n\u003ctext x=\"40\" y=\"450\" font-size=\"13\" fill=\"#8a4b0f\">sdk-minimal 是刻意保留的例外：它有完整的显式配置树，不应用 dsh-base\u003c/text>\r\n\u003ctext x=\"40\" y=\"486\" font-size=\"13\" font-weight=\"600\" fill=\"#1d1d1f\">形态不是开关，是清单——选哪份，就等于在空根上叠哪几层\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>五行，每行一个随附 profile，右边那条色带是它叠上的层。前三件事：\u003cb>前四行同色\u003c/b>，都从深色那块 dsh-base 起步，差别只在后面接了哪个 app 层；\u003cb>第五行单独一条\u003c/b>，颜色和描边都不一样，它就是那个「不应用 dsh-base」的例外；\u003cb>右列不是功能表\u003c/b>，是「这套组装跑起来长什么样」，所以同一套底座能长成浏览器、一次性任务、服务器三种东西。\u003cb>结论就在图的形状里：形态不是开关，是清单——换形态等于换一份叠加顺序。\u003c/b>\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c5\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">5\u003c/span>为什么敢让你拆：一条只追加的事件流 \u003cspan class=\"tag\">append-only + 回放\u003c/span>\u003c/h2>\u003cp>不是跑的时候顺手记一份，而是反过来——日志是唯一事实来源，上下文从它投影出来。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"会话事件流与恢复分叉回放三个出口\">\r\n\u003cdefs>\u003cmarker id=\"ar5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\r\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">模型看到的每一格，都在这条轴上\u003c/text>\r\n\r\n\u003crect x=\"60\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"126\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">系统提示\u003c/text>\r\n\u003crect x=\"204\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"270\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">用户输入\u003c/text>\r\n\u003crect x=\"348\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"414\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">思维链\u003c/text>\r\n\u003crect x=\"492\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"558\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">工具调用\u003c/text>\r\n\u003crect x=\"636\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"702\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">工具结果\u003c/text>\r\n\u003crect x=\"780\" y=\"96\" width=\"132\" height=\"54\" rx=\"7\" fill=\"#e8f6f1\" stroke=\"#1d9e75\"/>\r\n\u003ctext x=\"846\" y=\"128\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">上下文注入\u003c/text>\r\n\r\n\u003cpath d=\"M60 168 L940 168\" stroke=\"#94a3b8\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ar5)\"/>\r\n\u003ctext x=\"60\" y=\"196\" font-size=\"12\" fill=\"#6e6e73\">只增不改，永不回删\u003c/text>\r\n\r\n\u003cpath d=\"M180 170 L214 244\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#ar5)\"/>\r\n\u003cpath d=\"M540 170 L500 244\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#ar5)\"/>\r\n\u003cpath d=\"M840 170 L806 244\" fill=\"none\" stroke=\"#1d9e75\" stroke-width=\"1.6\" marker-end=\"url(#ar5)\"/>\r\n\r\n\u003crect x=\"90\" y=\"250\" width=\"250\" height=\"86\" rx=\"10\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"110\" y=\"280\" font-size=\"14\" font-weight=\"600\" fill=\"#0f6e56\">恢复\u003c/text>\r\n\u003ctext x=\"110\" y=\"304\" font-size=\"11.5\" fill=\"#6e6e73\">从最后一个事件接着跑\u003c/text>\r\n\u003ctext x=\"110\" y=\"322\" font-size=\"11.5\" fill=\"#6e6e73\">不用从头重来\u003c/text>\r\n\r\n\u003crect x=\"376\" y=\"250\" width=\"250\" height=\"86\" rx=\"10\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"396\" y=\"280\" font-size=\"14\" font-weight=\"600\" fill=\"#0f6e56\">分叉\u003c/text>\r\n\u003ctext x=\"396\" y=\"304\" font-size=\"11.5\" fill=\"#6e6e73\">从某个事件另起一条\u003c/text>\r\n\u003ctext x=\"396\" y=\"322\" font-size=\"11.5\" fill=\"#6e6e73\">试另一条路，不动原来那条\u003c/text>\r\n\r\n\u003crect x=\"662\" y=\"250\" width=\"250\" height=\"86\" rx=\"10\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"682\" y=\"280\" font-size=\"14\" font-weight=\"600\" fill=\"#0f6e56\">回放\u003c/text>\r\n\u003ctext x=\"682\" y=\"304\" font-size=\"11.5\" fill=\"#6e6e73\">按来源看每一格从哪来\u003c/text>\r\n\u003ctext x=\"682\" y=\"322\" font-size=\"11.5\" fill=\"#6e6e73\">Trajectory 视图\u003c/text>\r\n\r\n\u003ctext x=\"60\" y=\"384\" font-size=\"13\" font-weight=\"600\" fill=\"#1d1d1f\">三个出口共用同一条轴：恢复、分叉、回放，都是这只追加流的不同读法\u003c/text>\r\n\u003ctext x=\"60\" y=\"408\" font-size=\"12.5\" fill=\"#6e6e73\">硬约束：抵达模型请求的一切都必须能从日志重建，由运行时不变式断言\u003c/text>\r\n\r\n\u003crect x=\"56\" y=\"428\" width=\"460\" height=\"46\" rx=\"9\" fill=\"#fef2f2\" stroke=\"#fca5a5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"76\" y=\"457\" font-size=\"12.5\" font-weight=\"600\" fill=\"#991b1b\">轴上没有「删除」这个动作\u003c/text>\r\n\u003crect x=\"536\" y=\"428\" width=\"410\" height=\"46\" rx=\"9\" fill=\"#fffaf0\" stroke=\"#eab676\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"556\" y=\"457\" font-size=\"12.5\" font-weight=\"600\" fill=\"#8a4b0f\">代价：敏感内容也会一起进日志\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>上面一排方块是事件流，从左到右按发生顺序排，每一格都是「已落盘、不可改」。下面三个出口的箭头分别从轴上的不同位置出发，却共用这一条轴——这就是「恢复、分叉、回放共享同一份事件流」的字面意思。轴上没有删除动作，所以叫 append-only。\u003cb>这里的关键不是「有日志」，而是日志的地位：模型历史是从它投影出来的，它是唯一事实来源，不是旁路副本。\u003c/b>最后那两块红黄标签是同一个设计的两个后果：可追溯，以及敏感内容也会被完整记下来。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003cscript>\r\n(function(){\r\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\r\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\r\n  svgs.forEach(function(svg){\r\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\r\n    var vp=document.createElement('div');vp.className='pz-viewport';\r\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\r\n    var bar=document.createElement('div');bar.className='pz-toolbar';\r\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\r\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\r\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\r\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\r\n    var badge=document.createElement('div');\r\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\r\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\r\n    if(isTouch)vp.appendChild(badge);\r\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\r\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\r\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\r\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\r\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\r\n    function zoom(f,cx,cy){\r\n      var r=vp.getBoundingClientRect();\r\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\r\n      var px=cx-r.left-tx,py=cy-r.top-ty;\r\n      var n=Math.min(4,Math.max(0.5,scale*f));\r\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\r\n    }\r\n    function ids(){return Object.keys(pointers);}\r\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\r\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\r\n    function setUnlocked(v){\r\n      dragUnlocked=!!v;\r\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\r\n      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';\r\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\r\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\r\n    }\r\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\r\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\r\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\r\n    svg.addEventListener('wheel',function(e){\r\n      if(!zoomMode)return;\r\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\r\n    },{passive:false});\r\n    svg.addEventListener('pointerdown',function(e){\r\n      if(e.pointerType==='mouse'&&e.button!==0)return;\r\n      lastType=e.pointerType;\r\n      if(e.pointerType==='touch')lastTouchT=Date.now();\r\n      downX=e.clientX;downY=e.clientY;moved=false;\r\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\r\n      var n=ids().length;\r\n      if(n===1){\r\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\r\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\r\n      }else if(n===2){\r\n        var p=pair();dragging=false;vp.classList.remove('dragging');\r\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\r\n      }\r\n    });\r\n    svg.addEventListener('pointermove',function(e){\r\n      if(!pointers[e.pointerId])return;\r\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\r\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\r\n      if(ids().length===2&&pinch){\r\n        var p=pair(),d=dist2(p[0],p[1]);\r\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\r\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\r\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\r\n        pinch={d:d,x:mx,y:my};\r\n      }else if(ids().length===1&&dragging){\r\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\r\n        lastX=e.clientX;lastY=e.clientY;apply();\r\n      }\r\n    });\r\n    function end(e){\r\n      if(!pointers[e.pointerId])return;\r\n      var wasTouch=pointers[e.pointerId].t==='touch';\r\n      delete pointers[e.pointerId];\r\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\r\n      var k=ids();\r\n      if(k.length\u003c2)pinch=null;\r\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\r\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\r\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\r\n      if(wasTouch&&k.length===0&&!moved){\r\n        var now=Date.now();\r\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\r\n          setUnlocked(!dragUnlocked);lastTapT=0;\r\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\r\n      }\r\n      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT\u003c400){zoomMode=false;vp.classList.remove('zooming');}\r\n    }\r\n    svg.addEventListener('pointerup',end);\r\n    svg.addEventListener('pointercancel',end);\r\n    svg.addEventListener('dblclick',function(e){\r\n      if(isTouch)return;\r\n      zoomMode=!zoomMode;\r\n      vp.classList.toggle('zooming',zoomMode);\r\n      if(!zoomMode){scale=1;tx=0;ty=0;apply();}\r\n    });\r\n  });\r\n})();\r\n\u003c/script>\r\n\u003c/body>\r\n\u003c/html>\r\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"先把三样东西分开：模型、harness、环境"},{"n":2,"title":"大多数 harness：一个内核，外面一圈钩子"},{"n":3,"title":"把内核也拆成插件：挂上去，摘干净"},{"n":4,"title":"「模式」不是开关，是几份组装清单"},{"n":5,"title":"为什么敢让你拆：一条只追加的事件流"}]</script>
 
 <script>
 (function(){
@@ -1022,6 +865,12 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -1038,12 +887,61 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -1068,7 +966,6 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -1098,14 +995,64 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -1114,11 +1061,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -1128,6 +1082,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -1142,7 +1100,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();

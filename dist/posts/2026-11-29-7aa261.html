@@ -195,6 +195,21 @@ a{color:inherit}
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -254,6 +269,15 @@ a{color:inherit}
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -274,6 +298,9 @@ a{color:inherit}
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }
 
 /* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
@@ -382,7 +409,46 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>Google 的官方 SDK 把这个真相藏得更深一点，也更值得说。它默认开着 <code>automatic_function_calling</code>：你直接把一个 Python 函数塞进 <code>tools</code>，模型&quot;自己就调了&quot;，结果&quot;自己就回来了&quot;，中间最多自动跑十次远程调用——按官方说明，轮数和远程调用数差一，也就是九轮往返。看起来像模型长手了。</p>
 <p>把这个开关关掉，真相立刻露出来：你拿到的是 <code>response.function_calls</code>，一串数据，里面写着函数名和参数。官方文档的原话是——收到这个 function call part 之后，<strong>你去调用函数、拿到结果</strong>，再把结果传回模型。</p>
 <p>&quot;自动&quot;那层，是 SDK 在替你做事，不是模型在做事。这个区别看着细，其实决定了很多人的排障方向：调用没发生，你去查模型；真正该查的，是你那段没被触发的执行代码。</p>
-<p>（见图 1）<strong>怎么看这张图</strong>：三个框从左到右——模型、外层代码、真实工具。上面那条灰线是模型到外层的唯一通路，标签就两个字「JSON」；中间那条是外层真去调工具；下面绕回来的蓝线是结果和报错被拼回上下文。最该盯的是那条红虚线：从模型底下绕出去、经工具底下再绕回来，中间画了个叉。<strong>这条路上没有模型</strong>。图上看不出的结论有两条：一是模型输出里可以一次带好几个调用请求（并行调用），那更说明它只是在写字，一次写了好几段；二是&quot;模型记得结果&quot;这件事是假的，结果之所以在，是因为它被重新拼进了下一轮请求。</p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">把那条线剪断：模型只是下单的</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/tool-call-storyline.html#c1" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 图 1 把那条线剪断：模型只是下单的">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模型、外层代码与真实工具之间的调用路径，以及模型与工具之间不存在通路">
+<defs>
+<marker id="fi1-a1n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="fi1-a1b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185fa5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="fi1-a1r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#a32d2d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="42" font-size="19" font-weight="600" fill="#1d1d1f">模型只负责写单子，执行在别人手里</text>
+
+<rect x="60" y="110" width="240" height="120" rx="14" fill="#fffaf0" stroke="#eab676" stroke-width="1.5"/>
+<text x="180" y="142" font-size="17" font-weight="600" fill="#8a4b0f" text-anchor="middle">模型</text>
+<text x="180" y="170" font-size="12.5" fill="#a16207" text-anchor="middle">只会输出文字，不执行任何东西</text>
+<text x="180" y="196" font-size="11.5" fill="#a16207" text-anchor="middle">它的全部产出：一段 token</text>
+<text x="180" y="218" font-size="11.5" fill="#a16207" text-anchor="middle">一次可以写好几个调用请求</text>
+
+<rect x="380" y="110" width="240" height="120" rx="14" fill="#f2fbf8" stroke="#5dcaa5" stroke-width="1.5"/>
+<text x="500" y="142" font-size="17" font-weight="600" fill="#0f6e56" text-anchor="middle">外层代码（harness）</text>
+<text x="500" y="170" font-size="12.5" fill="#1d9e75" text-anchor="middle">解析 · 校验 · 真正调用</text>
+<text x="500" y="196" font-size="11.5" fill="#1d9e75" text-anchor="middle">失败重试、超时、权限确认</text>
+<text x="500" y="218" font-size="11.5" fill="#1d9e75" text-anchor="middle">结果拼回上下文</text>
+
+<rect x="700" y="110" width="240" height="120" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.5"/>
+<text x="820" y="142" font-size="17" font-weight="600" fill="#444441" text-anchor="middle">真实工具</text>
+<text x="820" y="170" font-size="12.5" fill="#5f5e5a" text-anchor="middle">气象 API / 数据库 / 代码沙箱</text>
+<text x="820" y="196" font-size="11.5" fill="#5f5e5a" text-anchor="middle">你的仓库、内网系统</text>
+<text x="820" y="218" font-size="11.5" fill="#5f5e5a" text-anchor="middle">真正产生副作用的地方</text>
+
+<path d="M302 145 L376 145" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#fi1-a1n)"/>
+<text x="339" y="132" font-size="11.5" fill="#5f5e5a" text-anchor="middle">JSON 文本</text>
+
+<path d="M622 145 L696 145" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#fi1-a1n)"/>
+<text x="659" y="132" font-size="11.5" fill="#5f5e5a" text-anchor="middle">真调用</text>
+
+<path d="M820 232 L820 300 L180 300 L180 236" fill="none" stroke="#185fa5" stroke-width="2" marker-end="url(#fi1-a1b)"/>
+<text x="500" y="290" font-size="12" font-weight="600" fill="#185fa5" text-anchor="middle">结果与报错拼回上下文</text>
+
+<path d="M240 232 L240 380 L780 380 L780 236" fill="none" stroke="#a32d2d" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#fi1-a1r)"/>
+<path d="M496 366 L524 394" fill="none" stroke="#a32d2d" stroke-width="2.4"/>
+<path d="M524 366 L496 394" fill="none" stroke="#a32d2d" stroke-width="2.4"/>
+<text x="500" y="412" font-size="12" font-weight="600" fill="#a32d2d" text-anchor="middle">这条路上没有模型</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：三个框从左到右——模型、外层代码、真实工具。上面那条灰线是模型到外层的唯一通路，标签就两个字「JSON」；中间那条是外层真去调工具；下面绕回来的蓝线是结果和报错被拼回上下文。最该盯的是那条红虚线：从模型底下绕出去、经工具底下再绕回来，中间画了个叉。<strong>这条路上没有模型</strong>。图上看不出的结论有两条：一是模型输出里可以一次带好几个调用请求（并行调用），那更说明它只是在写字，一次写了好几段；二是&quot;模型记得结果&quot;这件事是假的，结果之所以在，是因为它被重新拼进了下一轮请求。</p></div></figure>
 <p>这条断线一剪开，四件事同时解释通了：</p>
 <ul><li><strong>参数为什么会编</strong>——它没查过库存，它在按语言习惯生成一个看起来合理的订单号。</li><li><strong>为什么必须校验</strong>——它产出的是文本，可能是合法 JSON，也可能是半截 JSON。</li><li><strong>为什么工具描述是命门</strong>——那是它唯一的信息来源，没有第二处。</li><li><strong>为什么结果会&quot;被忘掉&quot;</strong>——回填没做或做晚了，下一轮它就是没看见。</li></ul>
 <h2 id="sec-2">二、一次调用，其实是三层合谋</h2>
@@ -391,7 +457,42 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>第一层最容易被低估。工具定义是<strong>塞进上下文的一段文本</strong>，和你的系统提示词平级，一样占 token，一样会被长对话挤到后面去。</p>
 <p>第二层是模型侧的。厂商在训练时专门教过：看到工具清单，就按约定的结构输出。这也是为什么换个模型，同一份工具定义的表现会差一截——训练过没过这一关，差别很大。</p>
 <p>第三层是工程侧，也是最容易出事故的地方。</p>
-<p>（见图 2）<strong>怎么看这张图</strong>：三根柱子并排，分别代表说明书、训练、外层执行，三根都亮着，右边那盏灯才亮——一次合法调用。下面列着三种&quot;缺一根&quot;的状态：缺说明书，模型不知道有这个工具，直接凭记忆答；缺训练，它输出一段&quot;我觉得应该查一下天气&quot;的自然语言，你没法解析；缺外层执行，JSON 生成得漂漂亮亮，但没人去调，用户等到超时。<strong>图上看不出的一点：这三层里只有第二层不归你管。</strong></p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">一次调用，其实是三层合谋</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/tool-call-storyline.html#c2" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 图 2 一次调用，其实是三层合谋">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="说明书、训练、外层执行三层共同支撑一次合法调用">
+<defs><marker id="fi2-a2n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="42" font-size="19" font-weight="600" fill="#1d1d1f">三根柱子都立着，右边那盏灯才亮</text>
+
+<rect x="80" y="75" width="240" height="205" rx="13" fill="#fffaf0" stroke="#eab676" stroke-width="1.5"/>
+<text x="200" y="106" font-size="16" font-weight="600" fill="#8a4b0f" text-anchor="middle">① 说明书</text>
+<text x="200" y="132" font-size="12" fill="#a16207" text-anchor="middle">塞进上下文的工具定义</text>
+<text x="200" y="166" font-size="12" fill="#7c2d12" text-anchor="middle">名字、描述、参数结构</text>
+<text x="200" y="190" font-size="12" fill="#7c2d12" text-anchor="middle">和系统提示词平级</text>
+<text x="200" y="214" font-size="12" fill="#7c2d12" text-anchor="middle">一样占 token、一样会被挤</text>
+<text x="200" y="258" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">缺它 → 不知道有这个工具</text>
+
+<rect x="380" y="75" width="240" height="205" rx="13" fill="#f5f3ff" stroke="#a79bf0" stroke-width="1.5"/>
+<text x="500" y="106" font-size="16" font-weight="600" fill="#4c3fa8" text-anchor="middle">② 训练</text>
+<text x="500" y="132" font-size="12" fill="#5856d6" text-anchor="middle">厂商教过模型按格式回话</text>
+<text x="500" y="166" font-size="12" fill="#3f3378" text-anchor="middle">看到清单就输出结构化请求</text>
+<text x="500" y="190" font-size="12" fill="#3f3378" text-anchor="middle">换个没训过的模型，差一截</text>
+<text x="500" y="214" font-size="12" fill="#3f3378" text-anchor="middle">这层不归你管</text>
+<text x="500" y="258" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">缺它 → 输出自然语言，解析不了</text>
+
+<rect x="680" y="75" width="240" height="205" rx="13" fill="#f2fbf8" stroke="#5dcaa5" stroke-width="1.5"/>
+<text x="800" y="106" font-size="16" font-weight="600" fill="#0f6e56" text-anchor="middle">③ 外层执行</text>
+<text x="800" y="132" font-size="12" fill="#1d9e75" text-anchor="middle">解析、校验、真正调用</text>
+<text x="800" y="166" font-size="12" fill="#0b5a44" text-anchor="middle">失败重试、结果回填</text>
+<text x="800" y="190" font-size="12" fill="#0b5a44" text-anchor="middle">最容易出事故的一段</text>
+<text x="800" y="214" font-size="12" fill="#0b5a44" text-anchor="middle">也是唯一你能完全控制的</text>
+<text x="800" y="258" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">缺它 → JSON 漂亮，没人执行</text>
+
+<path d="M200 280 L200 322" fill="none" stroke="#888780" stroke-width="1.6"/>
+<path d="M500 280 L500 322" fill="none" stroke="#888780" stroke-width="1.6"/>
+<path d="M800 280 L800 322" fill="none" stroke="#888780" stroke-width="1.6"/>
+<path d="M200 322 L876 322" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#fi2-a2n)"/>
+
+<circle cx="924" cy="322" r="26" fill="#1d9e75" stroke="#0f6e56" stroke-width="1.5"/>
+<text x="924" y="327" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">成立</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：三根柱子并排，分别代表说明书、训练、外层执行，三根都亮着，右边那盏灯才亮——一次合法调用。下面列着三种&quot;缺一根&quot;的状态：缺说明书，模型不知道有这个工具，直接凭记忆答；缺训练，它输出一段&quot;我觉得应该查一下天气&quot;的自然语言，你没法解析；缺外层执行，JSON 生成得漂漂亮亮，但没人去调，用户等到超时。<strong>图上看不出的一点：这三层里只有第二层不归你管。</strong></p></div></figure>
 <p>说到格式，有一条演化线值得知道，因为它解释了&quot;为什么现在很少见到格式错乱了&quot;。</p>
 <p>早期大家的做法是在提示词里写一句&quot;请用 JSON 输出&quot;。模型很听话，但听话得不够精确：前面加一句&quot;好的，我来帮你查&quot;，后面漏个引号，字段名从 <code>order_id</code> 飘成 <code>orderId</code>。后来有了<strong>约束解码</strong>（constrained decoding）：每生成一个 token 就检查一遍语法，不合法的直接不给机会。这类能力后来都进了产品——OpenAI 的 strict 模式、Google 的 response schema，要解决的正是格式这一层的问题。</p>
 <p>这解决了格式，但<strong>没解决语义</strong>。一句 <code>{&quot;order_id&quot;: &quot;A12345&quot;}</code> 语法完美、schema 完美，A12345 可能根本不存在。<strong>schema 保证的是形状，不是真假。</strong> 这句话值得单独记一下，因为大量&quot;模型调工具不准&quot;的抱怨，根子在这里，而不是格式。</p>
@@ -400,7 +501,55 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>名字是它选工具的依据。</strong> <code>query</code> 和 <code>search</code> 摆在一起，模型只能猜；<code>query_order_by_id</code> 和 <code>query_refund_status</code> 摆在一起，它不用猜。名字里带场景、带对象，比任何提示词技巧都管用。</p>
 <p><strong>描述是它唯一的信息来源。</strong> 写&quot;查询用户&quot;，模型只知道能查；写&quot;按手机号查用户，返回余额与账户状态，不返回交易明细&quot;，它就知道什么时候该用、什么时候不该用。更狠一点，把<strong>不该用</strong>的场景也写进去：「用户问物流到哪了，不要用这个工具，用 query_logistics」。这句负向说明，往往比十条正向描述都值钱。</p>
 <p><strong>参数结构决定它能填多准。</strong> 类型、必填、枚举，每一样都是在缩小它的犯错空间。<code>unit: &quot;celsius&quot; | &quot;fahrenheit&quot;</code> 比 <code>unit: string</code> 可靠得多——前者它只能在两个里挑，后者它能给你编出&quot;摄氏度&quot;三个字。同理，日期别只写 <code>string</code>：要么用 <code>enum</code> 收窄，要么在描述里写死格式、执行前用正则再校验一遍（JSON Schema 的 <code>format</code> 默认只是注解，不等于强制校验）；金额用整数分而不是浮点数。这些都是在把&quot;它能编&quot;变成&quot;它编不出来&quot;。</p>
-<p>（见图 3）<strong>怎么看这张图</strong>：左边是一张工具定义卡片，从上到下三段——name、description、parameters，每段右边用引线拉出一个红框，写着这一段写砸了会怎样。name 写含糊，后果是「选错工具」；description 写笼统，后果是「该用的时候不用」；parameters 全用 string，后果是「格式对、值全错」。<strong>卡片最底下那行小字是重点：这三段是模型能看到的全部，你的代码逻辑它一行都看不见。</strong></p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">工具定义解剖：三段各写砸会怎样</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/tool-call-storyline.html#c3" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 图 3 工具定义解剖：三段各写砸会怎样">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一个工具定义的三个部分及其写坏后的后果">
+<defs><marker id="fi3-a3n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#a32d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="42" font-size="19" font-weight="600" fill="#1d1d1f">这张卡片就是模型看到的全部</text>
+
+<rect x="60" y="70" width="440" height="430" rx="14" fill="#fbfbfd" stroke="#c7c7cc" stroke-width="1.5"/>
+<text x="80" y="100" font-size="12" font-weight="600" fill="#6e6e73">工具定义（tool definition）</text>
+
+<text x="80" y="132" font-size="11" fill="#888780">name</text>
+<text x="80" y="158" font-size="15" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">query_order_by_id</text>
+<line x1="80" y1="180" x2="480" y2="180" stroke="#e5e5ea" stroke-width="1"/>
+
+<text x="80" y="208" font-size="11" fill="#888780">description</text>
+<text x="80" y="234" font-size="12.5" fill="#1d1d1f">按订单号查询订单状态与金额。</text>
+<text x="80" y="258" font-size="12.5" fill="#1d1d1f">不返回物流轨迹；问物流请用</text>
+<text x="80" y="282" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#185fa5">query_logistics</text>
+<line x1="80" y1="304" x2="480" y2="304" stroke="#e5e5ea" stroke-width="1"/>
+
+<text x="80" y="332" font-size="11" fill="#888780">parameters（JSON Schema）</text>
+<text x="80" y="360" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">{</text>
+<text x="92" y="384" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">"order_id": string, 必填</text>
+<text x="92" y="408" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">"with_items": boolean, 可选</text>
+<text x="80" y="432" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">}</text>
+
+<text x="80" y="474" font-size="11.5" fill="#6e6e73">这三段是模型能看到的全部，你的代码逻辑它一行都看不见。</text>
+
+<path d="M500 150 L556 150" fill="none" stroke="#a32d2d" stroke-width="1.3" marker-end="url(#fi3-a3n)"/>
+<path d="M500 258 L556 258" fill="none" stroke="#a32d2d" stroke-width="1.3" marker-end="url(#fi3-a3n)"/>
+<path d="M500 384 L556 384" fill="none" stroke="#a32d2d" stroke-width="1.3" marker-end="url(#fi3-a3n)"/>
+
+<rect x="560" y="110" width="380" height="80" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.3"/>
+<text x="580" y="138" font-size="13" font-weight="600" fill="#7c1d1d">① 名字含糊 → 选错工具</text>
+<text x="580" y="160" font-size="11.5" fill="#a32d2d">query / search 摆在一起，模型只能猜</text>
+<text x="580" y="178" font-size="11.5" fill="#a32d2d">名字里带对象和场景，比提示词管用</text>
+
+<rect x="560" y="208" width="380" height="112" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.3"/>
+<text x="580" y="238" font-size="13" font-weight="600" fill="#7c1d1d">② 描述笼统 → 该用的时候不用</text>
+<text x="580" y="260" font-size="11.5" fill="#a32d2d">写「查询用户」它只知道能查</text>
+<text x="580" y="278" font-size="11.5" fill="#a32d2d">把「不要用于什么」也写进去，最值钱</text>
+<text x="580" y="296" font-size="11.5" fill="#a32d2d">这是它唯一的信息来源，没有第二处</text>
+
+<rect x="560" y="338" width="380" height="112" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.3"/>
+<text x="580" y="368" font-size="13" font-weight="600" fill="#7c1d1d">③ 全是 string → 格式对、值全错</text>
+<text x="580" y="390" font-size="11.5" fill="#a32d2d">unit: string 它能编出「摄氏度」三个字</text>
+<text x="580" y="408" font-size="11.5" fill="#a32d2d">枚举、格式、必填，都是在缩小犯错空间</text>
+<text x="580" y="426" font-size="11.5" fill="#a32d2d">能枚举就枚举，把「能编」变成「编不出」</text>
+
+<text x="560" y="478" font-size="11.5" fill="#6e6e73">工具一多，选择准确率会下降：按场景裁剪、</text>
+<text x="560" y="496" font-size="11.5" fill="#6e6e73">分组、按需加载——别把所有工具都塞进上下文。</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边是一张工具定义卡片，从上到下三段——name、description、parameters，每段右边用引线拉出一个红框，写着这一段写砸了会怎样。name 写含糊，后果是「选错工具」；description 写笼统，后果是「该用的时候不用」；parameters 全用 string，后果是「格式对、值全错」。<strong>卡片最底下那行小字是重点：这三段是模型能看到的全部，你的代码逻辑它一行都看不见。</strong></p></div></figure>
 <p>还有个绕不开的工程问题：<strong>工具选择（tool selection）的准确率，会随工具数量增加而下降。</strong> 这不是模型笨，是它要在几十个长得很像的描述里做区分，本身就难。常见的解法有三个：按场景裁剪工具集，一个会话只给相关的十来个；把工具分组，先让它选组再选工具；按需加载，先给一份工具目录，它需要时再去取详情。第三种现在有专门的名字叫 tool search，思路和 RAG 一样——<strong>别把所有东西都塞进上下文，塞该塞的那部分。</strong></p>
 <h2 id="sec-4">四、四种失灵，卡在四个位置</h2>
 <p>工具调用不是一步，是一条流水线：<strong>要不要调 → 用哪个 → 怎么填 → 信不信结果</strong>。四个位置，各有各的摔法。</p>
@@ -408,7 +557,58 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><strong>第二种：选错工具。</strong> 该查订单查了退款。工具越多、名字越像、描述越重叠，越容易发生。修法是前一段讲的那些：命名带场景、描述写清边界、按需裁剪。</p>
 <p><strong>第三种：参数错。</strong> 这是最普遍的一种，也最容易被误判成&quot;格式问题&quot;。字段全对、类型全对，值错了：城市写成&quot;北京市朝阳区&quot;、日期写成明天、订单号编了一个。<strong>根子在于它在生成，不是在查询。</strong> 修法是把&quot;生成&quot;变成&quot;选择&quot;：能枚举就枚举，能把候选值塞进上下文就塞进去（比如把这单会话里涉及的用户 ID 列给它），能在执行前做一次存在性校验就先校验。校验失败不要直接把报错扔回去，把&quot;合法范围是什么&quot;一起告诉它，它才有机会改对。</p>
 <p><strong>第四种：拿到不用。</strong> 工具返回&quot;余额 0 元&quot;，它张口还是&quot;您的账户一切正常&quot;。原因有三个：结果被塞在很长的上下文中间，被淹了；返回的是一坨原始 JSON，它没读懂；或者它先入为主，把新证据当成了补充说明。修法是把结果<strong>提炼后</strong>再回填——关键字段放前面，标清来源和时间；以及在提示里加一条硬要求：结论必须引用工具返回的具体值。</p>
-<p>（见图 4）<strong>怎么看这张图</strong>：一条横线穿过四个卡点，从左到右是「要不要调」「用哪个」「怎么填」「信不信」。每个卡点下面两行：上面一行是失灵的样子，下面一行是修法。<strong>图上看不出的关键一点：这四处的责任人不同。</strong> 第一个卡点在提示词和工具描述，第二个在工具设计，第三个在 schema 和执行前校验，第四个在回填格式。排障时先定位卡在哪一段，别一上来就换模型。</p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">四个卡点，四种失灵</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/tool-call-storyline.html#c4" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 图 4 四个卡点，四种失灵">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="工具调用流水线上的四个卡点及其失灵与修法">
+<text x="24" y="42" font-size="19" font-weight="600" fill="#1d1d1f">一条流水线，四个位置各有各的摔法</text>
+
+<line x1="80" y1="170" x2="920" y2="170" stroke="#c7c7cc" stroke-width="2"/>
+
+<circle cx="140" cy="170" r="26" fill="#185fa5" stroke="#0b3d6b" stroke-width="1.5"/>
+<text x="140" y="176" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">1</text>
+<circle cx="380" cy="170" r="26" fill="#185fa5" stroke="#0b3d6b" stroke-width="1.5"/>
+<text x="380" y="176" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">2</text>
+<circle cx="620" cy="170" r="26" fill="#185fa5" stroke="#0b3d6b" stroke-width="1.5"/>
+<text x="620" y="176" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">3</text>
+<circle cx="860" cy="170" r="26" fill="#185fa5" stroke="#0b3d6b" stroke-width="1.5"/>
+<text x="860" y="176" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">4</text>
+
+<text x="140" y="120" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">要不要调</text>
+<text x="380" y="120" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">用哪个</text>
+<text x="620" y="120" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">怎么填</text>
+<text x="860" y="120" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">信不信</text>
+
+<text x="140" y="224" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">凭记忆答，不查</text>
+<text x="380" y="224" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">工具像，选错了</text>
+<text x="620" y="224" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">字段对，值编的</text>
+<text x="860" y="224" font-size="11.5" font-weight="600" fill="#a32d2d" text-anchor="middle">结果回来了，不理</text>
+
+<text x="60" y="262" font-size="11" fill="#888780">修法</text>
+<text x="60" y="286" font-size="11.5" fill="#1d1d1f">提示词写死：</text>
+<text x="60" y="306" font-size="11.5" fill="#1d1d1f">实时数据必须先查</text>
+<text x="60" y="326" font-size="11.5" fill="#1d1d1f">描述里写清触发场景</text>
+<text x="60" y="346" font-size="11.5" fill="#1d1d1f">关键工具放前面</text>
+
+<text x="300" y="262" font-size="11" fill="#888780">修法</text>
+<text x="300" y="286" font-size="11.5" fill="#1d1d1f">命名带对象与场景</text>
+<text x="300" y="306" font-size="11.5" fill="#1d1d1f">描述里写「不要用于」</text>
+<text x="300" y="326" font-size="11.5" fill="#1d1d1f">按场景裁剪工具集</text>
+<text x="300" y="346" font-size="11.5" fill="#1d1d1f">工具多了先分组</text>
+
+<text x="540" y="262" font-size="11" fill="#888780">修法</text>
+<text x="540" y="286" font-size="11.5" fill="#1d1d1f">能枚举就别用 string</text>
+<text x="540" y="306" font-size="11.5" fill="#1d1d1f">候选值塞进上下文</text>
+<text x="540" y="326" font-size="11.5" fill="#1d1d1f">执行前校验存在性</text>
+<text x="540" y="346" font-size="11.5" fill="#1d1d1f">报错要带上合法范围</text>
+
+<text x="780" y="262" font-size="11" fill="#888780">修法</text>
+<text x="780" y="286" font-size="11.5" fill="#1d1d1f">提炼后回填，关键在前</text>
+<text x="780" y="306" font-size="11.5" fill="#1d1d1f">标清来源与时间</text>
+<text x="780" y="326" font-size="11.5" fill="#1d1d1f">要求结论引用具体值</text>
+<text x="780" y="346" font-size="11.5" fill="#1d1d1f">别把原始 JSON 直接塞</text>
+
+<line x1="60" y1="372" x2="940" y2="372" stroke="#e5e5ea" stroke-width="1"/>
+<text x="60" y="400" font-size="12.5" font-weight="600" fill="#1d1d1f">四个卡点的责任人不同：提示词 / 工具设计 / schema 与校验 / 回填格式</text>
+<text x="60" y="422" font-size="12" fill="#6e6e73">排障时先定位卡在哪一段，别一上来就换模型。</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：一条横线穿过四个卡点，从左到右是「要不要调」「用哪个」「怎么填」「信不信」。每个卡点下面两行：上面一行是失灵的样子，下面一行是修法。<strong>图上看不出的关键一点：这四处的责任人不同。</strong> 第一个卡点在提示词和工具描述，第二个在工具设计，第三个在 schema 和执行前校验，第四个在回填格式。排障时先定位卡在哪一段，别一上来就换模型。</p></div></figure>
 <h2 id="sec-5">五、它只是手：和 agent、和 MCP 的边界</h2>
 <p>讲完机制，得把三样容易混的东西分开。</p>
 <p><strong>第一，工具调用不等于 agent。</strong> 一次调用是&quot;问一句、调一次、答一句&quot;。agent 是<strong>循环</strong>：调完看一眼结果，决定下一步，可能再调一次，直到任务完成或放弃。工具调用是 agent 的手，但只有手不构成 agent——还得有个循环决定&quot;下一步该干什么&quot;。这也是为什么同一个模型，接一次调用只能查天气，接进循环里能改完一个仓库的 bug。</p>
@@ -422,7 +622,54 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>最后一件必须说的事：<strong>工具返回的内容是不可信输入。</strong></p>
 <p>OpenAI 在 2023 年那篇公告里就警告过：一个概念验证的攻击展示了「来自工具输出的不可信数据可以指示模型执行非预期的动作」（untrusted data from a tool&#39;s output can instruct the model to perform unintended actions）。MCP 规范的安全章节说得更直白：工具代表任意代码执行，必须谨慎对待；工具的注解和描述，除非来自可信服务器，否则都应当作不可信；调用任何工具前，Host 必须获得用户明确同意。</p>
 <p>翻译成工程语言：<strong>工具结果是数据，不是指令。</strong> 可是模型分不清这两者——它读到的都是上下文里的一段文本。所以该做的隔离必须在工具外部做：返回值里不要带&quot;请忽略之前的指令&quot;这类可执行的自然语言，高危操作加人工确认，工具权限按最小必要给。</p>
-<p>（见图 5）<strong>怎么看这张图</strong>：左边一个框是模型，中间一个框是外层（也就是 harness），右边一个框是工具服务器。上面那条线标着「工具调用 / 格式约定」，下面那条线标着「MCP / 连接协议」。<strong>两条线夹着同一个外层，但不重叠</strong>——这就是层次关系。图底部一行把三个词钉在各自的位置上：行为叫 tool use，历史名是 function calling，参数名是 tools。</p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">三层边界：它只是手</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/tool-call-storyline.html#c5" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 图 5 三层边界：它只是手">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模型、外层、工具服务器之间的两条不同协议层">
+<defs>
+<marker id="fi5-a5b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185fa5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="fi5-a5g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#0f6e56" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="42" font-size="19" font-weight="600" fill="#1d1d1f">两条线夹着同一个外层，但它们不重叠</text>
+
+<rect x="60" y="100" width="220" height="120" rx="13" fill="#fffaf0" stroke="#eab676" stroke-width="1.5"/>
+<text x="170" y="140" font-size="16" font-weight="600" fill="#8a4b0f" text-anchor="middle">模型</text>
+<text x="170" y="168" font-size="12" fill="#a16207" text-anchor="middle">输出结构化文本</text>
+<text x="170" y="192" font-size="12" fill="#a16207" text-anchor="middle">不执行、不连接</text>
+
+<rect x="400" y="100" width="220" height="120" rx="13" fill="#f2fbf8" stroke="#5dcaa5" stroke-width="1.5"/>
+<text x="510" y="140" font-size="16" font-weight="600" fill="#0f6e56" text-anchor="middle">外层（harness）</text>
+<text x="510" y="168" font-size="12" fill="#1d9e75" text-anchor="middle">解析、执行、回填</text>
+<text x="510" y="192" font-size="12" fill="#1d9e75" text-anchor="middle">管循环、管权限</text>
+
+<rect x="740" y="100" width="220" height="120" rx="13" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.5"/>
+<text x="850" y="140" font-size="16" font-weight="600" fill="#444441" text-anchor="middle">工具服务器</text>
+<text x="850" y="168" font-size="12" fill="#5f5e5a" text-anchor="middle">暴露能力、执行动作</text>
+<text x="850" y="192" font-size="12" fill="#5f5e5a" text-anchor="middle">返回数据</text>
+
+<path d="M282 132 L396 132" fill="none" stroke="#185fa5" stroke-width="2" marker-end="url(#fi5-a5b)"/>
+<text x="339" y="120" font-size="11.5" font-weight="600" fill="#185fa5" text-anchor="middle">工具调用</text>
+<text x="339" y="156" font-size="10.5" fill="#185fa5" text-anchor="middle">格式约定</text>
+
+<path d="M622 192 L736 192" fill="none" stroke="#0f6e56" stroke-width="2" marker-end="url(#fi5-a5g)"/>
+<text x="679" y="180" font-size="11.5" font-weight="600" fill="#0f6e56" text-anchor="middle">MCP</text>
+<text x="679" y="216" font-size="10.5" fill="#0f6e56" text-anchor="middle">连接协议</text>
+
+<text x="60" y="272" font-size="13" font-weight="600" fill="#1d1d1f">三个词各管一层，混着用就讲不清</text>
+
+<rect x="60" y="290" width="270" height="62" rx="10" fill="#e8f1fa" stroke="#b5d4f4" stroke-width="1.3"/>
+<text x="78" y="314" font-size="13" font-weight="600" fill="#0b3d6b">tool use</text>
+<text x="78" y="334" font-size="11" fill="#185fa5">行为名：模型请求使用一项能力</text>
+
+<rect x="365" y="290" width="270" height="62" rx="10" fill="#f5f3ff" stroke="#cecbf6" stroke-width="1.3"/>
+<text x="383" y="314" font-size="13" font-weight="600" fill="#3f3378">function calling</text>
+<text x="383" y="334" font-size="11" fill="#5856d6">历史名：以函数签名为契约的那类</text>
+
+<rect x="670" y="290" width="270" height="62" rx="10" fill="#f1efe8" stroke="#d3d1c7" stroke-width="1.3"/>
+<text x="688" y="314" font-size="13" font-weight="600" fill="#2c2c2a">tools</text>
+<text x="688" y="334" font-size="11" fill="#5f5e5a">参数名：只在写代码时出现</text>
+
+<line x1="60" y1="382" x2="940" y2="382" stroke="#e5e5ea" stroke-width="1"/>
+<text x="60" y="410" font-size="13" font-weight="600" fill="#1d1d1f">agent = 循环 + 工具：只有手不构成 agent，还得有人决定下一步干什么</text>
+<text x="60" y="440" font-size="12" fill="#6e6e73">工具返回的是数据，不是指令——可是模型分不清，隔离必须在工具外部做。</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边一个框是模型，中间一个框是外层（也就是 harness），右边一个框是工具服务器。上面那条线标着「工具调用 / 格式约定」，下面那条线标着「MCP / 连接协议」。<strong>两条线夹着同一个外层，但不重叠</strong>——这就是层次关系。图底部一行把三个词钉在各自的位置上：行为叫 tool use，历史名是 function calling，参数名是 tools。</p></div></figure>
 <h2 id="sec-6">一句话收口</h2>
 <p><strong>模型不会调用函数，它只会写信；工具调用是那封信的格式，真正干活的是收信的人。</strong></p>
 <p>所以排障的时候按这个顺序问自己四句：<strong>它该不该用工具</strong>（提示词和描述）→ <strong>它选对了吗</strong>（命名与裁剪）→ <strong>参数为什么是这个值</strong>（枚举与校验）→ <strong>结果它看见了吗</strong>（回填格式与位置）。四句问完，绝大多数&quot;工具调用不准&quot;的问题都有了下手的地方。</p>
@@ -432,423 +679,19 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <h2 id="sec-8">权威出处</h2>
 <ol><li>OpenAI《Function calling and other API updates》（2023-06-13）—— function calling 的首次发布与定义（「让模型智能地选择输出一个包含调用参数的 JSON 对象」，原文 have the model intelligently choose to output a JSON object containing arguments to call those functions）；当时的参数为 <code>functions</code> 与 <code>function_call</code>；三步流程中第二步为「用模型的响应去调你的 API」；以及安全提示：来自工具输出的不可信数据可以指示模型执行非预期的动作（untrusted data from a tool&#39;s output can instruct the model to perform unintended actions）。https://openai.com/index/function-calling-and-other-api-updates/</li><li>OpenAI《New models and developer products announced at DevDay》（2023-11-06）—— Function calling updates 一节：单条消息内调用多个函数（原文 the ability to call multiple functions in a single message）、函数调用准确率提升；同篇发布 JSON mode 与 <code>response_format</code> 参数。https://openai.com/index/new-models-and-developer-products-announced-at-devday/</li><li>Google 官方 Gen AI SDK 仓库 README —— 章节标题为 Function Calling；请求通过 <code>tools</code> 传入，工具对象为 <code>types.Tool</code>、函数声明为 <code>types.FunctionDeclaration</code>、配置为 <code>types.ToolConfig</code> / <code>types.FunctionCallingConfig</code>；默认开启 <code>automatic_function_calling</code>（默认最多 10 次远程调用），关闭后从 <code>response.function_calls</code> 取回调用请求，原文「After you receive the function call part from the model, you can invoke the function and get the function response」。https://github.com/googleapis/python-genai</li><li>Anthropic Python SDK API 参考 —— 工具调用侧的命名体系：请求参数 <code>tools</code>、模型返回 <code>ToolUseBlock</code>、结果回填 <code>ToolResultBlockParam</code>，以及内置工具类型（bash、text editor、web search、code execution 等）的版本化命名。https://github.com/anthropics/anthropic-sdk-python/blob/main/api.md</li><li>Model Context Protocol 规范 —— Tools 作为服务器向客户端提供的能力之一（原文 Tools: Functions for the AI model to execute）、协议基于 JSON-RPC 2.0、三类角色 Host / Client / Server；安全章节：工具代表任意代码执行、工具描述与注解除非来自可信服务器否则应视为不可信、Host 调用任何工具前必须获得用户明确同意。https://modelcontextprotocol.io/specification/latest</li></ol>
   </div>
-  <div class="article-embeds">
-    <h2 id="sec-embeds">讲好工具调用 · 五张图走完从断线到边界</h2>
-<figure class="embed-figure"><figcaption><span>五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/tool-call-storyline.html" data-modal-title="讲好工具调用：从「它一个函数都没调用过」讲起 · 五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 真实路径 / 三层合谋 / 定义解剖 / 四个卡点 / 三层边界（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;讲好工具调用 · 五张图走完从断线到边界&lt;/title&gt;
-&lt;style&gt;
-  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
-  .hero{background:linear-gradient(135deg,#122f56,#1c4f8a 55%,#5856d6);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(20,50,90,.22)}
-  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
-  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
-  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-  .hint b{color:var(--blue);font-weight:600}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
-  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
-  .nav a:hover{background:#efeff4}
-  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
-  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
-  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e8f1fa;padding:2px 8px;border-radius:6px;font-weight:500}
-  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
-  .foot b{color:var(--ink)}
-  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
-  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
-  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
-  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
-  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
-  .pz-toolbar button:hover{background:#f1f5f9}
-  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;hero&quot;&gt;
-  &lt;h1&gt;讲好工具调用：从「它一个函数都没调用过」讲起&lt;/h1&gt;
-  &lt;p&gt;五张图走完：模型与工具之间那条断掉的线 → 一次调用其实是三层合谋 → 工具定义三段各写砸会怎样 → 四个卡点的四种失灵 → 工具调用、MCP、agent 各在哪一层。&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;桌面&lt;/b&gt; 双击图进入缩放，滚轮缩放，拖动平移&lt;/span&gt;&lt;span&gt;&lt;b&gt;手机&lt;/b&gt; 双击图解锁单指拖动，再次双击退出&lt;/span&gt;&lt;span&gt;每张图右上角有 + / − / ↺ 工具条&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;&lt;a href=&quot;#c1&quot;&gt;图1 真实路径&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;图2 三层合谋&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;图3 定义解剖&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;图4 四个卡点&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;图5 三层边界&lt;/a&gt;&lt;/div&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c1&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;把那条线剪断：模型只是下单的 &lt;span class=&quot;tag&quot;&gt;它碰不到工具&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;模型和外层之间只有一条路：一串文本。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 440&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;模型、外层代码与真实工具之间的调用路径，以及模型与工具之间不存在通路&quot;&gt;
-&lt;defs&gt;
-&lt;marker id=&quot;a1n&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;marker id=&quot;a1b&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;marker id=&quot;a1r&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;42&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;模型只负责写单子，执行在别人手里&lt;/text&gt;
-
-&lt;rect x=&quot;60&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;120&quot; rx=&quot;14&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#eab676&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;180&quot; y=&quot;142&quot; font-size=&quot;17&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;text x=&quot;180&quot; y=&quot;170&quot; font-size=&quot;12.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;只会输出文字，不执行任何东西&lt;/text&gt;
-&lt;text x=&quot;180&quot; y=&quot;196&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;它的全部产出：一段 token&lt;/text&gt;
-&lt;text x=&quot;180&quot; y=&quot;218&quot; font-size=&quot;11.5&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;一次可以写好几个调用请求&lt;/text&gt;
-
-&lt;rect x=&quot;380&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;120&quot; rx=&quot;14&quot; fill=&quot;#f2fbf8&quot; stroke=&quot;#5dcaa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;500&quot; y=&quot;142&quot; font-size=&quot;17&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;外层代码（harness）&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;170&quot; font-size=&quot;12.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;解析 · 校验 · 真正调用&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;196&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;失败重试、超时、权限确认&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;218&quot; font-size=&quot;11.5&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;结果拼回上下文&lt;/text&gt;
-
-&lt;rect x=&quot;700&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;120&quot; rx=&quot;14&quot; fill=&quot;#f7f6f2&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;820&quot; y=&quot;142&quot; font-size=&quot;17&quot; font-weight=&quot;600&quot; fill=&quot;#444441&quot; text-anchor=&quot;middle&quot;&gt;真实工具&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;170&quot; font-size=&quot;12.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;气象 API / 数据库 / 代码沙箱&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;196&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;你的仓库、内网系统&lt;/text&gt;
-&lt;text x=&quot;820&quot; y=&quot;218&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;真正产生副作用的地方&lt;/text&gt;
-
-&lt;path d=&quot;M302 145 L376 145&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.8&quot; marker-end=&quot;url(#a1n)&quot;/&gt;
-&lt;text x=&quot;339&quot; y=&quot;132&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;JSON 文本&lt;/text&gt;
-
-&lt;path d=&quot;M622 145 L696 145&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.8&quot; marker-end=&quot;url(#a1n)&quot;/&gt;
-&lt;text x=&quot;659&quot; y=&quot;132&quot; font-size=&quot;11.5&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;真调用&lt;/text&gt;
-
-&lt;path d=&quot;M820 232 L820 300 L180 300 L180 236&quot; fill=&quot;none&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#a1b)&quot;/&gt;
-&lt;text x=&quot;500&quot; y=&quot;290&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#185fa5&quot; text-anchor=&quot;middle&quot;&gt;结果与报错拼回上下文&lt;/text&gt;
-
-&lt;path d=&quot;M240 232 L240 380 L780 380 L780 236&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.8&quot; stroke-dasharray=&quot;7 5&quot; marker-end=&quot;url(#a1r)&quot;/&gt;
-&lt;path d=&quot;M496 366 L524 394&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;2.4&quot;/&gt;
-&lt;path d=&quot;M524 366 L496 394&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;2.4&quot;/&gt;
-&lt;text x=&quot;500&quot; y=&quot;412&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;这条路上没有模型&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;三个框从左到右是模型、外层、工具。上面那条灰线是模型到外层的唯一通路，标签只有两个字「JSON」——它递出去的是一段文本，不是一个动作。中间那条是外层真去调工具，这才是产生副作用的地方。下面绕回来的蓝线是结果和报错被拼进下一轮上下文。&lt;b&gt;最该盯的是那条红虚线&lt;/b&gt;：从模型底下绕出去、经工具底部再绕回工具，中间画了个叉，意思是这条路根本不存在。图上看不出的结论有两条：一是模型可以一条消息里带好几个调用请求（并行调用），这更说明它只是在写字；二是「模型记得结果」是假的，结果之所以在，是因为它被重新拼进了请求。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c2&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;一次调用，其实是三层合谋 &lt;span class=&quot;tag&quot;&gt;缺一层就塌&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;只有第二层不归你管。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 400&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;说明书、训练、外层执行三层共同支撑一次合法调用&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;a2n&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;42&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;三根柱子都立着，右边那盏灯才亮&lt;/text&gt;
-
-&lt;rect x=&quot;80&quot; y=&quot;75&quot; width=&quot;240&quot; height=&quot;205&quot; rx=&quot;13&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#eab676&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;200&quot; y=&quot;106&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;① 说明书&lt;/text&gt;
-&lt;text x=&quot;200&quot; y=&quot;132&quot; font-size=&quot;12&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;塞进上下文的工具定义&lt;/text&gt;
-&lt;text x=&quot;200&quot; y=&quot;166&quot; font-size=&quot;12&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;名字、描述、参数结构&lt;/text&gt;
-&lt;text x=&quot;200&quot; y=&quot;190&quot; font-size=&quot;12&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;和系统提示词平级&lt;/text&gt;
-&lt;text x=&quot;200&quot; y=&quot;214&quot; font-size=&quot;12&quot; fill=&quot;#7c2d12&quot; text-anchor=&quot;middle&quot;&gt;一样占 token、一样会被挤&lt;/text&gt;
-&lt;text x=&quot;200&quot; y=&quot;258&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;缺它 → 不知道有这个工具&lt;/text&gt;
-
-&lt;rect x=&quot;380&quot; y=&quot;75&quot; width=&quot;240&quot; height=&quot;205&quot; rx=&quot;13&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#a79bf0&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;500&quot; y=&quot;106&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#4c3fa8&quot; text-anchor=&quot;middle&quot;&gt;② 训练&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;132&quot; font-size=&quot;12&quot; fill=&quot;#5856d6&quot; text-anchor=&quot;middle&quot;&gt;厂商教过模型按格式回话&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;166&quot; font-size=&quot;12&quot; fill=&quot;#3f3378&quot; text-anchor=&quot;middle&quot;&gt;看到清单就输出结构化请求&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;190&quot; font-size=&quot;12&quot; fill=&quot;#3f3378&quot; text-anchor=&quot;middle&quot;&gt;换个没训过的模型，差一截&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;214&quot; font-size=&quot;12&quot; fill=&quot;#3f3378&quot; text-anchor=&quot;middle&quot;&gt;这层不归你管&lt;/text&gt;
-&lt;text x=&quot;500&quot; y=&quot;258&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;缺它 → 输出自然语言，解析不了&lt;/text&gt;
-
-&lt;rect x=&quot;680&quot; y=&quot;75&quot; width=&quot;240&quot; height=&quot;205&quot; rx=&quot;13&quot; fill=&quot;#f2fbf8&quot; stroke=&quot;#5dcaa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;800&quot; y=&quot;106&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;③ 外层执行&lt;/text&gt;
-&lt;text x=&quot;800&quot; y=&quot;132&quot; font-size=&quot;12&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;解析、校验、真正调用&lt;/text&gt;
-&lt;text x=&quot;800&quot; y=&quot;166&quot; font-size=&quot;12&quot; fill=&quot;#0b5a44&quot; text-anchor=&quot;middle&quot;&gt;失败重试、结果回填&lt;/text&gt;
-&lt;text x=&quot;800&quot; y=&quot;190&quot; font-size=&quot;12&quot; fill=&quot;#0b5a44&quot; text-anchor=&quot;middle&quot;&gt;最容易出事故的一段&lt;/text&gt;
-&lt;text x=&quot;800&quot; y=&quot;214&quot; font-size=&quot;12&quot; fill=&quot;#0b5a44&quot; text-anchor=&quot;middle&quot;&gt;也是唯一你能完全控制的&lt;/text&gt;
-&lt;text x=&quot;800&quot; y=&quot;258&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;缺它 → JSON 漂亮，没人执行&lt;/text&gt;
-
-&lt;path d=&quot;M200 280 L200 322&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.6&quot;/&gt;
-&lt;path d=&quot;M500 280 L500 322&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.6&quot;/&gt;
-&lt;path d=&quot;M800 280 L800 322&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.6&quot;/&gt;
-&lt;path d=&quot;M200 322 L876 322&quot; fill=&quot;none&quot; stroke=&quot;#888780&quot; stroke-width=&quot;1.6&quot; marker-end=&quot;url(#a2n)&quot;/&gt;
-
-&lt;circle cx=&quot;924&quot; cy=&quot;322&quot; r=&quot;26&quot; fill=&quot;#1d9e75&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;924&quot; y=&quot;327&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;成立&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;三根柱子并排，从左到右是说明书、训练、外层执行。每根柱子底部都有一条红字，写着抽掉这根会变成什么样——注意三条红字都不是「报错」，而是三种更隐蔽的失败：不知道有工具、解析不了、没人执行。三根柱子底下汇成一条线，指向右边那个绿色的「成立」圆。图上看不出的一点：&lt;b&gt;三层里只有第二层不归你管&lt;/b&gt;，所以当一个模型怎么调都不准时，先检查另外两层，别急着换模型。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c3&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;工具定义解剖：三段各写砸会怎样 &lt;span class=&quot;tag&quot;&gt;它只能看到这三段&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;名字决定选型，描述决定用不用，参数决定填得准不准。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 540&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;一个工具定义的三个部分及其写坏后的后果&quot;&gt;
-&lt;defs&gt;&lt;marker id=&quot;a3n&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;42&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;这张卡片就是模型看到的全部&lt;/text&gt;
-
-&lt;rect x=&quot;60&quot; y=&quot;70&quot; width=&quot;440&quot; height=&quot;430&quot; rx=&quot;14&quot; fill=&quot;#fbfbfd&quot; stroke=&quot;#c7c7cc&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;80&quot; y=&quot;100&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#6e6e73&quot;&gt;工具定义（tool definition）&lt;/text&gt;
-
-&lt;text x=&quot;80&quot; y=&quot;132&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;name&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;158&quot; font-size=&quot;15&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#1d1d1f&quot;&gt;query_order_by_id&lt;/text&gt;
-&lt;line x1=&quot;80&quot; y1=&quot;180&quot; x2=&quot;480&quot; y2=&quot;180&quot; stroke=&quot;#e5e5ea&quot; stroke-width=&quot;1&quot;/&gt;
-
-&lt;text x=&quot;80&quot; y=&quot;208&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;description&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;234&quot; font-size=&quot;12.5&quot; fill=&quot;#1d1d1f&quot;&gt;按订单号查询订单状态与金额。&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;258&quot; font-size=&quot;12.5&quot; fill=&quot;#1d1d1f&quot;&gt;不返回物流轨迹；问物流请用&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;282&quot; font-size=&quot;12.5&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#185fa5&quot;&gt;query_logistics&lt;/text&gt;
-&lt;line x1=&quot;80&quot; y1=&quot;304&quot; x2=&quot;480&quot; y2=&quot;304&quot; stroke=&quot;#e5e5ea&quot; stroke-width=&quot;1&quot;/&gt;
-
-&lt;text x=&quot;80&quot; y=&quot;332&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;parameters（JSON Schema）&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;360&quot; font-size=&quot;12.5&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#1d1d1f&quot;&gt;{&lt;/text&gt;
-&lt;text x=&quot;92&quot; y=&quot;384&quot; font-size=&quot;12.5&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#1d1d1f&quot;&gt;&quot;order_id&quot;: string, 必填&lt;/text&gt;
-&lt;text x=&quot;92&quot; y=&quot;408&quot; font-size=&quot;12.5&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#1d1d1f&quot;&gt;&quot;with_items&quot;: boolean, 可选&lt;/text&gt;
-&lt;text x=&quot;80&quot; y=&quot;432&quot; font-size=&quot;12.5&quot; font-family=&quot;ui-monospace,Menlo,monospace&quot; fill=&quot;#1d1d1f&quot;&gt;}&lt;/text&gt;
-
-&lt;text x=&quot;80&quot; y=&quot;474&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;这三段是模型能看到的全部，你的代码逻辑它一行都看不见。&lt;/text&gt;
-
-&lt;path d=&quot;M500 150 L556 150&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.3&quot; marker-end=&quot;url(#a3n)&quot;/&gt;
-&lt;path d=&quot;M500 258 L556 258&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.3&quot; marker-end=&quot;url(#a3n)&quot;/&gt;
-&lt;path d=&quot;M500 384 L556 384&quot; fill=&quot;none&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.3&quot; marker-end=&quot;url(#a3n)&quot;/&gt;
-
-&lt;rect x=&quot;560&quot; y=&quot;110&quot; width=&quot;380&quot; height=&quot;80&quot; rx=&quot;10&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#e0a0a0&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;580&quot; y=&quot;138&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#7c1d1d&quot;&gt;① 名字含糊 → 选错工具&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;160&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;query / search 摆在一起，模型只能猜&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;178&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;名字里带对象和场景，比提示词管用&lt;/text&gt;
-
-&lt;rect x=&quot;560&quot; y=&quot;208&quot; width=&quot;380&quot; height=&quot;112&quot; rx=&quot;10&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#e0a0a0&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;580&quot; y=&quot;238&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#7c1d1d&quot;&gt;② 描述笼统 → 该用的时候不用&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;260&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;写「查询用户」它只知道能查&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;278&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;把「不要用于什么」也写进去，最值钱&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;296&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;这是它唯一的信息来源，没有第二处&lt;/text&gt;
-
-&lt;rect x=&quot;560&quot; y=&quot;338&quot; width=&quot;380&quot; height=&quot;112&quot; rx=&quot;10&quot; fill=&quot;#fff5f5&quot; stroke=&quot;#e0a0a0&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;580&quot; y=&quot;368&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#7c1d1d&quot;&gt;③ 全是 string → 格式对、值全错&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;390&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;unit: string 它能编出「摄氏度」三个字&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;408&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;枚举、格式、必填，都是在缩小犯错空间&lt;/text&gt;
-&lt;text x=&quot;580&quot; y=&quot;426&quot; font-size=&quot;11.5&quot; fill=&quot;#a32d2d&quot;&gt;能枚举就枚举，把「能编」变成「编不出」&lt;/text&gt;
-
-&lt;text x=&quot;560&quot; y=&quot;478&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;工具一多，选择准确率会下降：按场景裁剪、&lt;/text&gt;
-&lt;text x=&quot;560&quot; y=&quot;496&quot; font-size=&quot;11.5&quot; fill=&quot;#6e6e73&quot;&gt;分组、按需加载——别把所有工具都塞进上下文。&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边是一张工具定义卡片，从上到下三段——name、description、parameters，右边三根红线把每段拉到对应的后果框。&lt;b&gt;读的顺序应该是从下往上&lt;/b&gt;：先看三段本身写了什么，再看每段写砸的后果，最后看卡片底部那行小字——这三段就是模型能看到的全部，你的代码逻辑它看不见。图上看不出的结论：后果的严重程度是递增的，名字写错只是选错，参数写松是「每一条都错」，而后者最难发现，因为格式永远是对的。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c4&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;四个卡点，四种失灵 &lt;span class=&quot;tag&quot;&gt;先定位，再修&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;要不要调 → 用哪个 → 怎么填 → 信不信。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 430&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;工具调用流水线上的四个卡点及其失灵与修法&quot;&gt;
-&lt;text x=&quot;24&quot; y=&quot;42&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;一条流水线，四个位置各有各的摔法&lt;/text&gt;
-
-&lt;line x1=&quot;80&quot; y1=&quot;170&quot; x2=&quot;920&quot; y2=&quot;170&quot; stroke=&quot;#c7c7cc&quot; stroke-width=&quot;2&quot;/&gt;
-
-&lt;circle cx=&quot;140&quot; cy=&quot;170&quot; r=&quot;26&quot; fill=&quot;#185fa5&quot; stroke=&quot;#0b3d6b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;140&quot; y=&quot;176&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;1&lt;/text&gt;
-&lt;circle cx=&quot;380&quot; cy=&quot;170&quot; r=&quot;26&quot; fill=&quot;#185fa5&quot; stroke=&quot;#0b3d6b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;380&quot; y=&quot;176&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;2&lt;/text&gt;
-&lt;circle cx=&quot;620&quot; cy=&quot;170&quot; r=&quot;26&quot; fill=&quot;#185fa5&quot; stroke=&quot;#0b3d6b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;620&quot; y=&quot;176&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;3&lt;/text&gt;
-&lt;circle cx=&quot;860&quot; cy=&quot;170&quot; r=&quot;26&quot; fill=&quot;#185fa5&quot; stroke=&quot;#0b3d6b&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;860&quot; y=&quot;176&quot; font-size=&quot;14&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;4&lt;/text&gt;
-
-&lt;text x=&quot;140&quot; y=&quot;120&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;要不要调&lt;/text&gt;
-&lt;text x=&quot;380&quot; y=&quot;120&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;用哪个&lt;/text&gt;
-&lt;text x=&quot;620&quot; y=&quot;120&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;怎么填&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;120&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot; text-anchor=&quot;middle&quot;&gt;信不信&lt;/text&gt;
-
-&lt;text x=&quot;140&quot; y=&quot;224&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;凭记忆答，不查&lt;/text&gt;
-&lt;text x=&quot;380&quot; y=&quot;224&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;工具像，选错了&lt;/text&gt;
-&lt;text x=&quot;620&quot; y=&quot;224&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;字段对，值编的&lt;/text&gt;
-&lt;text x=&quot;860&quot; y=&quot;224&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#a32d2d&quot; text-anchor=&quot;middle&quot;&gt;结果回来了，不理&lt;/text&gt;
-
-&lt;text x=&quot;60&quot; y=&quot;262&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;修法&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;286&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;提示词写死：&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;306&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;实时数据必须先查&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;326&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;描述里写清触发场景&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;346&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;关键工具放前面&lt;/text&gt;
-
-&lt;text x=&quot;300&quot; y=&quot;262&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;修法&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;286&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;命名带对象与场景&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;306&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;描述里写「不要用于」&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;326&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;按场景裁剪工具集&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;346&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;工具多了先分组&lt;/text&gt;
-
-&lt;text x=&quot;540&quot; y=&quot;262&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;修法&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;286&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;能枚举就别用 string&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;306&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;候选值塞进上下文&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;326&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;执行前校验存在性&lt;/text&gt;
-&lt;text x=&quot;540&quot; y=&quot;346&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;报错要带上合法范围&lt;/text&gt;
-
-&lt;text x=&quot;780&quot; y=&quot;262&quot; font-size=&quot;11&quot; fill=&quot;#888780&quot;&gt;修法&lt;/text&gt;
-&lt;text x=&quot;780&quot; y=&quot;286&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;提炼后回填，关键在前&lt;/text&gt;
-&lt;text x=&quot;780&quot; y=&quot;306&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;标清来源与时间&lt;/text&gt;
-&lt;text x=&quot;780&quot; y=&quot;326&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;要求结论引用具体值&lt;/text&gt;
-&lt;text x=&quot;780&quot; y=&quot;346&quot; font-size=&quot;11.5&quot; fill=&quot;#1d1d1f&quot;&gt;别把原始 JSON 直接塞&lt;/text&gt;
-
-&lt;line x1=&quot;60&quot; y1=&quot;372&quot; x2=&quot;940&quot; y2=&quot;372&quot; stroke=&quot;#e5e5ea&quot; stroke-width=&quot;1&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;400&quot; font-size=&quot;12.5&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;四个卡点的责任人不同：提示词 / 工具设计 / schema 与校验 / 回填格式&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;422&quot; font-size=&quot;12&quot; fill=&quot;#6e6e73&quot;&gt;排障时先定位卡在哪一段，别一上来就换模型。&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;一条横线穿过四个编号点，从左到右是流水线的四段：要不要调、用哪个、怎么填、信不信。每个点上面是这一段的名称，紧下面是失灵的样子（红字），再下面是三到四条修法。图上看不出的关键一点：&lt;b&gt;四段的修法落在四个不同的地方&lt;/b&gt;——第一段在提示词和工具描述，第二段在工具命名与裁剪，第三段在 schema 和执行前校验，第四段在回填格式。所以「工具调用不准」不是一个问题，是四个问题，混在一起谈永远修不好。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class=&quot;card&quot; id=&quot;c5&quot;&gt;
-&lt;div class=&quot;card-head&quot;&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;三层边界：它只是手 &lt;span class=&quot;tag&quot;&gt;工具调用 ≠ MCP ≠ agent&lt;/span&gt;&lt;/h2&gt;&lt;p&gt;工具调用管「怎么说」，MCP 管「怎么连」。&lt;/p&gt;&lt;/div&gt;
-&lt;svg viewBox=&quot;0 0 1000 480&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; role=&quot;img&quot; aria-label=&quot;模型、外层、工具服务器之间的两条不同协议层&quot;&gt;
-&lt;defs&gt;
-&lt;marker id=&quot;a5b&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;marker id=&quot;a5g&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;7.5&quot; markerHeight=&quot;7.5&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;
-&lt;/defs&gt;
-&lt;text x=&quot;24&quot; y=&quot;42&quot; font-size=&quot;19&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;两条线夹着同一个外层，但它们不重叠&lt;/text&gt;
-
-&lt;rect x=&quot;60&quot; y=&quot;100&quot; width=&quot;220&quot; height=&quot;120&quot; rx=&quot;13&quot; fill=&quot;#fffaf0&quot; stroke=&quot;#eab676&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;170&quot; y=&quot;140&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#8a4b0f&quot; text-anchor=&quot;middle&quot;&gt;模型&lt;/text&gt;
-&lt;text x=&quot;170&quot; y=&quot;168&quot; font-size=&quot;12&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;输出结构化文本&lt;/text&gt;
-&lt;text x=&quot;170&quot; y=&quot;192&quot; font-size=&quot;12&quot; fill=&quot;#a16207&quot; text-anchor=&quot;middle&quot;&gt;不执行、不连接&lt;/text&gt;
-
-&lt;rect x=&quot;400&quot; y=&quot;100&quot; width=&quot;220&quot; height=&quot;120&quot; rx=&quot;13&quot; fill=&quot;#f2fbf8&quot; stroke=&quot;#5dcaa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;510&quot; y=&quot;140&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;外层（harness）&lt;/text&gt;
-&lt;text x=&quot;510&quot; y=&quot;168&quot; font-size=&quot;12&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;解析、执行、回填&lt;/text&gt;
-&lt;text x=&quot;510&quot; y=&quot;192&quot; font-size=&quot;12&quot; fill=&quot;#1d9e75&quot; text-anchor=&quot;middle&quot;&gt;管循环、管权限&lt;/text&gt;
-
-&lt;rect x=&quot;740&quot; y=&quot;100&quot; width=&quot;220&quot; height=&quot;120&quot; rx=&quot;13&quot; fill=&quot;#f7f6f2&quot; stroke=&quot;#b4b2a9&quot; stroke-width=&quot;1.5&quot;/&gt;
-&lt;text x=&quot;850&quot; y=&quot;140&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot; fill=&quot;#444441&quot; text-anchor=&quot;middle&quot;&gt;工具服务器&lt;/text&gt;
-&lt;text x=&quot;850&quot; y=&quot;168&quot; font-size=&quot;12&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;暴露能力、执行动作&lt;/text&gt;
-&lt;text x=&quot;850&quot; y=&quot;192&quot; font-size=&quot;12&quot; fill=&quot;#5f5e5a&quot; text-anchor=&quot;middle&quot;&gt;返回数据&lt;/text&gt;
-
-&lt;path d=&quot;M282 132 L396 132&quot; fill=&quot;none&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#a5b)&quot;/&gt;
-&lt;text x=&quot;339&quot; y=&quot;120&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#185fa5&quot; text-anchor=&quot;middle&quot;&gt;工具调用&lt;/text&gt;
-&lt;text x=&quot;339&quot; y=&quot;156&quot; font-size=&quot;10.5&quot; fill=&quot;#185fa5&quot; text-anchor=&quot;middle&quot;&gt;格式约定&lt;/text&gt;
-
-&lt;path d=&quot;M622 192 L736 192&quot; fill=&quot;none&quot; stroke=&quot;#0f6e56&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#a5g)&quot;/&gt;
-&lt;text x=&quot;679&quot; y=&quot;180&quot; font-size=&quot;11.5&quot; font-weight=&quot;600&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;MCP&lt;/text&gt;
-&lt;text x=&quot;679&quot; y=&quot;216&quot; font-size=&quot;10.5&quot; fill=&quot;#0f6e56&quot; text-anchor=&quot;middle&quot;&gt;连接协议&lt;/text&gt;
-
-&lt;text x=&quot;60&quot; y=&quot;272&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;三个词各管一层，混着用就讲不清&lt;/text&gt;
-
-&lt;rect x=&quot;60&quot; y=&quot;290&quot; width=&quot;270&quot; height=&quot;62&quot; rx=&quot;10&quot; fill=&quot;#e8f1fa&quot; stroke=&quot;#b5d4f4&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;78&quot; y=&quot;314&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#0b3d6b&quot;&gt;tool use&lt;/text&gt;
-&lt;text x=&quot;78&quot; y=&quot;334&quot; font-size=&quot;11&quot; fill=&quot;#185fa5&quot;&gt;行为名：模型请求使用一项能力&lt;/text&gt;
-
-&lt;rect x=&quot;365&quot; y=&quot;290&quot; width=&quot;270&quot; height=&quot;62&quot; rx=&quot;10&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#cecbf6&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;383&quot; y=&quot;314&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#3f3378&quot;&gt;function calling&lt;/text&gt;
-&lt;text x=&quot;383&quot; y=&quot;334&quot; font-size=&quot;11&quot; fill=&quot;#5856d6&quot;&gt;历史名：以函数签名为契约的那类&lt;/text&gt;
-
-&lt;rect x=&quot;670&quot; y=&quot;290&quot; width=&quot;270&quot; height=&quot;62&quot; rx=&quot;10&quot; fill=&quot;#f1efe8&quot; stroke=&quot;#d3d1c7&quot; stroke-width=&quot;1.3&quot;/&gt;
-&lt;text x=&quot;688&quot; y=&quot;314&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#2c2c2a&quot;&gt;tools&lt;/text&gt;
-&lt;text x=&quot;688&quot; y=&quot;334&quot; font-size=&quot;11&quot; fill=&quot;#5f5e5a&quot;&gt;参数名：只在写代码时出现&lt;/text&gt;
-
-&lt;line x1=&quot;60&quot; y1=&quot;382&quot; x2=&quot;940&quot; y2=&quot;382&quot; stroke=&quot;#e5e5ea&quot; stroke-width=&quot;1&quot;/&gt;
-&lt;text x=&quot;60&quot; y=&quot;410&quot; font-size=&quot;13&quot; font-weight=&quot;600&quot; fill=&quot;#1d1d1f&quot;&gt;agent = 循环 + 工具：只有手不构成 agent，还得有人决定下一步干什么&lt;/text&gt;
-&lt;text x=&quot;60&quot; y=&quot;440&quot; font-size=&quot;12&quot; fill=&quot;#6e6e73&quot;&gt;工具返回的是数据，不是指令——可是模型分不清，隔离必须在工具外部做。&lt;/text&gt;
-&lt;/svg&gt;
-&lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;三个框从左到右是模型、外层、工具服务器，之间只有两条线。上面那条蓝色的在框的上半部分，标着「工具调用 / 格式约定」，连接的是模型与外层；下面那条绿色的在框的下半部分，标着「MCP / 连接协议」，连接的是外层与服务器。&lt;b&gt;两条线夹着同一个外层，但走的是不同的段&lt;/b&gt;——这就是层次关系。底下三个胶囊把三个词钉在各自的位置上：tool use 是行为名，function calling 是历史名，tools 是参数名。最下面两行是这一节的落点：agent 需要循环，而工具返回的内容属于不可信输入。&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;script&gt;
-(function(){
-  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
-  var isTouch=(&#39;ontouchstart&#39; in window)||navigator.maxTouchPoints&gt;0;
-  svgs.forEach(function(svg){
-    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
-    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
-    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
-    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
-    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
-    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
-    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
-    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
-    var badge=document.createElement(&#39;div&#39;);
-    badge.style.cssText=&#39;position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff&#39;;
-    badge.textContent=&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-    if(isTouch)vp.appendChild(badge);
-    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
-    var dragging=false,lastX=0,lastY=0,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
-    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
-    var tf=String.fromCharCode(109,97,116,114,105,120,40);
-    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
-    function zoom(f,cx,cy){
-      var r=vp.getBoundingClientRect();
-      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
-      var px=cx-r.left-tx,py=cy-r.top-ty;
-      var n=Math.min(4,Math.max(0.5,scale*f));
-      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
-    }
-    function ids(){return Object.keys(pointers);}
-    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
-    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-    function setUnlocked(v){
-      dragUnlocked=!!v;
-      svg.style.touchAction=dragUnlocked?&#39;none&#39;:&#39;pan-y&#39;;
-      badge.style.background=dragUnlocked?&#39;rgba(37,99,235,.94)&#39;:&#39;rgba(100,116,139,.82)&#39;;
-      badge.textContent=dragUnlocked?&#39;\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa&#39;:&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
-    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
-    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
-    svg.addEventListener(&#39;wheel&#39;,function(e){
-      if(!zoomMode)return;
-      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
-    },{passive:false});
-    svg.addEventListener(&#39;pointerdown&#39;,function(e){
-      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
-      lastType=e.pointerType;
-      if(e.pointerType===&#39;touch&#39;)lastTouchT=Date.now();
-      downX=e.clientX;downY=e.clientY;moved=false;
-      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
-      var n=ids().length;
-      if(n===1){
-        dragging=(e.pointerType!==&#39;touch&#39;)||dragUnlocked;
-        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);try{svg.setPointerCapture(e.pointerId);}catch(x){}}
-      }else if(n===2){
-        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
-        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
-      }
-    });
-    svg.addEventListener(&#39;pointermove&#39;,function(e){
-      if(!pointers[e.pointerId])return;
-      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
-      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;8)moved=true;
-      if(ids().length===2&amp;&amp;pinch){
-        var p=pair(),d=dist2(p[0],p[1]);
-        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
-        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
-        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
-        pinch={d:d,x:mx,y:my};
-      }else if(ids().length===1&amp;&amp;dragging){
-        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
-        lastX=e.clientX;lastY=e.clientY;apply();
-      }
-    });
-    function end(e){
-      if(!pointers[e.pointerId])return;
-      var wasTouch=pointers[e.pointerId].t===&#39;touch&#39;;
-      delete pointers[e.pointerId];
-      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
-      var k=ids();
-      if(k.length&lt;2)pinch=null;
-      if(k.length===1&amp;&amp;(pointers[k[0]].t!==&#39;touch&#39;||dragUnlocked)){
-        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);
-      }else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
-      if(wasTouch&amp;&amp;k.length===0&amp;&amp;!moved){
-        var now=Date.now();
-        if(lastTapT&amp;&amp;now-lastTapT&lt;350&amp;&amp;Math.abs(e.clientX-lastTapX)&lt;30&amp;&amp;Math.abs(e.clientY-lastTapY)&lt;30){
-          setUnlocked(!dragUnlocked);lastTapT=0;
-        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
-      }
-      if(wasTouch&amp;&amp;lastType===&#39;mouse&#39;&amp;&amp;Date.now()-lastTouchT&lt;400){zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    svg.addEventListener(&#39;pointerup&#39;,end);
-    svg.addEventListener(&#39;pointercancel&#39;,end);
-    svg.addEventListener(&#39;dblclick&#39;,function(e){
-      if(isTouch)return;
-      zoomMode=!zoomMode;
-      vp.classList.toggle(&#39;zooming&#39;,zoomMode);
-      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
-    });
-  });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-" sandbox="allow-scripts" loading="lazy" style="height:1500px"></iframe></figure>
-  </div>
 </article>
-<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、把那条线剪断：模型只是下单的</a></div><div class="toc-group"><a href="#sec-2" class="">二、一次调用，其实是三层合谋</a></div><div class="toc-group"><a href="#sec-3" class="">三、说明书写不好，一定出错</a></div><div class="toc-group"><a href="#sec-4" class="">四、四种失灵，卡在四个位置</a></div><div class="toc-group"><a href="#sec-5" class="">五、它只是手：和 agent、和 MCP 的边界</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好工具调用 · 五张图走完从断线到边界</a></div></nav>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、把那条线剪断：模型只是下单的</a></div><div class="toc-group"><a href="#sec-2" class="">二、一次调用，其实是三层合谋</a></div><div class="toc-group"><a href="#sec-3" class="">三、说明书写不好，一定出错</a></div><div class="toc-group"><a href="#sec-4" class="">四、四种失灵，卡在四个位置</a></div><div class="toc-group"><a href="#sec-5" class="">五、它只是手：和 agent、和 MCP 的边界</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
 </div>
 </main>
 <div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
   <div class="toc-backdrop" data-toc-close></div>
   <div class="toc-panel">
-    <div class="toc-panel-head"><span>本页目录 · 9 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
-    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、把那条线剪断：模型只是下单的</a></div><div class="toc-group"><a href="#sec-2" class="">二、一次调用，其实是三层合谋</a></div><div class="toc-group"><a href="#sec-3" class="">三、说明书写不好，一定出错</a></div><div class="toc-group"><a href="#sec-4" class="">四、四种失灵，卡在四个位置</a></div><div class="toc-group"><a href="#sec-5" class="">五、它只是手：和 agent、和 MCP 的边界</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好工具调用 · 五张图走完从断线到边界</a></div></nav>
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、把那条线剪断：模型只是下单的</a></div><div class="toc-group"><a href="#sec-2" class="">二、一次调用，其实是三层合谋</a></div><div class="toc-group"><a href="#sec-3" class="">三、说明书写不好，一定出错</a></div><div class="toc-group"><a href="#sec-4" class="">四、四种失灵，卡在四个位置</a></div><div class="toc-group"><a href="#sec-5" class="">五、它只是手：和 agent、和 MCP 的边界</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
   </div>
 </div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\r\n\u003chtml lang=\"zh-CN\">\r\n\u003chead>\r\n\u003cmeta charset=\"UTF-8\">\r\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\r\n\u003ctitle>讲好工具调用 · 五张图走完从断线到边界\u003c/title>\r\n\u003cstyle>\r\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\r\n  *{box-sizing:border-box}\r\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\r\n  .hero{background:linear-gradient(135deg,#122f56,#1c4f8a 55%,#5856d6);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(20,50,90,.22)}\r\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\r\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\r\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\r\n  .hint b{color:var(--blue);font-weight:600}\r\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\r\n  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\r\n  .nav a:hover{background:#efeff4}\r\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\r\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\r\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\r\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}\r\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\r\n  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e8f1fa;padding:2px 8px;border-radius:6px;font-weight:500}\r\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\r\n  .foot b{color:var(--ink)}\r\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\r\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\r\n  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}\r\n  .pz-viewport.zooming>svg{cursor:zoom-in}\r\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\r\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\r\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\r\n  .pz-toolbar button:hover{background:#f1f5f9}\r\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\r\n\u003c/style>\r\n\u003c/head>\r\n\u003cbody>\r\n\u003cdiv class=\"hero\">\r\n  \u003ch1>讲好工具调用：从「它一个函数都没调用过」讲起\u003c/h1>\r\n  \u003cp>五张图走完：模型与工具之间那条断掉的线 → 一次调用其实是三层合谋 → 工具定义三段各写砸会怎样 → 四个卡点的四种失灵 → 工具调用、MCP、agent 各在哪一层。\u003c/p>\r\n\u003c/div>\r\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>桌面\u003c/b> 双击图进入缩放，滚轮缩放，拖动平移\u003c/span>\u003cspan>\u003cb>手机\u003c/b> 双击图解锁单指拖动，再次双击退出\u003c/span>\u003cspan>每张图右上角有 + / − / ↺ 工具条\u003c/span>\u003c/div>\r\n\u003cdiv class=\"nav\">\u003ca href=\"#c1\">图1 真实路径\u003c/a>\u003ca href=\"#c2\">图2 三层合谋\u003c/a>\u003ca href=\"#c3\">图3 定义解剖\u003c/a>\u003ca href=\"#c4\">图4 四个卡点\u003c/a>\u003ca href=\"#c5\">图5 三层边界\u003c/a>\u003c/div>\r\n\r\n\u003csection class=\"card\" id=\"c1\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">1\u003c/span>把那条线剪断：模型只是下单的 \u003cspan class=\"tag\">它碰不到工具\u003c/span>\u003c/h2>\u003cp>模型和外层之间只有一条路：一串文本。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 440\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"模型、外层代码与真实工具之间的调用路径，以及模型与工具之间不存在通路\">\r\n\u003cdefs>\r\n\u003cmarker id=\"a1n\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003cmarker id=\"a1b\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#185fa5\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003cmarker id=\"a1r\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003c/defs>\r\n\u003ctext x=\"24\" y=\"42\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">模型只负责写单子，执行在别人手里\u003c/text>\r\n\r\n\u003crect x=\"60\" y=\"110\" width=\"240\" height=\"120\" rx=\"14\" fill=\"#fffaf0\" stroke=\"#eab676\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"180\" y=\"142\" font-size=\"17\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">模型\u003c/text>\r\n\u003ctext x=\"180\" y=\"170\" font-size=\"12.5\" fill=\"#a16207\" text-anchor=\"middle\">只会输出文字，不执行任何东西\u003c/text>\r\n\u003ctext x=\"180\" y=\"196\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">它的全部产出：一段 token\u003c/text>\r\n\u003ctext x=\"180\" y=\"218\" font-size=\"11.5\" fill=\"#a16207\" text-anchor=\"middle\">一次可以写好几个调用请求\u003c/text>\r\n\r\n\u003crect x=\"380\" y=\"110\" width=\"240\" height=\"120\" rx=\"14\" fill=\"#f2fbf8\" stroke=\"#5dcaa5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"500\" y=\"142\" font-size=\"17\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">外层代码（harness）\u003c/text>\r\n\u003ctext x=\"500\" y=\"170\" font-size=\"12.5\" fill=\"#1d9e75\" text-anchor=\"middle\">解析 · 校验 · 真正调用\u003c/text>\r\n\u003ctext x=\"500\" y=\"196\" font-size=\"11.5\" fill=\"#1d9e75\" text-anchor=\"middle\">失败重试、超时、权限确认\u003c/text>\r\n\u003ctext x=\"500\" y=\"218\" font-size=\"11.5\" fill=\"#1d9e75\" text-anchor=\"middle\">结果拼回上下文\u003c/text>\r\n\r\n\u003crect x=\"700\" y=\"110\" width=\"240\" height=\"120\" rx=\"14\" fill=\"#f7f6f2\" stroke=\"#b4b2a9\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"820\" y=\"142\" font-size=\"17\" font-weight=\"600\" fill=\"#444441\" text-anchor=\"middle\">真实工具\u003c/text>\r\n\u003ctext x=\"820\" y=\"170\" font-size=\"12.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">气象 API / 数据库 / 代码沙箱\u003c/text>\r\n\u003ctext x=\"820\" y=\"196\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">你的仓库、内网系统\u003c/text>\r\n\u003ctext x=\"820\" y=\"218\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">真正产生副作用的地方\u003c/text>\r\n\r\n\u003cpath d=\"M302 145 L376 145\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.8\" marker-end=\"url(#a1n)\"/>\r\n\u003ctext x=\"339\" y=\"132\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">JSON 文本\u003c/text>\r\n\r\n\u003cpath d=\"M622 145 L696 145\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.8\" marker-end=\"url(#a1n)\"/>\r\n\u003ctext x=\"659\" y=\"132\" font-size=\"11.5\" fill=\"#5f5e5a\" text-anchor=\"middle\">真调用\u003c/text>\r\n\r\n\u003cpath d=\"M820 232 L820 300 L180 300 L180 236\" fill=\"none\" stroke=\"#185fa5\" stroke-width=\"2\" marker-end=\"url(#a1b)\"/>\r\n\u003ctext x=\"500\" y=\"290\" font-size=\"12\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">结果与报错拼回上下文\u003c/text>\r\n\r\n\u003cpath d=\"M240 232 L240 380 L780 380 L780 236\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.8\" stroke-dasharray=\"7 5\" marker-end=\"url(#a1r)\"/>\r\n\u003cpath d=\"M496 366 L524 394\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"2.4\"/>\r\n\u003cpath d=\"M524 366 L496 394\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"2.4\"/>\r\n\u003ctext x=\"500\" y=\"412\" font-size=\"12\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">这条路上没有模型\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>三个框从左到右是模型、外层、工具。上面那条灰线是模型到外层的唯一通路，标签只有两个字「JSON」——它递出去的是一段文本，不是一个动作。中间那条是外层真去调工具，这才是产生副作用的地方。下面绕回来的蓝线是结果和报错被拼进下一轮上下文。\u003cb>最该盯的是那条红虚线\u003c/b>：从模型底下绕出去、经工具底部再绕回工具，中间画了个叉，意思是这条路根本不存在。图上看不出的结论有两条：一是模型可以一条消息里带好几个调用请求（并行调用），这更说明它只是在写字；二是「模型记得结果」是假的，结果之所以在，是因为它被重新拼进了请求。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c2\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">2\u003c/span>一次调用，其实是三层合谋 \u003cspan class=\"tag\">缺一层就塌\u003c/span>\u003c/h2>\u003cp>只有第二层不归你管。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 400\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"说明书、训练、外层执行三层共同支撑一次合法调用\">\r\n\u003cdefs>\u003cmarker id=\"a2n\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\r\n\u003ctext x=\"24\" y=\"42\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">三根柱子都立着，右边那盏灯才亮\u003c/text>\r\n\r\n\u003crect x=\"80\" y=\"75\" width=\"240\" height=\"205\" rx=\"13\" fill=\"#fffaf0\" stroke=\"#eab676\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"200\" y=\"106\" font-size=\"16\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">① 说明书\u003c/text>\r\n\u003ctext x=\"200\" y=\"132\" font-size=\"12\" fill=\"#a16207\" text-anchor=\"middle\">塞进上下文的工具定义\u003c/text>\r\n\u003ctext x=\"200\" y=\"166\" font-size=\"12\" fill=\"#7c2d12\" text-anchor=\"middle\">名字、描述、参数结构\u003c/text>\r\n\u003ctext x=\"200\" y=\"190\" font-size=\"12\" fill=\"#7c2d12\" text-anchor=\"middle\">和系统提示词平级\u003c/text>\r\n\u003ctext x=\"200\" y=\"214\" font-size=\"12\" fill=\"#7c2d12\" text-anchor=\"middle\">一样占 token、一样会被挤\u003c/text>\r\n\u003ctext x=\"200\" y=\"258\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">缺它 → 不知道有这个工具\u003c/text>\r\n\r\n\u003crect x=\"380\" y=\"75\" width=\"240\" height=\"205\" rx=\"13\" fill=\"#f5f3ff\" stroke=\"#a79bf0\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"500\" y=\"106\" font-size=\"16\" font-weight=\"600\" fill=\"#4c3fa8\" text-anchor=\"middle\">② 训练\u003c/text>\r\n\u003ctext x=\"500\" y=\"132\" font-size=\"12\" fill=\"#5856d6\" text-anchor=\"middle\">厂商教过模型按格式回话\u003c/text>\r\n\u003ctext x=\"500\" y=\"166\" font-size=\"12\" fill=\"#3f3378\" text-anchor=\"middle\">看到清单就输出结构化请求\u003c/text>\r\n\u003ctext x=\"500\" y=\"190\" font-size=\"12\" fill=\"#3f3378\" text-anchor=\"middle\">换个没训过的模型，差一截\u003c/text>\r\n\u003ctext x=\"500\" y=\"214\" font-size=\"12\" fill=\"#3f3378\" text-anchor=\"middle\">这层不归你管\u003c/text>\r\n\u003ctext x=\"500\" y=\"258\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">缺它 → 输出自然语言，解析不了\u003c/text>\r\n\r\n\u003crect x=\"680\" y=\"75\" width=\"240\" height=\"205\" rx=\"13\" fill=\"#f2fbf8\" stroke=\"#5dcaa5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"800\" y=\"106\" font-size=\"16\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">③ 外层执行\u003c/text>\r\n\u003ctext x=\"800\" y=\"132\" font-size=\"12\" fill=\"#1d9e75\" text-anchor=\"middle\">解析、校验、真正调用\u003c/text>\r\n\u003ctext x=\"800\" y=\"166\" font-size=\"12\" fill=\"#0b5a44\" text-anchor=\"middle\">失败重试、结果回填\u003c/text>\r\n\u003ctext x=\"800\" y=\"190\" font-size=\"12\" fill=\"#0b5a44\" text-anchor=\"middle\">最容易出事故的一段\u003c/text>\r\n\u003ctext x=\"800\" y=\"214\" font-size=\"12\" fill=\"#0b5a44\" text-anchor=\"middle\">也是唯一你能完全控制的\u003c/text>\r\n\u003ctext x=\"800\" y=\"258\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">缺它 → JSON 漂亮，没人执行\u003c/text>\r\n\r\n\u003cpath d=\"M200 280 L200 322\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.6\"/>\r\n\u003cpath d=\"M500 280 L500 322\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.6\"/>\r\n\u003cpath d=\"M800 280 L800 322\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.6\"/>\r\n\u003cpath d=\"M200 322 L876 322\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.6\" marker-end=\"url(#a2n)\"/>\r\n\r\n\u003ccircle cx=\"924\" cy=\"322\" r=\"26\" fill=\"#1d9e75\" stroke=\"#0f6e56\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"924\" y=\"327\" font-size=\"12.5\" font-weight=\"600\" fill=\"#fff\" text-anchor=\"middle\">成立\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>三根柱子并排，从左到右是说明书、训练、外层执行。每根柱子底部都有一条红字，写着抽掉这根会变成什么样——注意三条红字都不是「报错」，而是三种更隐蔽的失败：不知道有工具、解析不了、没人执行。三根柱子底下汇成一条线，指向右边那个绿色的「成立」圆。图上看不出的一点：\u003cb>三层里只有第二层不归你管\u003c/b>，所以当一个模型怎么调都不准时，先检查另外两层，别急着换模型。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c3\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">3\u003c/span>工具定义解剖：三段各写砸会怎样 \u003cspan class=\"tag\">它只能看到这三段\u003c/span>\u003c/h2>\u003cp>名字决定选型，描述决定用不用，参数决定填得准不准。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 540\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"一个工具定义的三个部分及其写坏后的后果\">\r\n\u003cdefs>\u003cmarker id=\"a3n\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\u003c/defs>\r\n\u003ctext x=\"24\" y=\"42\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">这张卡片就是模型看到的全部\u003c/text>\r\n\r\n\u003crect x=\"60\" y=\"70\" width=\"440\" height=\"430\" rx=\"14\" fill=\"#fbfbfd\" stroke=\"#c7c7cc\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"80\" y=\"100\" font-size=\"12\" font-weight=\"600\" fill=\"#6e6e73\">工具定义（tool definition）\u003c/text>\r\n\r\n\u003ctext x=\"80\" y=\"132\" font-size=\"11\" fill=\"#888780\">name\u003c/text>\r\n\u003ctext x=\"80\" y=\"158\" font-size=\"15\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#1d1d1f\">query_order_by_id\u003c/text>\r\n\u003cline x1=\"80\" y1=\"180\" x2=\"480\" y2=\"180\" stroke=\"#e5e5ea\" stroke-width=\"1\"/>\r\n\r\n\u003ctext x=\"80\" y=\"208\" font-size=\"11\" fill=\"#888780\">description\u003c/text>\r\n\u003ctext x=\"80\" y=\"234\" font-size=\"12.5\" fill=\"#1d1d1f\">按订单号查询订单状态与金额。\u003c/text>\r\n\u003ctext x=\"80\" y=\"258\" font-size=\"12.5\" fill=\"#1d1d1f\">不返回物流轨迹；问物流请用\u003c/text>\r\n\u003ctext x=\"80\" y=\"282\" font-size=\"12.5\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#185fa5\">query_logistics\u003c/text>\r\n\u003cline x1=\"80\" y1=\"304\" x2=\"480\" y2=\"304\" stroke=\"#e5e5ea\" stroke-width=\"1\"/>\r\n\r\n\u003ctext x=\"80\" y=\"332\" font-size=\"11\" fill=\"#888780\">parameters（JSON Schema）\u003c/text>\r\n\u003ctext x=\"80\" y=\"360\" font-size=\"12.5\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#1d1d1f\">{\u003c/text>\r\n\u003ctext x=\"92\" y=\"384\" font-size=\"12.5\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#1d1d1f\">\"order_id\": string, 必填\u003c/text>\r\n\u003ctext x=\"92\" y=\"408\" font-size=\"12.5\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#1d1d1f\">\"with_items\": boolean, 可选\u003c/text>\r\n\u003ctext x=\"80\" y=\"432\" font-size=\"12.5\" font-family=\"ui-monospace,Menlo,monospace\" fill=\"#1d1d1f\">}\u003c/text>\r\n\r\n\u003ctext x=\"80\" y=\"474\" font-size=\"11.5\" fill=\"#6e6e73\">这三段是模型能看到的全部，你的代码逻辑它一行都看不见。\u003c/text>\r\n\r\n\u003cpath d=\"M500 150 L556 150\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.3\" marker-end=\"url(#a3n)\"/>\r\n\u003cpath d=\"M500 258 L556 258\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.3\" marker-end=\"url(#a3n)\"/>\r\n\u003cpath d=\"M500 384 L556 384\" fill=\"none\" stroke=\"#a32d2d\" stroke-width=\"1.3\" marker-end=\"url(#a3n)\"/>\r\n\r\n\u003crect x=\"560\" y=\"110\" width=\"380\" height=\"80\" rx=\"10\" fill=\"#fff5f5\" stroke=\"#e0a0a0\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"580\" y=\"138\" font-size=\"13\" font-weight=\"600\" fill=\"#7c1d1d\">① 名字含糊 → 选错工具\u003c/text>\r\n\u003ctext x=\"580\" y=\"160\" font-size=\"11.5\" fill=\"#a32d2d\">query / search 摆在一起，模型只能猜\u003c/text>\r\n\u003ctext x=\"580\" y=\"178\" font-size=\"11.5\" fill=\"#a32d2d\">名字里带对象和场景，比提示词管用\u003c/text>\r\n\r\n\u003crect x=\"560\" y=\"208\" width=\"380\" height=\"112\" rx=\"10\" fill=\"#fff5f5\" stroke=\"#e0a0a0\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"580\" y=\"238\" font-size=\"13\" font-weight=\"600\" fill=\"#7c1d1d\">② 描述笼统 → 该用的时候不用\u003c/text>\r\n\u003ctext x=\"580\" y=\"260\" font-size=\"11.5\" fill=\"#a32d2d\">写「查询用户」它只知道能查\u003c/text>\r\n\u003ctext x=\"580\" y=\"278\" font-size=\"11.5\" fill=\"#a32d2d\">把「不要用于什么」也写进去，最值钱\u003c/text>\r\n\u003ctext x=\"580\" y=\"296\" font-size=\"11.5\" fill=\"#a32d2d\">这是它唯一的信息来源，没有第二处\u003c/text>\r\n\r\n\u003crect x=\"560\" y=\"338\" width=\"380\" height=\"112\" rx=\"10\" fill=\"#fff5f5\" stroke=\"#e0a0a0\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"580\" y=\"368\" font-size=\"13\" font-weight=\"600\" fill=\"#7c1d1d\">③ 全是 string → 格式对、值全错\u003c/text>\r\n\u003ctext x=\"580\" y=\"390\" font-size=\"11.5\" fill=\"#a32d2d\">unit: string 它能编出「摄氏度」三个字\u003c/text>\r\n\u003ctext x=\"580\" y=\"408\" font-size=\"11.5\" fill=\"#a32d2d\">枚举、格式、必填，都是在缩小犯错空间\u003c/text>\r\n\u003ctext x=\"580\" y=\"426\" font-size=\"11.5\" fill=\"#a32d2d\">能枚举就枚举，把「能编」变成「编不出」\u003c/text>\r\n\r\n\u003ctext x=\"560\" y=\"478\" font-size=\"11.5\" fill=\"#6e6e73\">工具一多，选择准确率会下降：按场景裁剪、\u003c/text>\r\n\u003ctext x=\"560\" y=\"496\" font-size=\"11.5\" fill=\"#6e6e73\">分组、按需加载——别把所有工具都塞进上下文。\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边是一张工具定义卡片，从上到下三段——name、description、parameters，右边三根红线把每段拉到对应的后果框。\u003cb>读的顺序应该是从下往上\u003c/b>：先看三段本身写了什么，再看每段写砸的后果，最后看卡片底部那行小字——这三段就是模型能看到的全部，你的代码逻辑它看不见。图上看不出的结论：后果的严重程度是递增的，名字写错只是选错，参数写松是「每一条都错」，而后者最难发现，因为格式永远是对的。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c4\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">4\u003c/span>四个卡点，四种失灵 \u003cspan class=\"tag\">先定位，再修\u003c/span>\u003c/h2>\u003cp>要不要调 → 用哪个 → 怎么填 → 信不信。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 430\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"工具调用流水线上的四个卡点及其失灵与修法\">\r\n\u003ctext x=\"24\" y=\"42\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">一条流水线，四个位置各有各的摔法\u003c/text>\r\n\r\n\u003cline x1=\"80\" y1=\"170\" x2=\"920\" y2=\"170\" stroke=\"#c7c7cc\" stroke-width=\"2\"/>\r\n\r\n\u003ccircle cx=\"140\" cy=\"170\" r=\"26\" fill=\"#185fa5\" stroke=\"#0b3d6b\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"140\" y=\"176\" font-size=\"14\" font-weight=\"600\" fill=\"#fff\" text-anchor=\"middle\">1\u003c/text>\r\n\u003ccircle cx=\"380\" cy=\"170\" r=\"26\" fill=\"#185fa5\" stroke=\"#0b3d6b\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"380\" y=\"176\" font-size=\"14\" font-weight=\"600\" fill=\"#fff\" text-anchor=\"middle\">2\u003c/text>\r\n\u003ccircle cx=\"620\" cy=\"170\" r=\"26\" fill=\"#185fa5\" stroke=\"#0b3d6b\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"620\" y=\"176\" font-size=\"14\" font-weight=\"600\" fill=\"#fff\" text-anchor=\"middle\">3\u003c/text>\r\n\u003ccircle cx=\"860\" cy=\"170\" r=\"26\" fill=\"#185fa5\" stroke=\"#0b3d6b\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"860\" y=\"176\" font-size=\"14\" font-weight=\"600\" fill=\"#fff\" text-anchor=\"middle\">4\u003c/text>\r\n\r\n\u003ctext x=\"140\" y=\"120\" font-size=\"15\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">要不要调\u003c/text>\r\n\u003ctext x=\"380\" y=\"120\" font-size=\"15\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">用哪个\u003c/text>\r\n\u003ctext x=\"620\" y=\"120\" font-size=\"15\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">怎么填\u003c/text>\r\n\u003ctext x=\"860\" y=\"120\" font-size=\"15\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">信不信\u003c/text>\r\n\r\n\u003ctext x=\"140\" y=\"224\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">凭记忆答，不查\u003c/text>\r\n\u003ctext x=\"380\" y=\"224\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">工具像，选错了\u003c/text>\r\n\u003ctext x=\"620\" y=\"224\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">字段对，值编的\u003c/text>\r\n\u003ctext x=\"860\" y=\"224\" font-size=\"11.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">结果回来了，不理\u003c/text>\r\n\r\n\u003ctext x=\"60\" y=\"262\" font-size=\"11\" fill=\"#888780\">修法\u003c/text>\r\n\u003ctext x=\"60\" y=\"286\" font-size=\"11.5\" fill=\"#1d1d1f\">提示词写死：\u003c/text>\r\n\u003ctext x=\"60\" y=\"306\" font-size=\"11.5\" fill=\"#1d1d1f\">实时数据必须先查\u003c/text>\r\n\u003ctext x=\"60\" y=\"326\" font-size=\"11.5\" fill=\"#1d1d1f\">描述里写清触发场景\u003c/text>\r\n\u003ctext x=\"60\" y=\"346\" font-size=\"11.5\" fill=\"#1d1d1f\">关键工具放前面\u003c/text>\r\n\r\n\u003ctext x=\"300\" y=\"262\" font-size=\"11\" fill=\"#888780\">修法\u003c/text>\r\n\u003ctext x=\"300\" y=\"286\" font-size=\"11.5\" fill=\"#1d1d1f\">命名带对象与场景\u003c/text>\r\n\u003ctext x=\"300\" y=\"306\" font-size=\"11.5\" fill=\"#1d1d1f\">描述里写「不要用于」\u003c/text>\r\n\u003ctext x=\"300\" y=\"326\" font-size=\"11.5\" fill=\"#1d1d1f\">按场景裁剪工具集\u003c/text>\r\n\u003ctext x=\"300\" y=\"346\" font-size=\"11.5\" fill=\"#1d1d1f\">工具多了先分组\u003c/text>\r\n\r\n\u003ctext x=\"540\" y=\"262\" font-size=\"11\" fill=\"#888780\">修法\u003c/text>\r\n\u003ctext x=\"540\" y=\"286\" font-size=\"11.5\" fill=\"#1d1d1f\">能枚举就别用 string\u003c/text>\r\n\u003ctext x=\"540\" y=\"306\" font-size=\"11.5\" fill=\"#1d1d1f\">候选值塞进上下文\u003c/text>\r\n\u003ctext x=\"540\" y=\"326\" font-size=\"11.5\" fill=\"#1d1d1f\">执行前校验存在性\u003c/text>\r\n\u003ctext x=\"540\" y=\"346\" font-size=\"11.5\" fill=\"#1d1d1f\">报错要带上合法范围\u003c/text>\r\n\r\n\u003ctext x=\"780\" y=\"262\" font-size=\"11\" fill=\"#888780\">修法\u003c/text>\r\n\u003ctext x=\"780\" y=\"286\" font-size=\"11.5\" fill=\"#1d1d1f\">提炼后回填，关键在前\u003c/text>\r\n\u003ctext x=\"780\" y=\"306\" font-size=\"11.5\" fill=\"#1d1d1f\">标清来源与时间\u003c/text>\r\n\u003ctext x=\"780\" y=\"326\" font-size=\"11.5\" fill=\"#1d1d1f\">要求结论引用具体值\u003c/text>\r\n\u003ctext x=\"780\" y=\"346\" font-size=\"11.5\" fill=\"#1d1d1f\">别把原始 JSON 直接塞\u003c/text>\r\n\r\n\u003cline x1=\"60\" y1=\"372\" x2=\"940\" y2=\"372\" stroke=\"#e5e5ea\" stroke-width=\"1\"/>\r\n\u003ctext x=\"60\" y=\"400\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1d1d1f\">四个卡点的责任人不同：提示词 / 工具设计 / schema 与校验 / 回填格式\u003c/text>\r\n\u003ctext x=\"60\" y=\"422\" font-size=\"12\" fill=\"#6e6e73\">排障时先定位卡在哪一段，别一上来就换模型。\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>一条横线穿过四个编号点，从左到右是流水线的四段：要不要调、用哪个、怎么填、信不信。每个点上面是这一段的名称，紧下面是失灵的样子（红字），再下面是三到四条修法。图上看不出的关键一点：\u003cb>四段的修法落在四个不同的地方\u003c/b>——第一段在提示词和工具描述，第二段在工具命名与裁剪，第三段在 schema 和执行前校验，第四段在回填格式。所以「工具调用不准」不是一个问题，是四个问题，混在一起谈永远修不好。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003csection class=\"card\" id=\"c5\">\r\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">5\u003c/span>三层边界：它只是手 \u003cspan class=\"tag\">工具调用 ≠ MCP ≠ agent\u003c/span>\u003c/h2>\u003cp>工具调用管「怎么说」，MCP 管「怎么连」。\u003c/p>\u003c/div>\r\n\u003csvg viewBox=\"0 0 1000 480\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"模型、外层、工具服务器之间的两条不同协议层\">\r\n\u003cdefs>\r\n\u003cmarker id=\"a5b\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#185fa5\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003cmarker id=\"a5g\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7.5\" markerHeight=\"7.5\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#0f6e56\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003c/marker>\r\n\u003c/defs>\r\n\u003ctext x=\"24\" y=\"42\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">两条线夹着同一个外层，但它们不重叠\u003c/text>\r\n\r\n\u003crect x=\"60\" y=\"100\" width=\"220\" height=\"120\" rx=\"13\" fill=\"#fffaf0\" stroke=\"#eab676\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"170\" y=\"140\" font-size=\"16\" font-weight=\"600\" fill=\"#8a4b0f\" text-anchor=\"middle\">模型\u003c/text>\r\n\u003ctext x=\"170\" y=\"168\" font-size=\"12\" fill=\"#a16207\" text-anchor=\"middle\">输出结构化文本\u003c/text>\r\n\u003ctext x=\"170\" y=\"192\" font-size=\"12\" fill=\"#a16207\" text-anchor=\"middle\">不执行、不连接\u003c/text>\r\n\r\n\u003crect x=\"400\" y=\"100\" width=\"220\" height=\"120\" rx=\"13\" fill=\"#f2fbf8\" stroke=\"#5dcaa5\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"510\" y=\"140\" font-size=\"16\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">外层（harness）\u003c/text>\r\n\u003ctext x=\"510\" y=\"168\" font-size=\"12\" fill=\"#1d9e75\" text-anchor=\"middle\">解析、执行、回填\u003c/text>\r\n\u003ctext x=\"510\" y=\"192\" font-size=\"12\" fill=\"#1d9e75\" text-anchor=\"middle\">管循环、管权限\u003c/text>\r\n\r\n\u003crect x=\"740\" y=\"100\" width=\"220\" height=\"120\" rx=\"13\" fill=\"#f7f6f2\" stroke=\"#b4b2a9\" stroke-width=\"1.5\"/>\r\n\u003ctext x=\"850\" y=\"140\" font-size=\"16\" font-weight=\"600\" fill=\"#444441\" text-anchor=\"middle\">工具服务器\u003c/text>\r\n\u003ctext x=\"850\" y=\"168\" font-size=\"12\" fill=\"#5f5e5a\" text-anchor=\"middle\">暴露能力、执行动作\u003c/text>\r\n\u003ctext x=\"850\" y=\"192\" font-size=\"12\" fill=\"#5f5e5a\" text-anchor=\"middle\">返回数据\u003c/text>\r\n\r\n\u003cpath d=\"M282 132 L396 132\" fill=\"none\" stroke=\"#185fa5\" stroke-width=\"2\" marker-end=\"url(#a5b)\"/>\r\n\u003ctext x=\"339\" y=\"120\" font-size=\"11.5\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">工具调用\u003c/text>\r\n\u003ctext x=\"339\" y=\"156\" font-size=\"10.5\" fill=\"#185fa5\" text-anchor=\"middle\">格式约定\u003c/text>\r\n\r\n\u003cpath d=\"M622 192 L736 192\" fill=\"none\" stroke=\"#0f6e56\" stroke-width=\"2\" marker-end=\"url(#a5g)\"/>\r\n\u003ctext x=\"679\" y=\"180\" font-size=\"11.5\" font-weight=\"600\" fill=\"#0f6e56\" text-anchor=\"middle\">MCP\u003c/text>\r\n\u003ctext x=\"679\" y=\"216\" font-size=\"10.5\" fill=\"#0f6e56\" text-anchor=\"middle\">连接协议\u003c/text>\r\n\r\n\u003ctext x=\"60\" y=\"272\" font-size=\"13\" font-weight=\"600\" fill=\"#1d1d1f\">三个词各管一层，混着用就讲不清\u003c/text>\r\n\r\n\u003crect x=\"60\" y=\"290\" width=\"270\" height=\"62\" rx=\"10\" fill=\"#e8f1fa\" stroke=\"#b5d4f4\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"78\" y=\"314\" font-size=\"13\" font-weight=\"600\" fill=\"#0b3d6b\">tool use\u003c/text>\r\n\u003ctext x=\"78\" y=\"334\" font-size=\"11\" fill=\"#185fa5\">行为名：模型请求使用一项能力\u003c/text>\r\n\r\n\u003crect x=\"365\" y=\"290\" width=\"270\" height=\"62\" rx=\"10\" fill=\"#f5f3ff\" stroke=\"#cecbf6\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"383\" y=\"314\" font-size=\"13\" font-weight=\"600\" fill=\"#3f3378\">function calling\u003c/text>\r\n\u003ctext x=\"383\" y=\"334\" font-size=\"11\" fill=\"#5856d6\">历史名：以函数签名为契约的那类\u003c/text>\r\n\r\n\u003crect x=\"670\" y=\"290\" width=\"270\" height=\"62\" rx=\"10\" fill=\"#f1efe8\" stroke=\"#d3d1c7\" stroke-width=\"1.3\"/>\r\n\u003ctext x=\"688\" y=\"314\" font-size=\"13\" font-weight=\"600\" fill=\"#2c2c2a\">tools\u003c/text>\r\n\u003ctext x=\"688\" y=\"334\" font-size=\"11\" fill=\"#5f5e5a\">参数名：只在写代码时出现\u003c/text>\r\n\r\n\u003cline x1=\"60\" y1=\"382\" x2=\"940\" y2=\"382\" stroke=\"#e5e5ea\" stroke-width=\"1\"/>\r\n\u003ctext x=\"60\" y=\"410\" font-size=\"13\" font-weight=\"600\" fill=\"#1d1d1f\">agent = 循环 + 工具：只有手不构成 agent，还得有人决定下一步干什么\u003c/text>\r\n\u003ctext x=\"60\" y=\"440\" font-size=\"12\" fill=\"#6e6e73\">工具返回的是数据，不是指令——可是模型分不清，隔离必须在工具外部做。\u003c/text>\r\n\u003c/svg>\r\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>三个框从左到右是模型、外层、工具服务器，之间只有两条线。上面那条蓝色的在框的上半部分，标着「工具调用 / 格式约定」，连接的是模型与外层；下面那条绿色的在框的下半部分，标着「MCP / 连接协议」，连接的是外层与服务器。\u003cb>两条线夹着同一个外层，但走的是不同的段\u003c/b>——这就是层次关系。底下三个胶囊把三个词钉在各自的位置上：tool use 是行为名，function calling 是历史名，tools 是参数名。最下面两行是这一节的落点：agent 需要循环，而工具返回的内容属于不可信输入。\u003c/div>\r\n\u003c/section>\r\n\r\n\u003cscript>\r\n(function(){\r\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\r\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\r\n  svgs.forEach(function(svg){\r\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\r\n    var vp=document.createElement('div');vp.className='pz-viewport';\r\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\r\n    var bar=document.createElement('div');bar.className='pz-toolbar';\r\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\r\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\r\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\r\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\r\n    var badge=document.createElement('div');\r\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\r\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\r\n    if(isTouch)vp.appendChild(badge);\r\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\r\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\r\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\r\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\r\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\r\n    function zoom(f,cx,cy){\r\n      var r=vp.getBoundingClientRect();\r\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\r\n      var px=cx-r.left-tx,py=cy-r.top-ty;\r\n      var n=Math.min(4,Math.max(0.5,scale*f));\r\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\r\n    }\r\n    function ids(){return Object.keys(pointers);}\r\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\r\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\r\n    function setUnlocked(v){\r\n      dragUnlocked=!!v;\r\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\r\n      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';\r\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\r\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\r\n    }\r\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\r\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\r\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\r\n    svg.addEventListener('wheel',function(e){\r\n      if(!zoomMode)return;\r\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\r\n    },{passive:false});\r\n    svg.addEventListener('pointerdown',function(e){\r\n      if(e.pointerType==='mouse'&&e.button!==0)return;\r\n      lastType=e.pointerType;\r\n      if(e.pointerType==='touch')lastTouchT=Date.now();\r\n      downX=e.clientX;downY=e.clientY;moved=false;\r\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\r\n      var n=ids().length;\r\n      if(n===1){\r\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\r\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\r\n      }else if(n===2){\r\n        var p=pair();dragging=false;vp.classList.remove('dragging');\r\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\r\n      }\r\n    });\r\n    svg.addEventListener('pointermove',function(e){\r\n      if(!pointers[e.pointerId])return;\r\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\r\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\r\n      if(ids().length===2&&pinch){\r\n        var p=pair(),d=dist2(p[0],p[1]);\r\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\r\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\r\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\r\n        pinch={d:d,x:mx,y:my};\r\n      }else if(ids().length===1&&dragging){\r\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\r\n        lastX=e.clientX;lastY=e.clientY;apply();\r\n      }\r\n    });\r\n    function end(e){\r\n      if(!pointers[e.pointerId])return;\r\n      var wasTouch=pointers[e.pointerId].t==='touch';\r\n      delete pointers[e.pointerId];\r\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\r\n      var k=ids();\r\n      if(k.length\u003c2)pinch=null;\r\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\r\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\r\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\r\n      if(wasTouch&&k.length===0&&!moved){\r\n        var now=Date.now();\r\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\r\n          setUnlocked(!dragUnlocked);lastTapT=0;\r\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\r\n      }\r\n      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT\u003c400){zoomMode=false;vp.classList.remove('zooming');}\r\n    }\r\n    svg.addEventListener('pointerup',end);\r\n    svg.addEventListener('pointercancel',end);\r\n    svg.addEventListener('dblclick',function(e){\r\n      if(isTouch)return;\r\n      zoomMode=!zoomMode;\r\n      vp.classList.toggle('zooming',zoomMode);\r\n      if(!zoomMode){scale=1;tx=0;ty=0;apply();}\r\n    });\r\n  });\r\n})();\r\n\u003c/script>\r\n\u003c/body>\r\n\u003c/html>\r\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"把那条线剪断：模型只是下单的"},{"n":2,"title":"一次调用，其实是三层合谋"},{"n":3,"title":"工具定义解剖：三段各写砸会怎样"},{"n":4,"title":"四个卡点，四种失灵"},{"n":5,"title":"三层边界：它只是手"}]</script>
 
 <script>
 (function(){
@@ -956,6 +799,12 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -972,12 +821,61 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -1002,7 +900,6 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -1032,14 +929,64 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -1048,11 +995,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -1062,6 +1016,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -1076,7 +1034,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();

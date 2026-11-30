@@ -195,6 +195,21 @@ a{color:inherit}
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -254,6 +269,15 @@ a{color:inherit}
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -274,6 +298,9 @@ a{color:inherit}
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }
 
 /* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
@@ -381,7 +408,52 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>然后崩溃就开始了：</p>
 <ul><li><strong>提示词越堆越长。</strong> 一个流程几百字，十个流程几千字，几十个流程上万字。每次对话还没开始，上下文先被吃掉一大截。</li><li><strong>模型注意力被稀释。</strong> 规矩太多，它开始挑着记——你强调的第三条被忽略，两个流程里的冲突规则它随机选一个，该触发的流程它没反应。</li><li><strong>私有知识进不来。</strong> 公司那套具体怎么做、你们团队的约定，通用模型训练时根本没见过，再长的提示词也塞不下全部细节。</li><li><strong>钱也在烧。</strong> 每一轮对话都拖着这几万字，token 成本随对话数线性上涨。</li></ul>
 <p>这就是 Skill 要解决的困境：<strong>怎么给 Agent 装上大量专业知识，又不把它们一次性全塞进上下文。</strong></p>
-<p>（见图 1）<strong>怎么看这张图</strong>：左上三张红色卡片就是三个痛点——每次重复交代、长提示词稀释注意力、装得多就撑爆上下文；三条箭头汇聚到中间的困境框；右侧绿色卡片给出一句话出路。看图时把重点放在&quot;这些痛点是量变积累成的&quot;——不是模型笨，是你往它脑子里堆的东西太多了。</p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">讲好 Skill 的五步叙事顺序</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/skill-storyline.html#c1" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 图 1 讲好 Skill 的五步叙事顺序">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi1-ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <rect x="30" y="20" width="840" height="520" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <g>
+      <rect x="60" y="42" width="360" height="76" rx="12" fill="#fef2f2" stroke="#a32d2d" stroke-width="1.5"/>
+      <circle cx="92" cy="80" r="17" fill="#a32d2d"/>
+      <text x="92" y="80" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+      <text x="122" y="72" fill="#7f1d1d" font-size="16" font-weight="700" dominant-baseline="central">痛点开场</text>
+      <text x="122" y="96" fill="#a32d2d" font-size="13" dominant-baseline="central">重复交代 · 提示词稀释 · 装得多就撑爆</text>
+    </g>
+    <line x1="430" y1="80" x2="490" y2="80" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi1-ar1)"/>
+    <g>
+      <rect x="500" y="42" width="340" height="76" rx="12" fill="#ecfdf5" stroke="#1d9e75" stroke-width="1.5"/>
+      <text x="520" y="72" fill="#065f46" font-size="16" font-weight="700" dominant-baseline="central">一句话直觉</text>
+      <text x="520" y="96" fill="#1d9e75" font-size="13" dominant-baseline="central">给 Agent 一本随用随翻的手册</text>
+    </g>
+    <line x1="240" y1="118" x2="240" y2="158" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi1-ar1)"/>
+    <g>
+      <rect x="60" y="166" width="780" height="76" rx="12" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+      <circle cx="92" cy="204" r="17" fill="#185fa5"/>
+      <text x="92" y="204" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text>
+      <text x="122" y="196" fill="#0c447c" font-size="16" font-weight="700" dominant-baseline="central">第一个骨架图：三层加载</text>
+      <text x="122" y="220" fill="#185fa5" font-size="13" dominant-baseline="central">元数据常驻 · 正文命中才读 · 资源用到才取</text>
+    </g>
+    <line x1="450" y1="242" x2="450" y2="282" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi1-ar1)"/>
+    <g>
+      <rect x="60" y="290" width="780" height="76" rx="12" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+      <circle cx="92" cy="328" r="17" fill="#5856d6"/>
+      <text x="92" y="328" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">3</text>
+      <text x="122" y="320" fill="#3c3489" font-size="16" font-weight="700" dominant-baseline="central">拆开 SKILL.md + 辨析 Skill vs MCP</text>
+      <text x="122" y="344" fill="#5856d6" font-size="13" dominant-baseline="central">description 决定会不会被翻牌 · MCP 铺路、Skill 带路</text>
+    </g>
+    <line x1="450" y1="366" x2="450" y2="406" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi1-ar1)"/>
+    <g>
+      <rect x="60" y="414" width="780" height="76" rx="12" fill="#fffbeb" stroke="#ba7517" stroke-width="1.5"/>
+      <circle cx="92" cy="452" r="17" fill="#ba7517"/>
+      <text x="92" y="452" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">4</text>
+      <text x="122" y="444" fill="#854f0b" font-size="16" font-weight="700" dominant-baseline="central">失败模式与边界收尾</text>
+      <text x="122" y="468" fill="#ba7517" font-size="13" dominant-baseline="central">描述含糊 · 正文过长 · 把 Skill 当万能</text>
+    </g>
+    <text x="450" y="518" fill="#64748b" font-size="13" text-anchor="middle" dominant-baseline="central">核心顺序：为什么需要 → 手册直觉 → 骨架 → 细节 → 哪里会坏</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左上三张红色卡片就是三个痛点——每次重复交代、长提示词稀释注意力、装得多就撑爆上下文；三条箭头汇聚到中间的困境框；右侧绿色卡片给出一句话出路。看图时把重点放在&quot;这些痛点是量变积累成的&quot;——不是模型笨，是你往它脑子里堆的东西太多了。</p></div></figure>
 <h2 id="sec-2">二、一句话直觉：随用随翻的手册</h2>
 <p>一句话把 Skill 讲明白：</p>
 <blockquote><strong>Skill 就是给 Agent 的一本随用随翻的操作手册——门口挂着目录，用到哪本才翻哪本，翻到哪一页才看哪一页。</strong></blockquote>
@@ -392,7 +464,50 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p>讲 Skill 如果只让人记住一张图，就是这张——<strong>渐进式披露（Progressive Disclosure）</strong>。这是 Skill 所有设计的根源。</p>
 <p>官方把它分成三层：</p>
 <ul><li><strong>第一层，元数据常驻。</strong> 每个 Skill 的 <code>name</code> 和 <code>description</code> 在 Agent 启动时就加载进系统提示词。每个只占约 100 tokens，装 50 个也才几千 token——<strong>但此时正文一个字都没进来</strong>。</li><li><strong>第二层，正文按需。</strong> 模型拿用户请求去匹配目录里的 description，判断&quot;这个 Skill 和当前任务相关&quot;，才把完整的 SKILL.md 正文读进上下文。</li><li><strong>第三层，资源按需。</strong> 正文里如果提到 <code>scripts/</code>、<code>references/</code>、<code>assets/</code> 里的文件，模型只在真正需要时才读、才运行。</li></ul>
-<p>（见图 2）<strong>怎么看这张图</strong>：三层从上到下，每层之间有一个箭头标注触发条件。第一层蓝框强调&quot;元数据常驻、正文没进来&quot;这个反直觉的点；第二层紫框是命中后读入的正文；第三层绿框是按需取用的脚本和参考文档。最下面的那句比喻是记忆锚点——<strong>像一本编排好的手册：先给目录，再给章节，最后才是附录</strong>。</p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">渐进式披露：三层加载骨架</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/skill-storyline.html#c2" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 图 2 渐进式披露：三层加载骨架">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 900 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi2-ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <g>
+      <rect x="40" y="24" width="820" height="132" rx="14" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+      <rect x="60" y="44" width="34" height="34" rx="9" fill="#185fa5"/>
+      <text x="77" y="61" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+      <text x="108" y="61" fill="#0c447c" font-size="17" font-weight="700" dominant-baseline="central">第一层 · 元数据常驻</text>
+      <text x="108" y="92" fill="#185fa5" font-size="14" dominant-baseline="central">所有 Skill 的 name + description，启动时就进系统提示词</text>
+      <text x="108" y="118" fill="#185fa5" font-size="14" dominant-baseline="central">每个约 100 tokens：装 50 个也只占几千，正文一个字没进来</text>
+      <rect x="700" y="92" width="140" height="44" rx="10" fill="#dbeafe" stroke="#185fa5" stroke-width="1"/>
+      <text x="770" y="114" fill="#0c447c" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">常驻 · 不展开</text>
+    </g>
+    <line x1="450" y1="156" x2="450" y2="200" stroke="#185fa5" stroke-width="2" marker-end="url(#fi2-ar2)"/>
+    <text x="470" y="180" fill="#185fa5" font-size="13" dominant-baseline="central">description 命中任务，才翻到下一层</text>
+    <g>
+      <rect x="40" y="208" width="820" height="132" rx="14" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+      <rect x="60" y="228" width="34" height="34" rx="9" fill="#5856d6"/>
+      <text x="77" y="245" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text>
+      <text x="108" y="245" fill="#3c3489" font-size="17" font-weight="700" dominant-baseline="central">第二层 · SKILL.md 正文按需</text>
+      <text x="108" y="276" fill="#5856d6" font-size="14" dominant-baseline="central">模型判断相关，才把完整正文读进上下文，照着步骤执行</text>
+      <text x="108" y="302" fill="#5856d6" font-size="14" dominant-baseline="central">建议控制在 5000 tokens 内，超出部分拆到第三层</text>
+      <rect x="700" y="276" width="140" height="44" rx="10" fill="#ede9fe" stroke="#5856d6" stroke-width="1"/>
+      <text x="770" y="298" fill="#3c3489" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">命中 · 才读入</text>
+    </g>
+    <line x1="450" y1="340" x2="450" y2="384" stroke="#5856d6" stroke-width="2" marker-end="url(#fi2-ar2)"/>
+    <text x="470" y="364" fill="#5856d6" font-size="13" dominant-baseline="central">正文里点到某个文件，才真正去取</text>
+    <g>
+      <rect x="40" y="392" width="820" height="132" rx="14" fill="#ecfdf5" stroke="#1d9e75" stroke-width="1.5"/>
+      <rect x="60" y="412" width="34" height="34" rx="9" fill="#1d9e75"/>
+      <text x="77" y="429" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">3</text>
+      <text x="108" y="429" fill="#065f46" font-size="17" font-weight="700" dominant-baseline="central">第三层 · 资源文件按需</text>
+      <text x="108" y="460" fill="#1d9e75" font-size="14" dominant-baseline="central">scripts/ 脚本　references/ 参考文档　assets/ 模板素材</text>
+      <text x="108" y="486" fill="#1d9e75" font-size="14" dominant-baseline="central">用到才读、才运行；不用就永远不占上下文</text>
+      <rect x="700" y="460" width="140" height="44" rx="10" fill="#d1fae5" stroke="#1d9e75" stroke-width="1"/>
+      <text x="770" y="482" fill="#065f46" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">用到 · 才加载</text>
+    </g>
+    <rect x="40" y="548" width="820" height="70" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="450" y="572" fill="#334155" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">像一本编排好的手册：先给目录，再给章节，最后才是附录</text>
+    <text x="450" y="598" fill="#64748b" font-size="13" text-anchor="middle" dominant-baseline="central">信息只在需要时加载 → Skill 规模不再受单个 Context Window 限制</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：三层从上到下，每层之间有一个箭头标注触发条件。第一层蓝框强调&quot;元数据常驻、正文没进来&quot;这个反直觉的点；第二层紫框是命中后读入的正文；第三层绿框是按需取用的脚本和参考文档。最下面的那句比喻是记忆锚点——<strong>像一本编排好的手册：先给目录，再给章节，最后才是附录</strong>。</p></div></figure>
 <p>讲图时强调一个词：<strong>&quot;按需&quot;</strong>。很多新手容易搞混的地方就在这——他以为 Agent 启动时把所有 Skill 全文读了一遍。不是的，启动时只读目录（name + description），正文要等&quot;翻牌&quot;才进来。</p>
 <p>Anthropic 官方原话把这个设计讲得很清楚：&quot;渐进式披露像一本编排良好的手册：先给目录，再提供对应章节，最后才进入详细附录。信息只在需要时加载，因此一个 Skill 理论上可包含的上下文规模不再受单个 Context Window 的限制。&quot;</p>
 <h2 id="sec-4">四、拆开看：一个 SKILL.md 到底长什么样</h2>
@@ -405,12 +520,105 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <p><code>SKILL.md</code> 分两段：</p>
 <ul><li><strong>YAML frontmatter</strong>：必填两项——<code>name</code>（技能名）和 <code>description</code>（触发描述）。注意 description 是<strong>写给模型看的匹配依据，不是写给人看的注释</strong>。它要回答两个问题：这个技能做什么、什么时候该触发它。写得含糊（比如&quot;帮助处理文档&quot;），模型就永远匹配不上，等于白写。</li><li><strong>Markdown 正文</strong>：分步作业指令、校验门禁、边界约束、示例。官方建议控制在 5000 tokens 以内，超出的内容拆到第三层的文件里。</li></ul>
 <p>Anthropic 的 PDF Skill 是最好的例子：Claude 本来就能理解 PDF，但填表单这类操作做不好。PDF Skill 在正文里点名引用了 <code>reference.md</code> 和 <code>forms.md</code>——把&quot;填表单&quot;的说明单独拆出去，核心 SKILL.md 保持精简，Claude 只有真的要填表单时才去读 <code>forms.md</code>。更关键的是，它随附了一个 Python 脚本专门读取 PDF 表单字段：Claude 直接运行脚本拿结果，<strong>不需要把脚本正文或整个 PDF 读进上下文</strong>——代码的确定性也让流程可复现。</p>
-<p>（见图 3）<strong>怎么看这张图</strong>：左边是目录树，四个部分各标注作用；右边是 SKILL.md 放大图，上半段 YAML 头（两个必填字段）、下半段 Markdown 正文，并用虚线引到 <code>scripts/</code>、<code>references/</code>、<code>assets/</code>。看图时最该记住的是那条箭头——<strong>description 决定&quot;会不会被翻牌&quot;，正文决定&quot;翻开后怎么做&quot;</strong>。</p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">拆开看：一个 SKILL.md 长什么样</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/skill-storyline.html#c3" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 图 3 拆开看：一个 SKILL.md 长什么样">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi3-ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <rect x="40" y="24" width="360" height="570" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="60" y="54" fill="#334155" font-size="16" font-weight="700" dominant-baseline="central">my-skill/ 目录树</text>
+    <g>
+      <rect x="60" y="76" width="320" height="58" rx="10" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+      <text x="76" y="98" fill="#0c447c" font-size="15" font-weight="700" dominant-baseline="central">SKILL.md</text>
+      <text x="76" y="120" fill="#185fa5" font-size="12.5" dominant-baseline="central">必填：YAML 头 + Markdown 正文</text>
+    </g>
+    <g>
+      <rect x="60" y="152" width="320" height="58" rx="10" fill="#ecfdf5" stroke="#1d9e75" stroke-width="1.5"/>
+      <text x="76" y="174" fill="#065f46" font-size="15" font-weight="700" dominant-baseline="central">scripts/</text>
+      <text x="76" y="196" fill="#1d9e75" font-size="12.5" dominant-baseline="central">可执行脚本，确定性、省 token</text>
+    </g>
+    <g>
+      <rect x="60" y="228" width="320" height="58" rx="10" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+      <text x="76" y="250" fill="#3c3489" font-size="15" font-weight="700" dominant-baseline="central">references/</text>
+      <text x="76" y="272" fill="#5856d6" font-size="12.5" dominant-baseline="central">按需读的规范、API 文档</text>
+    </g>
+    <g>
+      <rect x="60" y="304" width="320" height="58" rx="10" fill="#fffbeb" stroke="#ba7517" stroke-width="1.5"/>
+      <text x="76" y="326" fill="#854f0b" font-size="15" font-weight="700" dominant-baseline="central">assets/</text>
+      <text x="76" y="348" fill="#ba7517" font-size="12.5" dominant-baseline="central">模板、配置、素材</text>
+    </g>
+    <rect x="60" y="386" width="320" height="180" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="76" y="412" fill="#475569" font-size="13" font-weight="700" dominant-baseline="central">PDF Skill 实例</text>
+    <text x="76" y="438" fill="#64748b" font-size="12.5" dominant-baseline="central">正文引用 reference.md / forms.md</text>
+    <text x="76" y="462" fill="#64748b" font-size="12.5" dominant-baseline="central">填表单时才读 forms.md</text>
+    <text x="76" y="486" fill="#64748b" font-size="12.5" dominant-baseline="central">预置 Python 脚本读表单字段</text>
+    <text x="76" y="510" fill="#64748b" font-size="12.5" dominant-baseline="central">脚本与 PDF 无需进上下文</text>
+    <text x="76" y="542" fill="#1d9e75" font-size="12.5" font-weight="700" dominant-baseline="central">确定性 + 可复现</text>
+    <line x1="400" y1="105" x2="470" y2="105" stroke="#185fa5" stroke-width="2" marker-end="url(#fi3-ar3)"/>
+    <text x="410" y="90" fill="#185fa5" font-size="12" dominant-baseline="central">放大</text>
+    <rect x="480" y="24" width="380" height="570" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="500" y="54" fill="#334155" font-size="16" font-weight="700" dominant-baseline="central">SKILL.md 内部</text>
+    <rect x="500" y="76" width="340" height="176" rx="10" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+    <text x="516" y="102" fill="#0c447c" font-size="14" font-weight="700" dominant-baseline="central">YAML frontmatter（必填）</text>
+    <text x="516" y="132" fill="#185fa5" font-size="13" font-family="monospace" dominant-baseline="central">name: pdf-form-filler</text>
+    <text x="516" y="158" fill="#185fa5" font-size="13" font-family="monospace" dominant-baseline="central">description: 填写PDF表单...</text>
+    <text x="516" y="192" fill="#a32d2d" font-size="12.5" font-weight="700" dominant-baseline="central">description 写给模型看：</text>
+    <text x="516" y="214" fill="#a32d2d" font-size="12.5" dominant-baseline="central">做什么 + 什么时候触发</text>
+    <rect x="500" y="270" width="340" height="150" rx="10" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+    <text x="516" y="296" fill="#3c3489" font-size="14" font-weight="700" dominant-baseline="central">Markdown 正文</text>
+    <text x="516" y="324" fill="#5856d6" font-size="12.5" dominant-baseline="central">分步指令 · 校验门禁 · 边界约束 · 示例</text>
+    <text x="516" y="350" fill="#5856d6" font-size="12.5" dominant-baseline="central">建议 ≤ 5000 tokens</text>
+    <text x="516" y="378" fill="#5856d6" font-size="12.5" dominant-baseline="central">超出部分拆到 references/</text>
+    <line x1="670" y1="420" x2="670" y2="470" stroke="#5856d6" stroke-width="2" marker-end="url(#fi3-ar3)"/>
+    <rect x="500" y="478" width="340" height="94" rx="10" fill="#ecfdf5" stroke="#1d9e75" stroke-width="1.5"/>
+    <text x="516" y="504" fill="#065f46" font-size="14" font-weight="700" dominant-baseline="central">第三层按需引用</text>
+    <text x="516" y="530" fill="#1d9e75" font-size="12.5" dominant-baseline="central">scripts/　references/　assets/</text>
+    <text x="516" y="556" fill="#1d9e75" font-size="12.5" dominant-baseline="central">用到才读、才运行</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边是目录树，四个部分各标注作用；右边是 SKILL.md 放大图，上半段 YAML 头（两个必填字段）、下半段 Markdown 正文，并用虚线引到 <code>scripts/</code>、<code>references/</code>、<code>assets/</code>。看图时最该记住的是那条箭头——<strong>description 决定&quot;会不会被翻牌&quot;，正文决定&quot;翻开后怎么做&quot;</strong>。</p></div></figure>
 <h2 id="sec-5">五、最容易混的一对：Skill 和 MCP 到底差在哪</h2>
 <p>讲到这里，一定有人举手：&quot;这不就是 MCP 吗？&quot;</p>
 <p>这是企业落地最容易被问住的一对，必须专门讲清楚：</p>
 <ul><li><strong>MCP 解决&quot;够得着&quot;的问题。</strong> 它是标准化的连接接口，让 Agent 接上外部的数据源和工具——像 USB 接口或者驱动程序，定义了设备怎么连进来。</li><li><strong>Skill 解决&quot;知道怎么做&quot;的问题。</strong> 它是领域专业知识，告诉 Agent 在特定场景下怎么把这些工具组合起来完成任务——像运行在电脑上的应用程序，定义了用这些设备干什么、按什么流程干。</li></ul>
-<p>（见图 4）<strong>怎么看这张图</strong>：左边是 MCP（USB 插座图标，标注&quot;连接外部世界&quot;），右边是 Skill（手册图标，标注&quot;组织工作流程&quot;），中间用一条双向箭头连起来，下方一行小字给出类比——<strong>MCP 是驱动，Skill 是应用软件</strong>。你有一台打印机的驱动（MCP），但不知道在 Word 里怎么设置页边距和双面打印（Skill），还是打不出想要的东西；反过来，你有再熟的操作手册，打印机没连上也没用。</p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">Skill 和 MCP 到底差在哪</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/skill-storyline.html#c4" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 图 4 Skill 和 MCP 到底差在哪">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fi4-ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <g>
+      <rect x="40" y="40" width="340" height="230" rx="14" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+      <text x="210" y="76" fill="#0c447c" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="central">MCP</text>
+      <rect x="150" y="106" width="120" height="70" rx="12" fill="#dbeafe" stroke="#185fa5" stroke-width="1.5"/>
+      <rect x="166" y="122" width="14" height="38" rx="3" fill="#185fa5"/>
+      <rect x="188" y="122" width="14" height="38" rx="3" fill="#185fa5"/>
+      <rect x="210" y="122" width="14" height="38" rx="3" fill="#185fa5"/>
+      <rect x="232" y="122" width="14" height="38" rx="3" fill="#185fa5"/>
+      <text x="210" y="200" fill="#185fa5" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">解决"够得着"</text>
+      <text x="210" y="228" fill="#185fa5" font-size="13" text-anchor="middle" dominant-baseline="central">标准化接口，连接外部数据与工具</text>
+      <text x="210" y="252" fill="#64748b" font-size="12" text-anchor="middle" dominant-baseline="central">数据库 · API · 文件系统</text>
+    </g>
+    <line x1="390" y1="155" x2="510" y2="155" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi4-ar4)"/>
+    <line x1="510" y1="165" x2="390" y2="165" stroke="#94a3b8" stroke-width="2" marker-end="url(#fi4-ar4)"/>
+    <g>
+      <rect x="520" y="40" width="340" height="230" rx="14" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+      <text x="690" y="76" fill="#3c3489" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="central">Skill</text>
+      <rect x="636" y="106" width="108" height="70" rx="8" fill="#ede9fe" stroke="#5856d6" stroke-width="1.5"/>
+      <rect x="648" y="118" width="84" height="8" rx="2" fill="#5856d6"/>
+      <rect x="648" y="134" width="84" height="6" rx="2" fill="#a5a4e8"/>
+      <rect x="648" y="146" width="84" height="6" rx="2" fill="#a5a4e8"/>
+      <rect x="648" y="158" width="60" height="6" rx="2" fill="#a5a4e8"/>
+      <text x="690" y="200" fill="#5856d6" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">解决"知道怎么做"</text>
+      <text x="690" y="228" fill="#5856d6" font-size="13" text-anchor="middle" dominant-baseline="central">领域知识，教它怎么组合工具</text>
+      <text x="690" y="252" fill="#64748b" font-size="12" text-anchor="middle" dominant-baseline="central">流程 · 规范 · 组织上下文</text>
+    </g>
+    <rect x="40" y="298" width="820" height="92" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="450" y="330" fill="#334155" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">类比：MCP 是 USB 驱动，Skill 是应用软件</text>
+    <text x="450" y="362" fill="#64748b" font-size="13" text-anchor="middle" dominant-baseline="central">有驱动没软件，不知道怎么排版打印；有软件没驱动，打印机根本连不上</text>
+    <rect x="40" y="412" width="820" height="84" rx="14" fill="#ecfdf5" stroke="#1d9e75" stroke-width="1.5"/>
+    <text x="450" y="444" fill="#065f46" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">落地顺序：先接 MCP 让工具可用，再写 Skill 把流程沉淀下来</text>
+    <text x="450" y="474" fill="#1d9e75" font-size="13" text-anchor="middle" dominant-baseline="central">官方原话：通过 Skill 教会 Agent 使用外部工具的复杂工作流</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边是 MCP（USB 插座图标，标注&quot;连接外部世界&quot;），右边是 Skill（手册图标，标注&quot;组织工作流程&quot;），中间用一条双向箭头连起来，下方一行小字给出类比——<strong>MCP 是驱动，Skill 是应用软件</strong>。你有一台打印机的驱动（MCP），但不知道在 Word 里怎么设置页边距和双面打印（Skill），还是打不出想要的东西；反过来，你有再熟的操作手册，打印机没连上也没用。</p></div></figure>
 <p>补一个官方的原话依据：Anthropic 说他们在探索&quot;用 Skill 补足 MCP server——通过 Skill 教会 Agent 使用外部工具的复杂工作流&quot;。这句话把两者的关系讲透了：<strong>MCP 铺路，Skill 带路</strong>。所以企业落地时，先接 MCP 让工具可用，再写 Skill 把流程沉淀下来，顺序不能反。</p>
 <h2 id="sec-6">六、最后才谈：哪里会坏，以及边界</h2>
 <p>骨架和细节都讲完了，再说失败模式，听众才有动机听——否则&quot;写好 description&quot;听起来就是一句正确的废话。</p>
@@ -418,464 +626,82 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 <ol><li><strong>description 写得含糊 → 永远不被触发。</strong> Skill 装了等于没装。写之前先问：这句话能不能让模型判断&quot;该不该用它&quot;？</li><li><strong>正文塞太长 → 违背渐进式披露。</strong> 把只有 10% 场景才用的规则也塞进主文件，每次触发都拖着跑。该拆到 <code>references/</code> 的就拆。</li><li><strong>把 Skill 当万能 → 用错地方。</strong> 这是最重要的一条边界。</li></ol>
 <p><strong>Skill 不负责什么：</strong></p>
 <ul><li><strong>它不提供实时数据</strong>——那是 RAG 的活（答案写在文档里，检索出来）</li><li><strong>它不提供外部连接</strong>——那是 MCP 的活（连上数据库、API、工具）</li><li><strong>它不改变模型底层能力</strong>——那是模型和微调的活</li><li><strong>它给的是流程知识和组织上下文</strong>——把&quot;你们这里具体怎么做&quot;这件事，写给一个很聪明但不了解你们的外包同事</li></ul>
-<p>（见图 5）<strong>怎么看这张图</strong>：中间是 Skill 能覆盖的一块——&quot;流程知识、判断规范、组织上下文&quot;；外面四块分别标着 RAG（实时知识）、MCP（外部连接）、模型微调（底层能力）、工具调用（具体动作）。判断方法一句话：<strong>你要传的是&quot;怎么做这件事&quot;的流程，还是别的什么？</strong> 是流程，Skill 合适；是数据、连接或能力，就该找别的手段。</p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">失败模式与边界</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/skill-storyline.html#c5" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 图 5 失败模式与边界">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="24" width="820" height="176" rx="14" fill="#fffbeb" stroke="#ba7517" stroke-width="1.5"/>
+    <text x="60" y="54" fill="#854f0b" font-size="16" font-weight="700" dominant-baseline="central">三个常见失败点</text>
+    <g>
+      <rect x="60" y="72" width="250" height="108" rx="10" fill="#fff" stroke="#ba7517" stroke-width="1"/>
+      <text x="76" y="98" fill="#854f0b" font-size="14" font-weight="700" dominant-baseline="central">① 描述含糊</text>
+      <text x="76" y="124" fill="#ba7517" font-size="12.5" dominant-baseline="central">模型永远匹配不上</text>
+      <text x="76" y="148" fill="#ba7517" font-size="12.5" dominant-baseline="central">装了等于没装</text>
+    </g>
+    <g>
+      <rect x="325" y="72" width="250" height="108" rx="10" fill="#fff" stroke="#ba7517" stroke-width="1"/>
+      <text x="341" y="98" fill="#854f0b" font-size="14" font-weight="700" dominant-baseline="central">② 正文过长</text>
+      <text x="341" y="124" fill="#ba7517" font-size="12.5" dominant-baseline="central">违背渐进式披露</text>
+      <text x="341" y="148" fill="#ba7517" font-size="12.5" dominant-baseline="central">该拆到 references/</text>
+    </g>
+    <g>
+      <rect x="590" y="72" width="250" height="108" rx="10" fill="#fff" stroke="#ba7517" stroke-width="1"/>
+      <text x="606" y="98" fill="#854f0b" font-size="14" font-weight="700" dominant-baseline="central">③ 当成万能</text>
+      <text x="606" y="124" fill="#ba7517" font-size="12.5" dominant-baseline="central">用错地方</text>
+      <text x="606" y="148" fill="#ba7517" font-size="12.5" dominant-baseline="central">数据/连接/能力各有归属</text>
+    </g>
+    <rect x="300" y="232" width="300" height="110" rx="14" fill="#ecfdf5" stroke="#1d9e75" stroke-width="2"/>
+    <text x="450" y="268" fill="#065f46" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="central">Skill 的主场</text>
+    <text x="450" y="296" fill="#1d9e75" font-size="13" text-anchor="middle" dominant-baseline="central">流程知识 · 判断规范 · 组织上下文</text>
+    <text x="450" y="322" fill="#1d9e75" font-size="12.5" text-anchor="middle" dominant-baseline="central">"你们这里具体怎么做"</text>
+    <line x1="300" y1="258" x2="250" y2="258" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="600" y1="258" x2="650" y2="258" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="360" y1="342" x2="360" y2="382" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="540" y1="342" x2="540" y2="382" stroke="#94a3b8" stroke-width="1.5"/>
+    <g>
+      <rect x="40" y="390" width="190" height="96" rx="10" fill="#eff6ff" stroke="#185fa5" stroke-width="1.5"/>
+      <text x="135" y="420" fill="#0c447c" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">RAG</text>
+      <text x="135" y="446" fill="#185fa5" font-size="12.5" text-anchor="middle" dominant-baseline="central">实时知识 / 私有文档</text>
+      <text x="135" y="468" fill="#185fa5" font-size="12" text-anchor="middle" dominant-baseline="central">答案写在文档里</text>
+    </g>
+    <g>
+      <rect x="245" y="390" width="190" height="96" rx="10" fill="#f5f3ff" stroke="#5856d6" stroke-width="1.5"/>
+      <text x="340" y="420" fill="#3c3489" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">MCP</text>
+      <text x="340" y="446" fill="#5856d6" font-size="12.5" text-anchor="middle" dominant-baseline="central">外部连接 / 工具</text>
+      <text x="340" y="468" fill="#5856d6" font-size="12" text-anchor="middle" dominant-baseline="central">够得着外部世界</text>
+    </g>
+    <g>
+      <rect x="450" y="390" width="190" height="96" rx="10" fill="#fef2f2" stroke="#a32d2d" stroke-width="1.5"/>
+      <text x="545" y="420" fill="#7f1d1d" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">模型 / 微调</text>
+      <text x="545" y="446" fill="#a32d2d" font-size="12.5" text-anchor="middle" dominant-baseline="central">底层能力 / 行为习惯</text>
+      <text x="545" y="468" fill="#a32d2d" font-size="12" text-anchor="middle" dominant-baseline="central">知识进 RAG 行为进微调</text>
+    </g>
+    <g>
+      <rect x="655" y="390" width="190" height="96" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+      <text x="750" y="420" fill="#334155" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">工具调用</text>
+      <text x="750" y="446" fill="#64748b" font-size="12.5" text-anchor="middle" dominant-baseline="central">执行具体动作</text>
+      <text x="750" y="468" fill="#64748b" font-size="12" text-anchor="middle" dominant-baseline="central">查询 / 下单 / 改动</text>
+    </g>
+    <rect x="40" y="512" width="820" height="64" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="450" y="536" fill="#334155" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">判断一句话：你要传的是"怎么做这件事"的流程吗？</text>
+    <text x="450" y="562" fill="#64748b" font-size="12.5" text-anchor="middle" dominant-baseline="central">是 → Skill；是数据/连接/能力 → 找别的手段。安全：只装可信来源，来源不明先完整审计</text>
+  </svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：中间是 Skill 能覆盖的一块——&quot;流程知识、判断规范、组织上下文&quot;；外面四块分别标着 RAG（实时知识）、MCP（外部连接）、模型微调（底层能力）、工具调用（具体动作）。判断方法一句话：<strong>你要传的是&quot;怎么做这件事&quot;的流程，还是别的什么？</strong> 是流程，Skill 合适；是数据、连接或能力，就该找别的手段。</p></div></figure>
 <p>最后补一句官方的安全提醒：Skill 能赋予 Agent 新能力，也带来风险——恶意 Skill 可能引导数据外传或执行非预期操作。<strong>只装可信来源的 Skill</strong>，来源不明的一定先完整审计：读全部随附文件、检查依赖、脚本、图片，尤其留意连接外部网络的指令。</p>
 <h2 id="sec-7">术语小抄</h2>
 <ul><li><strong>Agent Skill</strong>：把领域流程知识、规范和随附资源打包成一个目录，供 Agent 动态发现、按需加载。</li><li><strong>SKILL.md</strong>：Skill 的核心文件，必填 YAML 头（name + description）+ Markdown 正文。</li><li><strong>progressive disclosure（渐进式披露）</strong>：信息分层、按需加载的设计原则；Skill 分三层——元数据、正文、资源。</li><li><strong>description</strong>：写给模型看的触发依据，要说明&quot;做什么 + 什么时候触发&quot;，不是给人看的注释。</li><li><strong>name / frontmatter</strong>：YAML 头的两个必填元数据字段，Agent 启动时预加载。</li><li><strong>references/</strong>：按需读取的参考文档，避免正文过长。</li><li><strong>scripts/</strong>：随附的可执行脚本，让模型直接运行，兼顾确定性和 token 成本。</li><li><strong>assets/</strong>：模板、配置、素材等静态资源。</li><li><strong>MCP（Model Context Protocol）</strong>：标准化连接协议，让 Agent 接上外部数据源和工具。</li><li><strong>Context Window（上下文窗口）</strong>：模型一次能处理的文本容量，是 Skill 分层设计要优化的核心资源。</li></ul>
 <h2 id="sec-8">权威出处</h2>
 <ol><li>Anthropic 工程博客《Equipping agents for the real world with Agent Skills》（2025-10-16，作者 Barry Zhang、Keith Lazuka、Mahesh Murag）—— Skill 定义、SKILL.md 结构、三层渐进式披露、PDF Skill 案例、评测驱动开发与开发建议、安全注意事项。官方原文：anthropic.com/engineering/equipping-agents-with-skills。</li><li>Anthropic 更新说明（2025-12-18）—— Agent Skills 作为跨平台可移植开放标准在 agentskills.io 发布。</li><li>Anthropic 官方 Skills 文档——docs.claude.com/en/docs/agents-and-tools/agent-skills/overview，以及 claude-cookbooks 的 skills 示例库。</li><li>datawhalechina《Hello-Agents》Extra05《AgentSkills 解读》—— MCP 与 Skills 的能力边界类比（USB 驱动 vs 应用程序）、三层加载的 token 估算（元数据约 100 tokens/技能）。</li><li>zicq.com 中文 wiki「Agent 技能（Agent Skills）」—— SKILL.md 目录结构、发现/激活/执行三阶段、agentskills.io 开放规范的演进。</li></ol>
   </div>
-  <div class="article-embeds">
-    <h2 id="sec-embeds">讲好Skill · 五张图走完从痛点到边界</h2>
-<figure class="embed-figure"><figcaption><span>五步叙事 / 三层加载 / SKILL.md解剖 / Skill vs MCP / 失败模式（可缩放可拖拽）</span><button type="button" class="embed-open" data-modal-idx="0" data-modal-src="../embed/skill-storyline.html" data-modal-title="讲好Skill：从长提示词的崩溃讲起 · 五步叙事 / 三层加载 / SKILL.md解剖 / Skill vs MCP / 失败模式（可缩放可拖拽）">⤢ 弹窗查看</button></figcaption><iframe title="五步叙事 / 三层加载 / SKILL.md解剖 / Skill vs MCP / 失败模式（可缩放可拖拽）" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
-&lt;title&gt;讲好Skill · 五张图走完从痛点到边界&lt;/title&gt;
-&lt;style&gt;
-  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Segoe UI&quot;,sans-serif;padding:22px 18px 44px}
-  .hero{background:linear-gradient(135deg,#0f766e,#0e7490 52%,#4338ca);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(15,118,110,.22)}
-  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
-  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
-  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
-  .hint b{color:var(--blue);font-weight:600}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
-  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
-  .nav a:hover{background:#efeff4}
-  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
-  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
-  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}
-  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
-  .foot b{color:var(--ink)}
-  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport&gt;svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
-  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}
-  .pz-viewport.zooming&gt;svg{cursor:zoom-in}
-  .pz-viewport.zooming.dragging&gt;svg,.pz-viewport.dragging&gt;svg{cursor:grabbing}
-  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
-  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
-  .pz-toolbar button:hover{background:#f1f5f9}
-  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;hero&quot;&gt;
-  &lt;h1&gt;讲好Skill：从长提示词的崩溃讲起&lt;/h1&gt;
-  &lt;p&gt;不讲&quot;它是一个 SKILL.md 文件&quot;，而从人人踩过的痛点讲起：随用随翻的手册 → 三层加载骨架 → SKILL.md 解剖 → Skill vs MCP → 失败模式与边界。&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;&lt;span&gt;&lt;b&gt;桌面&lt;/b&gt; 拖动平移 · 滚轮缩放 · 双击复位&lt;/span&gt;&lt;span&gt;&lt;b&gt;手机&lt;/b&gt; 单指滚页面 · 双击解锁后单指拖动 · 双指捏合缩放&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;nav&quot;&gt;
-  &lt;a href=&quot;#c1&quot;&gt;① 五步叙事&lt;/a&gt;&lt;a href=&quot;#c2&quot;&gt;② 三层加载&lt;/a&gt;&lt;a href=&quot;#c3&quot;&gt;③ SKILL.md 解剖&lt;/a&gt;&lt;a href=&quot;#c4&quot;&gt;④ Skill vs MCP&lt;/a&gt;&lt;a href=&quot;#c5&quot;&gt;⑤ 失败模式与边界&lt;/a&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c1&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;
-    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;讲好 Skill 的五步叙事顺序 &lt;span class=&quot;tag&quot;&gt;讲解设计&lt;/span&gt;&lt;/h2&gt;
-    &lt;p&gt;从听众的困惑开始，不从定义开始：痛点 → 直觉 → 骨架 → 解剖与辨析 → 边界。&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 900 560&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;ar1&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
-        &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
-      &lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;rect x=&quot;30&quot; y=&quot;20&quot; width=&quot;840&quot; height=&quot;520&quot; rx=&quot;16&quot; fill=&quot;#f8fafc&quot; stroke=&quot;#e2e8f0&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;42&quot; width=&quot;360&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;circle cx=&quot;92&quot; cy=&quot;80&quot; r=&quot;17&quot; fill=&quot;#a32d2d&quot;/&gt;
-      &lt;text x=&quot;92&quot; y=&quot;80&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;1&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;72&quot; fill=&quot;#7f1d1d&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;痛点开场&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;96&quot; fill=&quot;#a32d2d&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;重复交代 · 提示词稀释 · 装得多就撑爆&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;430&quot; y1=&quot;80&quot; x2=&quot;490&quot; y2=&quot;80&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;500&quot; y=&quot;42&quot; width=&quot;340&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;520&quot; y=&quot;72&quot; fill=&quot;#065f46&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;一句话直觉&lt;/text&gt;
-      &lt;text x=&quot;520&quot; y=&quot;96&quot; fill=&quot;#1d9e75&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;给 Agent 一本随用随翻的手册&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;240&quot; y1=&quot;118&quot; x2=&quot;240&quot; y2=&quot;158&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;166&quot; width=&quot;780&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;circle cx=&quot;92&quot; cy=&quot;204&quot; r=&quot;17&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;text x=&quot;92&quot; y=&quot;204&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;2&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;196&quot; fill=&quot;#0c447c&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;第一个骨架图：三层加载&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;220&quot; fill=&quot;#185fa5&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;元数据常驻 · 正文命中才读 · 资源用到才取&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;450&quot; y1=&quot;242&quot; x2=&quot;450&quot; y2=&quot;282&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;290&quot; width=&quot;780&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;circle cx=&quot;92&quot; cy=&quot;328&quot; r=&quot;17&quot; fill=&quot;#5856d6&quot;/&gt;
-      &lt;text x=&quot;92&quot; y=&quot;328&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;3&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;320&quot; fill=&quot;#3c3489&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;拆开 SKILL.md + 辨析 Skill vs MCP&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;344&quot; fill=&quot;#5856d6&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;description 决定会不会被翻牌 · MCP 铺路、Skill 带路&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;450&quot; y1=&quot;366&quot; x2=&quot;450&quot; y2=&quot;406&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar1)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;414&quot; width=&quot;780&quot; height=&quot;76&quot; rx=&quot;12&quot; fill=&quot;#fffbeb&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;circle cx=&quot;92&quot; cy=&quot;452&quot; r=&quot;17&quot; fill=&quot;#ba7517&quot;/&gt;
-      &lt;text x=&quot;92&quot; y=&quot;452&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;4&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;444&quot; fill=&quot;#854f0b&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;失败模式与边界收尾&lt;/text&gt;
-      &lt;text x=&quot;122&quot; y=&quot;468&quot; fill=&quot;#ba7517&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;描述含糊 · 正文过长 · 把 Skill 当万能&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;text x=&quot;450&quot; y=&quot;518&quot; fill=&quot;#64748b&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;核心顺序：为什么需要 → 手册直觉 → 骨架 → 细节 → 哪里会坏&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左上红框是三个痛点，箭头指向绿色的&quot;手册&quot;直觉；往下依次是骨架、解剖与辨析、边界。重点看这个顺序——&lt;b&gt;定义穿插在第 2、3 步之间顺带给出，不单独开篇&lt;/b&gt;。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c2&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;
-    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;渐进式披露：三层加载骨架 &lt;span class=&quot;tag&quot;&gt;核心机制&lt;/span&gt;&lt;/h2&gt;
-    &lt;p&gt;讲 Skill 如果只让人记住一张图，就是这张——所有设计取舍的根源。&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 900 640&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;ar2&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
-        &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
-      &lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;24&quot; width=&quot;820&quot; height=&quot;132&quot; rx=&quot;14&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;44&quot; width=&quot;34&quot; height=&quot;34&quot; rx=&quot;9&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;text x=&quot;77&quot; y=&quot;61&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;1&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;61&quot; fill=&quot;#0c447c&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;第一层 · 元数据常驻&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;92&quot; fill=&quot;#185fa5&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;所有 Skill 的 name + description，启动时就进系统提示词&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;118&quot; fill=&quot;#185fa5&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;每个约 100 tokens：装 50 个也只占几千，正文一个字没进来&lt;/text&gt;
-      &lt;rect x=&quot;700&quot; y=&quot;92&quot; width=&quot;140&quot; height=&quot;44&quot; rx=&quot;10&quot; fill=&quot;#dbeafe&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;770&quot; y=&quot;114&quot; fill=&quot;#0c447c&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;常驻 · 不展开&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;450&quot; y1=&quot;156&quot; x2=&quot;450&quot; y2=&quot;200&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar2)&quot;/&gt;
-    &lt;text x=&quot;470&quot; y=&quot;180&quot; fill=&quot;#185fa5&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;description 命中任务，才翻到下一层&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;208&quot; width=&quot;820&quot; height=&quot;132&quot; rx=&quot;14&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;228&quot; width=&quot;34&quot; height=&quot;34&quot; rx=&quot;9&quot; fill=&quot;#5856d6&quot;/&gt;
-      &lt;text x=&quot;77&quot; y=&quot;245&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;2&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;245&quot; fill=&quot;#3c3489&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;第二层 · SKILL.md 正文按需&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;276&quot; fill=&quot;#5856d6&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;模型判断相关，才把完整正文读进上下文，照着步骤执行&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;302&quot; fill=&quot;#5856d6&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;建议控制在 5000 tokens 内，超出部分拆到第三层&lt;/text&gt;
-      &lt;rect x=&quot;700&quot; y=&quot;276&quot; width=&quot;140&quot; height=&quot;44&quot; rx=&quot;10&quot; fill=&quot;#ede9fe&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;770&quot; y=&quot;298&quot; fill=&quot;#3c3489&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;命中 · 才读入&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;450&quot; y1=&quot;340&quot; x2=&quot;450&quot; y2=&quot;384&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar2)&quot;/&gt;
-    &lt;text x=&quot;470&quot; y=&quot;364&quot; fill=&quot;#5856d6&quot; font-size=&quot;13&quot; dominant-baseline=&quot;central&quot;&gt;正文里点到某个文件，才真正去取&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;392&quot; width=&quot;820&quot; height=&quot;132&quot; rx=&quot;14&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;412&quot; width=&quot;34&quot; height=&quot;34&quot; rx=&quot;9&quot; fill=&quot;#1d9e75&quot;/&gt;
-      &lt;text x=&quot;77&quot; y=&quot;429&quot; fill=&quot;#fff&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;3&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;429&quot; fill=&quot;#065f46&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;第三层 · 资源文件按需&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;460&quot; fill=&quot;#1d9e75&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;scripts/ 脚本　references/ 参考文档　assets/ 模板素材&lt;/text&gt;
-      &lt;text x=&quot;108&quot; y=&quot;486&quot; fill=&quot;#1d9e75&quot; font-size=&quot;14&quot; dominant-baseline=&quot;central&quot;&gt;用到才读、才运行；不用就永远不占上下文&lt;/text&gt;
-      &lt;rect x=&quot;700&quot; y=&quot;460&quot; width=&quot;140&quot; height=&quot;44&quot; rx=&quot;10&quot; fill=&quot;#d1fae5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;770&quot; y=&quot;482&quot; fill=&quot;#065f46&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;用到 · 才加载&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;548&quot; width=&quot;820&quot; height=&quot;70&quot; rx=&quot;12&quot; fill=&quot;#f1f5f9&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;450&quot; y=&quot;572&quot; fill=&quot;#334155&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;像一本编排好的手册：先给目录，再给章节，最后才是附录&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;598&quot; fill=&quot;#64748b&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;信息只在需要时加载 → Skill 规模不再受单个 Context Window 限制&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;三层从上到下，每层之间标注触发条件。第一层蓝框强调&quot;元数据常驻、正文没进来&quot;这个反直觉点；第二层紫框是命中后读入的正文；第三层绿框是按需取用的资源。&lt;b&gt;最该记住的是&quot;按需&quot;两个字&lt;/b&gt;——启动时只读目录，不是全文。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c3&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;
-    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;拆开看：一个 SKILL.md 长什么样 &lt;span class=&quot;tag&quot;&gt;文件解剖&lt;/span&gt;&lt;/h2&gt;
-    &lt;p&gt;骨架立住再看具体文件：description 决定会不会被翻牌，正文决定翻开后怎么做。&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 900 620&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;ar3&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
-        &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
-      &lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;24&quot; width=&quot;360&quot; height=&quot;570&quot; rx=&quot;14&quot; fill=&quot;#f8fafc&quot; stroke=&quot;#e2e8f0&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;60&quot; y=&quot;54&quot; fill=&quot;#334155&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;my-skill/ 目录树&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;76&quot; width=&quot;320&quot; height=&quot;58&quot; rx=&quot;10&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;76&quot; y=&quot;98&quot; fill=&quot;#0c447c&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;SKILL.md&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;120&quot; fill=&quot;#185fa5&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;必填：YAML 头 + Markdown 正文&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;152&quot; width=&quot;320&quot; height=&quot;58&quot; rx=&quot;10&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;76&quot; y=&quot;174&quot; fill=&quot;#065f46&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;scripts/&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;196&quot; fill=&quot;#1d9e75&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;可执行脚本，确定性、省 token&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;228&quot; width=&quot;320&quot; height=&quot;58&quot; rx=&quot;10&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;76&quot; y=&quot;250&quot; fill=&quot;#3c3489&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;references/&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;272&quot; fill=&quot;#5856d6&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;按需读的规范、API 文档&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;304&quot; width=&quot;320&quot; height=&quot;58&quot; rx=&quot;10&quot; fill=&quot;#fffbeb&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;76&quot; y=&quot;326&quot; fill=&quot;#854f0b&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;assets/&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;348&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;模板、配置、素材&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;60&quot; y=&quot;386&quot; width=&quot;320&quot; height=&quot;180&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;76&quot; y=&quot;412&quot; fill=&quot;#475569&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;PDF Skill 实例&lt;/text&gt;
-    &lt;text x=&quot;76&quot; y=&quot;438&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;正文引用 reference.md / forms.md&lt;/text&gt;
-    &lt;text x=&quot;76&quot; y=&quot;462&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;填表单时才读 forms.md&lt;/text&gt;
-    &lt;text x=&quot;76&quot; y=&quot;486&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;预置 Python 脚本读表单字段&lt;/text&gt;
-    &lt;text x=&quot;76&quot; y=&quot;510&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;脚本与 PDF 无需进上下文&lt;/text&gt;
-    &lt;text x=&quot;76&quot; y=&quot;542&quot; fill=&quot;#1d9e75&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;确定性 + 可复现&lt;/text&gt;
-    &lt;line x1=&quot;400&quot; y1=&quot;105&quot; x2=&quot;470&quot; y2=&quot;105&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar3)&quot;/&gt;
-    &lt;text x=&quot;410&quot; y=&quot;90&quot; fill=&quot;#185fa5&quot; font-size=&quot;12&quot; dominant-baseline=&quot;central&quot;&gt;放大&lt;/text&gt;
-    &lt;rect x=&quot;480&quot; y=&quot;24&quot; width=&quot;380&quot; height=&quot;570&quot; rx=&quot;14&quot; fill=&quot;#fff&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;500&quot; y=&quot;54&quot; fill=&quot;#334155&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;SKILL.md 内部&lt;/text&gt;
-    &lt;rect x=&quot;500&quot; y=&quot;76&quot; width=&quot;340&quot; height=&quot;176&quot; rx=&quot;10&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;text x=&quot;516&quot; y=&quot;102&quot; fill=&quot;#0c447c&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;YAML frontmatter（必填）&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;132&quot; fill=&quot;#185fa5&quot; font-size=&quot;13&quot; font-family=&quot;monospace&quot; dominant-baseline=&quot;central&quot;&gt;name: pdf-form-filler&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;158&quot; fill=&quot;#185fa5&quot; font-size=&quot;13&quot; font-family=&quot;monospace&quot; dominant-baseline=&quot;central&quot;&gt;description: 填写PDF表单...&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;192&quot; fill=&quot;#a32d2d&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;description 写给模型看：&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;214&quot; fill=&quot;#a32d2d&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;做什么 + 什么时候触发&lt;/text&gt;
-    &lt;rect x=&quot;500&quot; y=&quot;270&quot; width=&quot;340&quot; height=&quot;150&quot; rx=&quot;10&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;text x=&quot;516&quot; y=&quot;296&quot; fill=&quot;#3c3489&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;Markdown 正文&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;324&quot; fill=&quot;#5856d6&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;分步指令 · 校验门禁 · 边界约束 · 示例&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;350&quot; fill=&quot;#5856d6&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;建议 ≤ 5000 tokens&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;378&quot; fill=&quot;#5856d6&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;超出部分拆到 references/&lt;/text&gt;
-    &lt;line x1=&quot;670&quot; y1=&quot;420&quot; x2=&quot;670&quot; y2=&quot;470&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar3)&quot;/&gt;
-    &lt;rect x=&quot;500&quot; y=&quot;478&quot; width=&quot;340&quot; height=&quot;94&quot; rx=&quot;10&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;text x=&quot;516&quot; y=&quot;504&quot; fill=&quot;#065f46&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;第三层按需引用&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;530&quot; fill=&quot;#1d9e75&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;scripts/　references/　assets/&lt;/text&gt;
-    &lt;text x=&quot;516&quot; y=&quot;556&quot; fill=&quot;#1d9e75&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;用到才读、才运行&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边是目录树四部分，右边是 SKILL.md 放大图。&lt;b&gt;最该记住那条红色提示&lt;/b&gt;——description 是写给模型看的匹配依据，回答&quot;做什么 + 什么时候触发&quot;，写得含糊就永远不被触发，等于白写。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c4&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;
-    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;Skill 和 MCP 到底差在哪 &lt;span class=&quot;tag&quot;&gt;最容易混&lt;/span&gt;&lt;/h2&gt;
-    &lt;p&gt;MCP 铺路，Skill 带路——一个解决&quot;够得着&quot;，一个解决&quot;知道怎么做&quot;。&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 900 520&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;defs&gt;
-      &lt;marker id=&quot;ar4&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;
-        &lt;path d=&quot;M2 1L8 5L2 9&quot; fill=&quot;none&quot; stroke=&quot;context-stroke&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
-      &lt;/marker&gt;
-    &lt;/defs&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;340&quot; height=&quot;230&quot; rx=&quot;14&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;210&quot; y=&quot;76&quot; fill=&quot;#0c447c&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;MCP&lt;/text&gt;
-      &lt;rect x=&quot;150&quot; y=&quot;106&quot; width=&quot;120&quot; height=&quot;70&quot; rx=&quot;12&quot; fill=&quot;#dbeafe&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;rect x=&quot;166&quot; y=&quot;122&quot; width=&quot;14&quot; height=&quot;38&quot; rx=&quot;3&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;rect x=&quot;188&quot; y=&quot;122&quot; width=&quot;14&quot; height=&quot;38&quot; rx=&quot;3&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;rect x=&quot;210&quot; y=&quot;122&quot; width=&quot;14&quot; height=&quot;38&quot; rx=&quot;3&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;rect x=&quot;232&quot; y=&quot;122&quot; width=&quot;14&quot; height=&quot;38&quot; rx=&quot;3&quot; fill=&quot;#185fa5&quot;/&gt;
-      &lt;text x=&quot;210&quot; y=&quot;200&quot; fill=&quot;#185fa5&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;解决&quot;够得着&quot;&lt;/text&gt;
-      &lt;text x=&quot;210&quot; y=&quot;228&quot; fill=&quot;#185fa5&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;标准化接口，连接外部数据与工具&lt;/text&gt;
-      &lt;text x=&quot;210&quot; y=&quot;252&quot; fill=&quot;#64748b&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;数据库 · API · 文件系统&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;line x1=&quot;390&quot; y1=&quot;155&quot; x2=&quot;510&quot; y2=&quot;155&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar4)&quot;/&gt;
-    &lt;line x1=&quot;510&quot; y1=&quot;165&quot; x2=&quot;390&quot; y2=&quot;165&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;2&quot; marker-end=&quot;url(#ar4)&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;520&quot; y=&quot;40&quot; width=&quot;340&quot; height=&quot;230&quot; rx=&quot;14&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;690&quot; y=&quot;76&quot; fill=&quot;#3c3489&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;Skill&lt;/text&gt;
-      &lt;rect x=&quot;636&quot; y=&quot;106&quot; width=&quot;108&quot; height=&quot;70&quot; rx=&quot;8&quot; fill=&quot;#ede9fe&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;rect x=&quot;648&quot; y=&quot;118&quot; width=&quot;84&quot; height=&quot;8&quot; rx=&quot;2&quot; fill=&quot;#5856d6&quot;/&gt;
-      &lt;rect x=&quot;648&quot; y=&quot;134&quot; width=&quot;84&quot; height=&quot;6&quot; rx=&quot;2&quot; fill=&quot;#a5a4e8&quot;/&gt;
-      &lt;rect x=&quot;648&quot; y=&quot;146&quot; width=&quot;84&quot; height=&quot;6&quot; rx=&quot;2&quot; fill=&quot;#a5a4e8&quot;/&gt;
-      &lt;rect x=&quot;648&quot; y=&quot;158&quot; width=&quot;60&quot; height=&quot;6&quot; rx=&quot;2&quot; fill=&quot;#a5a4e8&quot;/&gt;
-      &lt;text x=&quot;690&quot; y=&quot;200&quot; fill=&quot;#5856d6&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;解决&quot;知道怎么做&quot;&lt;/text&gt;
-      &lt;text x=&quot;690&quot; y=&quot;228&quot; fill=&quot;#5856d6&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;领域知识，教它怎么组合工具&lt;/text&gt;
-      &lt;text x=&quot;690&quot; y=&quot;252&quot; fill=&quot;#64748b&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;流程 · 规范 · 组织上下文&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;298&quot; width=&quot;820&quot; height=&quot;92&quot; rx=&quot;14&quot; fill=&quot;#f1f5f9&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;450&quot; y=&quot;330&quot; fill=&quot;#334155&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;类比：MCP 是 USB 驱动，Skill 是应用软件&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;362&quot; fill=&quot;#64748b&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;有驱动没软件，不知道怎么排版打印；有软件没驱动，打印机根本连不上&lt;/text&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;412&quot; width=&quot;820&quot; height=&quot;84&quot; rx=&quot;14&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;text x=&quot;450&quot; y=&quot;444&quot; fill=&quot;#065f46&quot; font-size=&quot;15&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;落地顺序：先接 MCP 让工具可用，再写 Skill 把流程沉淀下来&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;474&quot; fill=&quot;#1d9e75&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;官方原话：通过 Skill 教会 Agent 使用外部工具的复杂工作流&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;左边 MCP（插座图标，&quot;连接外部世界&quot;），右边 Skill（手册图标，&quot;组织工作流程&quot;），中间双向箭头表示两者配合。&lt;b&gt;记住那句类比&lt;/b&gt;——驱动 vs 应用软件；再记住落地顺序——MCP 铺路、Skill 带路，顺序不能反。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;card&quot; id=&quot;c5&quot;&gt;
-  &lt;div class=&quot;card-head&quot;&gt;
-    &lt;h2&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;失败模式与边界 &lt;span class=&quot;tag&quot;&gt;收尾&lt;/span&gt;&lt;/h2&gt;
-    &lt;p&gt;哪里会坏、什么不该交给它——讲完边界，整个话题才完整。&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;svg viewBox=&quot;0 0 900 600&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;24&quot; width=&quot;820&quot; height=&quot;176&quot; rx=&quot;14&quot; fill=&quot;#fffbeb&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;text x=&quot;60&quot; y=&quot;54&quot; fill=&quot;#854f0b&quot; font-size=&quot;16&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;三个常见失败点&lt;/text&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;60&quot; y=&quot;72&quot; width=&quot;250&quot; height=&quot;108&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;76&quot; y=&quot;98&quot; fill=&quot;#854f0b&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;① 描述含糊&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;124&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;模型永远匹配不上&lt;/text&gt;
-      &lt;text x=&quot;76&quot; y=&quot;148&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;装了等于没装&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;325&quot; y=&quot;72&quot; width=&quot;250&quot; height=&quot;108&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;341&quot; y=&quot;98&quot; fill=&quot;#854f0b&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;② 正文过长&lt;/text&gt;
-      &lt;text x=&quot;341&quot; y=&quot;124&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;违背渐进式披露&lt;/text&gt;
-      &lt;text x=&quot;341&quot; y=&quot;148&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;该拆到 references/&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;590&quot; y=&quot;72&quot; width=&quot;250&quot; height=&quot;108&quot; rx=&quot;10&quot; fill=&quot;#fff&quot; stroke=&quot;#ba7517&quot; stroke-width=&quot;1&quot;/&gt;
-      &lt;text x=&quot;606&quot; y=&quot;98&quot; fill=&quot;#854f0b&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; dominant-baseline=&quot;central&quot;&gt;③ 当成万能&lt;/text&gt;
-      &lt;text x=&quot;606&quot; y=&quot;124&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;用错地方&lt;/text&gt;
-      &lt;text x=&quot;606&quot; y=&quot;148&quot; fill=&quot;#ba7517&quot; font-size=&quot;12.5&quot; dominant-baseline=&quot;central&quot;&gt;数据/连接/能力各有归属&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;300&quot; y=&quot;232&quot; width=&quot;300&quot; height=&quot;110&quot; rx=&quot;14&quot; fill=&quot;#ecfdf5&quot; stroke=&quot;#1d9e75&quot; stroke-width=&quot;2&quot;/&gt;
-    &lt;text x=&quot;450&quot; y=&quot;268&quot; fill=&quot;#065f46&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;Skill 的主场&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;296&quot; fill=&quot;#1d9e75&quot; font-size=&quot;13&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;流程知识 · 判断规范 · 组织上下文&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;322&quot; fill=&quot;#1d9e75&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;&quot;你们这里具体怎么做&quot;&lt;/text&gt;
-    &lt;line x1=&quot;300&quot; y1=&quot;258&quot; x2=&quot;250&quot; y2=&quot;258&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;line x1=&quot;600&quot; y1=&quot;258&quot; x2=&quot;650&quot; y2=&quot;258&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;line x1=&quot;360&quot; y1=&quot;342&quot; x2=&quot;360&quot; y2=&quot;382&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;line x1=&quot;540&quot; y1=&quot;342&quot; x2=&quot;540&quot; y2=&quot;382&quot; stroke=&quot;#94a3b8&quot; stroke-width=&quot;1.5&quot;/&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;40&quot; y=&quot;390&quot; width=&quot;190&quot; height=&quot;96&quot; rx=&quot;10&quot; fill=&quot;#eff6ff&quot; stroke=&quot;#185fa5&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;135&quot; y=&quot;420&quot; fill=&quot;#0c447c&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;RAG&lt;/text&gt;
-      &lt;text x=&quot;135&quot; y=&quot;446&quot; fill=&quot;#185fa5&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;实时知识 / 私有文档&lt;/text&gt;
-      &lt;text x=&quot;135&quot; y=&quot;468&quot; fill=&quot;#185fa5&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;答案写在文档里&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;245&quot; y=&quot;390&quot; width=&quot;190&quot; height=&quot;96&quot; rx=&quot;10&quot; fill=&quot;#f5f3ff&quot; stroke=&quot;#5856d6&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;340&quot; y=&quot;420&quot; fill=&quot;#3c3489&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;MCP&lt;/text&gt;
-      &lt;text x=&quot;340&quot; y=&quot;446&quot; fill=&quot;#5856d6&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;外部连接 / 工具&lt;/text&gt;
-      &lt;text x=&quot;340&quot; y=&quot;468&quot; fill=&quot;#5856d6&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;够得着外部世界&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;450&quot; y=&quot;390&quot; width=&quot;190&quot; height=&quot;96&quot; rx=&quot;10&quot; fill=&quot;#fef2f2&quot; stroke=&quot;#a32d2d&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;545&quot; y=&quot;420&quot; fill=&quot;#7f1d1d&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;模型 / 微调&lt;/text&gt;
-      &lt;text x=&quot;545&quot; y=&quot;446&quot; fill=&quot;#a32d2d&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;底层能力 / 行为习惯&lt;/text&gt;
-      &lt;text x=&quot;545&quot; y=&quot;468&quot; fill=&quot;#a32d2d&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;知识进 RAG 行为进微调&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;g&gt;
-      &lt;rect x=&quot;655&quot; y=&quot;390&quot; width=&quot;190&quot; height=&quot;96&quot; rx=&quot;10&quot; fill=&quot;#f1f5f9&quot; stroke=&quot;#64748b&quot; stroke-width=&quot;1.5&quot;/&gt;
-      &lt;text x=&quot;750&quot; y=&quot;420&quot; fill=&quot;#334155&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;工具调用&lt;/text&gt;
-      &lt;text x=&quot;750&quot; y=&quot;446&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;执行具体动作&lt;/text&gt;
-      &lt;text x=&quot;750&quot; y=&quot;468&quot; fill=&quot;#64748b&quot; font-size=&quot;12&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;查询 / 下单 / 改动&lt;/text&gt;
-    &lt;/g&gt;
-    &lt;rect x=&quot;40&quot; y=&quot;512&quot; width=&quot;820&quot; height=&quot;64&quot; rx=&quot;12&quot; fill=&quot;#f1f5f9&quot; stroke=&quot;#cbd5e1&quot; stroke-width=&quot;1&quot;/&gt;
-    &lt;text x=&quot;450&quot; y=&quot;536&quot; fill=&quot;#334155&quot; font-size=&quot;14&quot; font-weight=&quot;700&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;判断一句话：你要传的是&quot;怎么做这件事&quot;的流程吗？&lt;/text&gt;
-    &lt;text x=&quot;450&quot; y=&quot;562&quot; fill=&quot;#64748b&quot; font-size=&quot;12.5&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;central&quot;&gt;是 → Skill；是数据/连接/能力 → 找别的手段。安全：只装可信来源，来源不明先完整审计&lt;/text&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;foot&quot;&gt;&lt;b&gt;怎么看：&lt;/b&gt;上方三个黄框是失败点，中间绿框是 Skill 主场，下面四块是它不负责的领域。&lt;b&gt;判断方法就一句&lt;/b&gt;——你要传的是&quot;怎么做这件事&quot;的流程吗？是，Skill 合适；是数据、连接或能力，就该找 RAG、MCP 或微调。最下面一行是安全提醒：只装可信来源的 Skill。&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;script&gt;
-(function(){
-  var svgs=Array.prototype.slice.call(document.querySelectorAll(&#39;svg[viewBox]&#39;));
-  var isTouch=(&#39;ontouchstart&#39; in window)||navigator.maxTouchPoints&gt;0;
-  svgs.forEach(function(svg){
-    if(svg.parentElement&amp;&amp;svg.parentElement.classList.contains(&#39;pz-viewport&#39;))return;
-    var vp=document.createElement(&#39;div&#39;);vp.className=&#39;pz-viewport&#39;;
-    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
-    var bar=document.createElement(&#39;div&#39;);bar.className=&#39;pz-toolbar&#39;;
-    var bOut=document.createElement(&#39;button&#39;);bOut.textContent=&#39;\u2212&#39;;bOut.title=&#39;\u7f29\u5c0f&#39;;
-    var bIn=document.createElement(&#39;button&#39;);bIn.textContent=&#39;+&#39;;bIn.title=&#39;\u653e\u5927&#39;;
-    var bReset=document.createElement(&#39;button&#39;);bReset.textContent=&#39;\u21bb&#39;;bReset.title=&#39;\u590d\u4f4d&#39;;
-    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
-    var badge=document.createElement(&#39;div&#39;);
-    badge.style.cssText=&#39;position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff&#39;;
-    badge.textContent=&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-    if(isTouch)vp.appendChild(badge);
-    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
-    var dragging=false,lastX=0,lastY=0,moved=false,lastType=&#39;mouse&#39;,downX=0,downY=0;
-    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
-    var tf=String.fromCharCode(109,97,116,114,105,120,40);
-    function apply(){svg.style.transform=tf+scale+&#39;,0,0,&#39;+scale+&#39;,&#39;+tx+&#39;,&#39;+ty+&#39;)&#39;;}
-    function zoom(f,cx,cy){
-      var r=vp.getBoundingClientRect();
-      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
-      var px=cx-r.left-tx,py=cy-r.top-ty;
-      var n=Math.min(4,Math.max(0.5,scale*f));
-      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
-    }
-    function ids(){return Object.keys(pointers);}
-    function pair(){var k=ids();return k.length&gt;=2?[pointers[k[0]],pointers[k[1]]]:null;}
-    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
-    function setUnlocked(v){
-      dragUnlocked=!!v;
-      svg.style.touchAction=dragUnlocked?&#39;none&#39;:&#39;pan-y&#39;;
-      badge.style.background=dragUnlocked?&#39;rgba(37,99,235,.94)&#39;:&#39;rgba(100,116,139,.82)&#39;;
-      badge.textContent=dragUnlocked?&#39;\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa&#39;:&#39;\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8&#39;;
-      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    bIn.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1.2);});
-    bOut.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();zoom(1/1.2);});
-    bReset.addEventListener(&#39;click&#39;,function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
-    svg.addEventListener(&#39;wheel&#39;,function(e){
-      if(!zoomMode)return;
-      e.preventDefault();zoom(e.deltaY&lt;0?1.12:1/1.12,e.clientX,e.clientY);
-    },{passive:false});
-    svg.addEventListener(&#39;pointerdown&#39;,function(e){
-      if(e.pointerType===&#39;mouse&#39;&amp;&amp;e.button!==0)return;
-      lastType=e.pointerType;
-      if(e.pointerType===&#39;touch&#39;)lastTouchT=Date.now();
-      downX=e.clientX;downY=e.clientY;moved=false;
-      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
-      var n=ids().length;
-      if(n===1){
-        dragging=(e.pointerType!==&#39;touch&#39;)||dragUnlocked;
-        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add(&#39;dragging&#39;);try{svg.setPointerCapture(e.pointerId);}catch(x){}}
-      }else if(n===2){
-        var p=pair();dragging=false;vp.classList.remove(&#39;dragging&#39;);
-        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
-      }
-    });
-    svg.addEventListener(&#39;pointermove&#39;,function(e){
-      if(!pointers[e.pointerId])return;
-      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
-      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)&gt;8)moved=true;
-      if(ids().length===2&amp;&amp;pinch){
-        var p=pair(),d=dist2(p[0],p[1]);
-        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
-        if(pinch.d&gt;0&amp;&amp;d&gt;0)zoom(d/pinch.d,pinch.x,pinch.y);
-        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
-        pinch={d:d,x:mx,y:my};
-      }else if(ids().length===1&amp;&amp;dragging){
-        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
-        lastX=e.clientX;lastY=e.clientY;apply();
-      }
-    });
-    function end(e){
-      if(!pointers[e.pointerId])return;
-      var wasTouch=pointers[e.pointerId].t===&#39;touch&#39;;
-      delete pointers[e.pointerId];
-      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
-      var k=ids();
-      if(k.length&lt;2)pinch=null;
-      if(k.length===1&amp;&amp;(pointers[k[0]].t!==&#39;touch&#39;||dragUnlocked)){
-        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add(&#39;dragging&#39;);
-      }else if(k.length===0){dragging=false;vp.classList.remove(&#39;dragging&#39;);}
-      if(wasTouch&amp;&amp;k.length===0&amp;&amp;!moved){
-        var now=Date.now();
-        if(lastTapT&amp;&amp;now-lastTapT&lt;350&amp;&amp;Math.abs(e.clientX-lastTapX)&lt;30&amp;&amp;Math.abs(e.clientY-lastTapY)&lt;30){
-          setUnlocked(!dragUnlocked);lastTapT=0;
-        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
-      }
-      if(wasTouch&amp;&amp;lastType===&#39;mouse&#39;&amp;&amp;Date.now()-lastTouchT&lt;400){zoomMode=false;vp.classList.remove(&#39;zooming&#39;);}
-    }
-    svg.addEventListener(&#39;pointerup&#39;,end);
-    svg.addEventListener(&#39;pointercancel&#39;,end);
-    svg.addEventListener(&#39;dblclick&#39;,function(e){
-      if(isTouch)return;
-      zoomMode=!zoomMode;
-      vp.classList.toggle(&#39;zooming&#39;,zoomMode);
-      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
-    });
-  });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-" sandbox="allow-scripts" loading="lazy" style="height:1500px"></iframe></figure>
-  </div>
 </article>
-<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：长提示词的崩溃</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：随用随翻的手册</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：三层加载，一个触发开关</a></div><div class="toc-group"><a href="#sec-4" class="">四、拆开看：一个 SKILL.md 到底长什么样</a></div><div class="toc-group"><a href="#sec-5" class="">五、最容易混的一对：Skill 和 MCP 到底差在哪</a></div><div class="toc-group"><a href="#sec-6" class="">六、最后才谈：哪里会坏，以及边界</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Skill · 五张图走完从痛点到边界</a></div></nav>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：长提示词的崩溃</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：随用随翻的手册</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：三层加载，一个触发开关</a></div><div class="toc-group"><a href="#sec-4" class="">四、拆开看：一个 SKILL.md 到底长什么样</a></div><div class="toc-group"><a href="#sec-5" class="">五、最容易混的一对：Skill 和 MCP 到底差在哪</a></div><div class="toc-group"><a href="#sec-6" class="">六、最后才谈：哪里会坏，以及边界</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
 </div>
 </main>
 <div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
   <div class="toc-backdrop" data-toc-close></div>
   <div class="toc-panel">
-    <div class="toc-panel-head"><span>本页目录 · 9 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
-    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：长提示词的崩溃</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：随用随翻的手册</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：三层加载，一个触发开关</a></div><div class="toc-group"><a href="#sec-4" class="">四、拆开看：一个 SKILL.md 到底长什么样</a></div><div class="toc-group"><a href="#sec-5" class="">五、最容易混的一对：Skill 和 MCP 到底差在哪</a></div><div class="toc-group"><a href="#sec-6" class="">六、最后才谈：哪里会坏，以及边界</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div><div class="toc-group"><a href="#sec-embeds" class="">讲好Skill · 五张图走完从痛点到边界</a></div></nav>
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先讲痛点：长提示词的崩溃</a></div><div class="toc-group"><a href="#sec-2" class="">二、一句话直觉：随用随翻的手册</a></div><div class="toc-group"><a href="#sec-3" class="">三、画出骨架：三层加载，一个触发开关</a></div><div class="toc-group"><a href="#sec-4" class="">四、拆开看：一个 SKILL.md 到底长什么样</a></div><div class="toc-group"><a href="#sec-5" class="">五、最容易混的一对：Skill 和 MCP 到底差在哪</a></div><div class="toc-group"><a href="#sec-6" class="">六、最后才谈：哪里会坏，以及边界</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
   </div>
 </div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>讲好Skill · 五张图走完从痛点到边界\u003c/title>\n\u003cstyle>\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\n  *{box-sizing:border-box}\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\n  .hero{background:linear-gradient(135deg,#0f766e,#0e7490 52%,#4338ca);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(15,118,110,.22)}\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\n  .hint b{color:var(--blue);font-weight:600}\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\n  .nav a{font-size:12px;text-decoration:none;color:var(--purple);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\n  .nav a:hover{background:#efeff4}\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\n  .tag{display:inline-block;font-size:11px;color:var(--purple);background:#f3efff;padding:2px 8px;border-radius:6px;font-weight:500}\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\n  .foot b{color:var(--ink)}\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\n  .pz-viewport.zooming{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18),inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport.zooming>svg{cursor:zoom-in}\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\n  .pz-toolbar button:hover{background:#f1f5f9}\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"hero\">\n  \u003ch1>讲好Skill：从长提示词的崩溃讲起\u003c/h1>\n  \u003cp>不讲\"它是一个 SKILL.md 文件\"，而从人人踩过的痛点讲起：随用随翻的手册 → 三层加载骨架 → SKILL.md 解剖 → Skill vs MCP → 失败模式与边界。\u003c/p>\n\u003c/div>\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>桌面\u003c/b> 拖动平移 · 滚轮缩放 · 双击复位\u003c/span>\u003cspan>\u003cb>手机\u003c/b> 单指滚页面 · 双击解锁后单指拖动 · 双指捏合缩放\u003c/span>\u003c/div>\n\u003cdiv class=\"nav\">\n  \u003ca href=\"#c1\">① 五步叙事\u003c/a>\u003ca href=\"#c2\">② 三层加载\u003c/a>\u003ca href=\"#c3\">③ SKILL.md 解剖\u003c/a>\u003ca href=\"#c4\">④ Skill vs MCP\u003c/a>\u003ca href=\"#c5\">⑤ 失败模式与边界\u003c/a>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c1\">\n  \u003cdiv class=\"card-head\">\n    \u003ch2>\u003cspan class=\"num\">1\u003c/span>讲好 Skill 的五步叙事顺序 \u003cspan class=\"tag\">讲解设计\u003c/span>\u003c/h2>\n    \u003cp>从听众的困惑开始，不从定义开始：痛点 → 直觉 → 骨架 → 解剖与辨析 → 边界。\u003c/p>\n  \u003c/div>\n  \u003csvg viewBox=\"0 0 900 560\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"ar1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        \u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      \u003c/marker>\n    \u003c/defs>\n    \u003crect x=\"30\" y=\"20\" width=\"840\" height=\"520\" rx=\"16\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n    \u003cg>\n      \u003crect x=\"60\" y=\"42\" width=\"360\" height=\"76\" rx=\"12\" fill=\"#fef2f2\" stroke=\"#a32d2d\" stroke-width=\"1.5\"/>\n      \u003ccircle cx=\"92\" cy=\"80\" r=\"17\" fill=\"#a32d2d\"/>\n      \u003ctext x=\"92\" y=\"80\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">1\u003c/text>\n      \u003ctext x=\"122\" y=\"72\" fill=\"#7f1d1d\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">痛点开场\u003c/text>\n      \u003ctext x=\"122\" y=\"96\" fill=\"#a32d2d\" font-size=\"13\" dominant-baseline=\"central\">重复交代 · 提示词稀释 · 装得多就撑爆\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"430\" y1=\"80\" x2=\"490\" y2=\"80\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar1)\"/>\n    \u003cg>\n      \u003crect x=\"500\" y=\"42\" width=\"340\" height=\"76\" rx=\"12\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"520\" y=\"72\" fill=\"#065f46\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">一句话直觉\u003c/text>\n      \u003ctext x=\"520\" y=\"96\" fill=\"#1d9e75\" font-size=\"13\" dominant-baseline=\"central\">给 Agent 一本随用随翻的手册\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"240\" y1=\"118\" x2=\"240\" y2=\"158\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar1)\"/>\n    \u003cg>\n      \u003crect x=\"60\" y=\"166\" width=\"780\" height=\"76\" rx=\"12\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003ccircle cx=\"92\" cy=\"204\" r=\"17\" fill=\"#185fa5\"/>\n      \u003ctext x=\"92\" y=\"204\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">2\u003c/text>\n      \u003ctext x=\"122\" y=\"196\" fill=\"#0c447c\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">第一个骨架图：三层加载\u003c/text>\n      \u003ctext x=\"122\" y=\"220\" fill=\"#185fa5\" font-size=\"13\" dominant-baseline=\"central\">元数据常驻 · 正文命中才读 · 资源用到才取\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"450\" y1=\"242\" x2=\"450\" y2=\"282\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar1)\"/>\n    \u003cg>\n      \u003crect x=\"60\" y=\"290\" width=\"780\" height=\"76\" rx=\"12\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003ccircle cx=\"92\" cy=\"328\" r=\"17\" fill=\"#5856d6\"/>\n      \u003ctext x=\"92\" y=\"328\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">3\u003c/text>\n      \u003ctext x=\"122\" y=\"320\" fill=\"#3c3489\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">拆开 SKILL.md + 辨析 Skill vs MCP\u003c/text>\n      \u003ctext x=\"122\" y=\"344\" fill=\"#5856d6\" font-size=\"13\" dominant-baseline=\"central\">description 决定会不会被翻牌 · MCP 铺路、Skill 带路\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"450\" y1=\"366\" x2=\"450\" y2=\"406\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar1)\"/>\n    \u003cg>\n      \u003crect x=\"60\" y=\"414\" width=\"780\" height=\"76\" rx=\"12\" fill=\"#fffbeb\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n      \u003ccircle cx=\"92\" cy=\"452\" r=\"17\" fill=\"#ba7517\"/>\n      \u003ctext x=\"92\" y=\"452\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">4\u003c/text>\n      \u003ctext x=\"122\" y=\"444\" fill=\"#854f0b\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">失败模式与边界收尾\u003c/text>\n      \u003ctext x=\"122\" y=\"468\" fill=\"#ba7517\" font-size=\"13\" dominant-baseline=\"central\">描述含糊 · 正文过长 · 把 Skill 当万能\u003c/text>\n    \u003c/g>\n    \u003ctext x=\"450\" y=\"518\" fill=\"#64748b\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">核心顺序：为什么需要 → 手册直觉 → 骨架 → 细节 → 哪里会坏\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左上红框是三个痛点，箭头指向绿色的\"手册\"直觉；往下依次是骨架、解剖与辨析、边界。重点看这个顺序——\u003cb>定义穿插在第 2、3 步之间顺带给出，不单独开篇\u003c/b>。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c2\">\n  \u003cdiv class=\"card-head\">\n    \u003ch2>\u003cspan class=\"num\">2\u003c/span>渐进式披露：三层加载骨架 \u003cspan class=\"tag\">核心机制\u003c/span>\u003c/h2>\n    \u003cp>讲 Skill 如果只让人记住一张图，就是这张——所有设计取舍的根源。\u003c/p>\n  \u003c/div>\n  \u003csvg viewBox=\"0 0 900 640\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"ar2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        \u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      \u003c/marker>\n    \u003c/defs>\n    \u003cg>\n      \u003crect x=\"40\" y=\"24\" width=\"820\" height=\"132\" rx=\"14\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003crect x=\"60\" y=\"44\" width=\"34\" height=\"34\" rx=\"9\" fill=\"#185fa5\"/>\n      \u003ctext x=\"77\" y=\"61\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">1\u003c/text>\n      \u003ctext x=\"108\" y=\"61\" fill=\"#0c447c\" font-size=\"17\" font-weight=\"700\" dominant-baseline=\"central\">第一层 · 元数据常驻\u003c/text>\n      \u003ctext x=\"108\" y=\"92\" fill=\"#185fa5\" font-size=\"14\" dominant-baseline=\"central\">所有 Skill 的 name + description，启动时就进系统提示词\u003c/text>\n      \u003ctext x=\"108\" y=\"118\" fill=\"#185fa5\" font-size=\"14\" dominant-baseline=\"central\">每个约 100 tokens：装 50 个也只占几千，正文一个字没进来\u003c/text>\n      \u003crect x=\"700\" y=\"92\" width=\"140\" height=\"44\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#185fa5\" stroke-width=\"1\"/>\n      \u003ctext x=\"770\" y=\"114\" fill=\"#0c447c\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">常驻 · 不展开\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"450\" y1=\"156\" x2=\"450\" y2=\"200\" stroke=\"#185fa5\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/>\n    \u003ctext x=\"470\" y=\"180\" fill=\"#185fa5\" font-size=\"13\" dominant-baseline=\"central\">description 命中任务，才翻到下一层\u003c/text>\n    \u003cg>\n      \u003crect x=\"40\" y=\"208\" width=\"820\" height=\"132\" rx=\"14\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003crect x=\"60\" y=\"228\" width=\"34\" height=\"34\" rx=\"9\" fill=\"#5856d6\"/>\n      \u003ctext x=\"77\" y=\"245\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">2\u003c/text>\n      \u003ctext x=\"108\" y=\"245\" fill=\"#3c3489\" font-size=\"17\" font-weight=\"700\" dominant-baseline=\"central\">第二层 · SKILL.md 正文按需\u003c/text>\n      \u003ctext x=\"108\" y=\"276\" fill=\"#5856d6\" font-size=\"14\" dominant-baseline=\"central\">模型判断相关，才把完整正文读进上下文，照着步骤执行\u003c/text>\n      \u003ctext x=\"108\" y=\"302\" fill=\"#5856d6\" font-size=\"14\" dominant-baseline=\"central\">建议控制在 5000 tokens 内，超出部分拆到第三层\u003c/text>\n      \u003crect x=\"700\" y=\"276\" width=\"140\" height=\"44\" rx=\"10\" fill=\"#ede9fe\" stroke=\"#5856d6\" stroke-width=\"1\"/>\n      \u003ctext x=\"770\" y=\"298\" fill=\"#3c3489\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">命中 · 才读入\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"450\" y1=\"340\" x2=\"450\" y2=\"384\" stroke=\"#5856d6\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/>\n    \u003ctext x=\"470\" y=\"364\" fill=\"#5856d6\" font-size=\"13\" dominant-baseline=\"central\">正文里点到某个文件，才真正去取\u003c/text>\n    \u003cg>\n      \u003crect x=\"40\" y=\"392\" width=\"820\" height=\"132\" rx=\"14\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n      \u003crect x=\"60\" y=\"412\" width=\"34\" height=\"34\" rx=\"9\" fill=\"#1d9e75\"/>\n      \u003ctext x=\"77\" y=\"429\" fill=\"#fff\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">3\u003c/text>\n      \u003ctext x=\"108\" y=\"429\" fill=\"#065f46\" font-size=\"17\" font-weight=\"700\" dominant-baseline=\"central\">第三层 · 资源文件按需\u003c/text>\n      \u003ctext x=\"108\" y=\"460\" fill=\"#1d9e75\" font-size=\"14\" dominant-baseline=\"central\">scripts/ 脚本　references/ 参考文档　assets/ 模板素材\u003c/text>\n      \u003ctext x=\"108\" y=\"486\" fill=\"#1d9e75\" font-size=\"14\" dominant-baseline=\"central\">用到才读、才运行；不用就永远不占上下文\u003c/text>\n      \u003crect x=\"700\" y=\"460\" width=\"140\" height=\"44\" rx=\"10\" fill=\"#d1fae5\" stroke=\"#1d9e75\" stroke-width=\"1\"/>\n      \u003ctext x=\"770\" y=\"482\" fill=\"#065f46\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">用到 · 才加载\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"548\" width=\"820\" height=\"70\" rx=\"12\" fill=\"#f1f5f9\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n    \u003ctext x=\"450\" y=\"572\" fill=\"#334155\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">像一本编排好的手册：先给目录，再给章节，最后才是附录\u003c/text>\n    \u003ctext x=\"450\" y=\"598\" fill=\"#64748b\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">信息只在需要时加载 → Skill 规模不再受单个 Context Window 限制\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>三层从上到下，每层之间标注触发条件。第一层蓝框强调\"元数据常驻、正文没进来\"这个反直觉点；第二层紫框是命中后读入的正文；第三层绿框是按需取用的资源。\u003cb>最该记住的是\"按需\"两个字\u003c/b>——启动时只读目录，不是全文。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c3\">\n  \u003cdiv class=\"card-head\">\n    \u003ch2>\u003cspan class=\"num\">3\u003c/span>拆开看：一个 SKILL.md 长什么样 \u003cspan class=\"tag\">文件解剖\u003c/span>\u003c/h2>\n    \u003cp>骨架立住再看具体文件：description 决定会不会被翻牌，正文决定翻开后怎么做。\u003c/p>\n  \u003c/div>\n  \u003csvg viewBox=\"0 0 900 620\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        \u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      \u003c/marker>\n    \u003c/defs>\n    \u003crect x=\"40\" y=\"24\" width=\"360\" height=\"570\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n    \u003ctext x=\"60\" y=\"54\" fill=\"#334155\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">my-skill/ 目录树\u003c/text>\n    \u003cg>\n      \u003crect x=\"60\" y=\"76\" width=\"320\" height=\"58\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"76\" y=\"98\" fill=\"#0c447c\" font-size=\"15\" font-weight=\"700\" dominant-baseline=\"central\">SKILL.md\u003c/text>\n      \u003ctext x=\"76\" y=\"120\" fill=\"#185fa5\" font-size=\"12.5\" dominant-baseline=\"central\">必填：YAML 头 + Markdown 正文\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"60\" y=\"152\" width=\"320\" height=\"58\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"76\" y=\"174\" fill=\"#065f46\" font-size=\"15\" font-weight=\"700\" dominant-baseline=\"central\">scripts/\u003c/text>\n      \u003ctext x=\"76\" y=\"196\" fill=\"#1d9e75\" font-size=\"12.5\" dominant-baseline=\"central\">可执行脚本，确定性、省 token\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"60\" y=\"228\" width=\"320\" height=\"58\" rx=\"10\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"76\" y=\"250\" fill=\"#3c3489\" font-size=\"15\" font-weight=\"700\" dominant-baseline=\"central\">references/\u003c/text>\n      \u003ctext x=\"76\" y=\"272\" fill=\"#5856d6\" font-size=\"12.5\" dominant-baseline=\"central\">按需读的规范、API 文档\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"60\" y=\"304\" width=\"320\" height=\"58\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"76\" y=\"326\" fill=\"#854f0b\" font-size=\"15\" font-weight=\"700\" dominant-baseline=\"central\">assets/\u003c/text>\n      \u003ctext x=\"76\" y=\"348\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">模板、配置、素材\u003c/text>\n    \u003c/g>\n    \u003crect x=\"60\" y=\"386\" width=\"320\" height=\"180\" rx=\"10\" fill=\"#fff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n    \u003ctext x=\"76\" y=\"412\" fill=\"#475569\" font-size=\"13\" font-weight=\"700\" dominant-baseline=\"central\">PDF Skill 实例\u003c/text>\n    \u003ctext x=\"76\" y=\"438\" fill=\"#64748b\" font-size=\"12.5\" dominant-baseline=\"central\">正文引用 reference.md / forms.md\u003c/text>\n    \u003ctext x=\"76\" y=\"462\" fill=\"#64748b\" font-size=\"12.5\" dominant-baseline=\"central\">填表单时才读 forms.md\u003c/text>\n    \u003ctext x=\"76\" y=\"486\" fill=\"#64748b\" font-size=\"12.5\" dominant-baseline=\"central\">预置 Python 脚本读表单字段\u003c/text>\n    \u003ctext x=\"76\" y=\"510\" fill=\"#64748b\" font-size=\"12.5\" dominant-baseline=\"central\">脚本与 PDF 无需进上下文\u003c/text>\n    \u003ctext x=\"76\" y=\"542\" fill=\"#1d9e75\" font-size=\"12.5\" font-weight=\"700\" dominant-baseline=\"central\">确定性 + 可复现\u003c/text>\n    \u003cline x1=\"400\" y1=\"105\" x2=\"470\" y2=\"105\" stroke=\"#185fa5\" stroke-width=\"2\" marker-end=\"url(#ar3)\"/>\n    \u003ctext x=\"410\" y=\"90\" fill=\"#185fa5\" font-size=\"12\" dominant-baseline=\"central\">放大\u003c/text>\n    \u003crect x=\"480\" y=\"24\" width=\"380\" height=\"570\" rx=\"14\" fill=\"#fff\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n    \u003ctext x=\"500\" y=\"54\" fill=\"#334155\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">SKILL.md 内部\u003c/text>\n    \u003crect x=\"500\" y=\"76\" width=\"340\" height=\"176\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n    \u003ctext x=\"516\" y=\"102\" fill=\"#0c447c\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">YAML frontmatter（必填）\u003c/text>\n    \u003ctext x=\"516\" y=\"132\" fill=\"#185fa5\" font-size=\"13\" font-family=\"monospace\" dominant-baseline=\"central\">name: pdf-form-filler\u003c/text>\n    \u003ctext x=\"516\" y=\"158\" fill=\"#185fa5\" font-size=\"13\" font-family=\"monospace\" dominant-baseline=\"central\">description: 填写PDF表单...\u003c/text>\n    \u003ctext x=\"516\" y=\"192\" fill=\"#a32d2d\" font-size=\"12.5\" font-weight=\"700\" dominant-baseline=\"central\">description 写给模型看：\u003c/text>\n    \u003ctext x=\"516\" y=\"214\" fill=\"#a32d2d\" font-size=\"12.5\" dominant-baseline=\"central\">做什么 + 什么时候触发\u003c/text>\n    \u003crect x=\"500\" y=\"270\" width=\"340\" height=\"150\" rx=\"10\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n    \u003ctext x=\"516\" y=\"296\" fill=\"#3c3489\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">Markdown 正文\u003c/text>\n    \u003ctext x=\"516\" y=\"324\" fill=\"#5856d6\" font-size=\"12.5\" dominant-baseline=\"central\">分步指令 · 校验门禁 · 边界约束 · 示例\u003c/text>\n    \u003ctext x=\"516\" y=\"350\" fill=\"#5856d6\" font-size=\"12.5\" dominant-baseline=\"central\">建议 ≤ 5000 tokens\u003c/text>\n    \u003ctext x=\"516\" y=\"378\" fill=\"#5856d6\" font-size=\"12.5\" dominant-baseline=\"central\">超出部分拆到 references/\u003c/text>\n    \u003cline x1=\"670\" y1=\"420\" x2=\"670\" y2=\"470\" stroke=\"#5856d6\" stroke-width=\"2\" marker-end=\"url(#ar3)\"/>\n    \u003crect x=\"500\" y=\"478\" width=\"340\" height=\"94\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n    \u003ctext x=\"516\" y=\"504\" fill=\"#065f46\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">第三层按需引用\u003c/text>\n    \u003ctext x=\"516\" y=\"530\" fill=\"#1d9e75\" font-size=\"12.5\" dominant-baseline=\"central\">scripts/　references/　assets/\u003c/text>\n    \u003ctext x=\"516\" y=\"556\" fill=\"#1d9e75\" font-size=\"12.5\" dominant-baseline=\"central\">用到才读、才运行\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边是目录树四部分，右边是 SKILL.md 放大图。\u003cb>最该记住那条红色提示\u003c/b>——description 是写给模型看的匹配依据，回答\"做什么 + 什么时候触发\"，写得含糊就永远不被触发，等于白写。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c4\">\n  \u003cdiv class=\"card-head\">\n    \u003ch2>\u003cspan class=\"num\">4\u003c/span>Skill 和 MCP 到底差在哪 \u003cspan class=\"tag\">最容易混\u003c/span>\u003c/h2>\n    \u003cp>MCP 铺路，Skill 带路——一个解决\"够得着\"，一个解决\"知道怎么做\"。\u003c/p>\n  \u003c/div>\n  \u003csvg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cdefs>\n      \u003cmarker id=\"ar4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        \u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"context-stroke\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      \u003c/marker>\n    \u003c/defs>\n    \u003cg>\n      \u003crect x=\"40\" y=\"40\" width=\"340\" height=\"230\" rx=\"14\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"210\" y=\"76\" fill=\"#0c447c\" font-size=\"18\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">MCP\u003c/text>\n      \u003crect x=\"150\" y=\"106\" width=\"120\" height=\"70\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003crect x=\"166\" y=\"122\" width=\"14\" height=\"38\" rx=\"3\" fill=\"#185fa5\"/>\n      \u003crect x=\"188\" y=\"122\" width=\"14\" height=\"38\" rx=\"3\" fill=\"#185fa5\"/>\n      \u003crect x=\"210\" y=\"122\" width=\"14\" height=\"38\" rx=\"3\" fill=\"#185fa5\"/>\n      \u003crect x=\"232\" y=\"122\" width=\"14\" height=\"38\" rx=\"3\" fill=\"#185fa5\"/>\n      \u003ctext x=\"210\" y=\"200\" fill=\"#185fa5\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">解决\"够得着\"\u003c/text>\n      \u003ctext x=\"210\" y=\"228\" fill=\"#185fa5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">标准化接口，连接外部数据与工具\u003c/text>\n      \u003ctext x=\"210\" y=\"252\" fill=\"#64748b\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">数据库 · API · 文件系统\u003c/text>\n    \u003c/g>\n    \u003cline x1=\"390\" y1=\"155\" x2=\"510\" y2=\"155\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar4)\"/>\n    \u003cline x1=\"510\" y1=\"165\" x2=\"390\" y2=\"165\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#ar4)\"/>\n    \u003cg>\n      \u003crect x=\"520\" y=\"40\" width=\"340\" height=\"230\" rx=\"14\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"690\" y=\"76\" fill=\"#3c3489\" font-size=\"18\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">Skill\u003c/text>\n      \u003crect x=\"636\" y=\"106\" width=\"108\" height=\"70\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003crect x=\"648\" y=\"118\" width=\"84\" height=\"8\" rx=\"2\" fill=\"#5856d6\"/>\n      \u003crect x=\"648\" y=\"134\" width=\"84\" height=\"6\" rx=\"2\" fill=\"#a5a4e8\"/>\n      \u003crect x=\"648\" y=\"146\" width=\"84\" height=\"6\" rx=\"2\" fill=\"#a5a4e8\"/>\n      \u003crect x=\"648\" y=\"158\" width=\"60\" height=\"6\" rx=\"2\" fill=\"#a5a4e8\"/>\n      \u003ctext x=\"690\" y=\"200\" fill=\"#5856d6\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">解决\"知道怎么做\"\u003c/text>\n      \u003ctext x=\"690\" y=\"228\" fill=\"#5856d6\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">领域知识，教它怎么组合工具\u003c/text>\n      \u003ctext x=\"690\" y=\"252\" fill=\"#64748b\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">流程 · 规范 · 组织上下文\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"298\" width=\"820\" height=\"92\" rx=\"14\" fill=\"#f1f5f9\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n    \u003ctext x=\"450\" y=\"330\" fill=\"#334155\" font-size=\"16\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">类比：MCP 是 USB 驱动，Skill 是应用软件\u003c/text>\n    \u003ctext x=\"450\" y=\"362\" fill=\"#64748b\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">有驱动没软件，不知道怎么排版打印；有软件没驱动，打印机根本连不上\u003c/text>\n    \u003crect x=\"40\" y=\"412\" width=\"820\" height=\"84\" rx=\"14\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n    \u003ctext x=\"450\" y=\"444\" fill=\"#065f46\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">落地顺序：先接 MCP 让工具可用，再写 Skill 把流程沉淀下来\u003c/text>\n    \u003ctext x=\"450\" y=\"474\" fill=\"#1d9e75\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">官方原话：通过 Skill 教会 Agent 使用外部工具的复杂工作流\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>左边 MCP（插座图标，\"连接外部世界\"），右边 Skill（手册图标，\"组织工作流程\"），中间双向箭头表示两者配合。\u003cb>记住那句类比\u003c/b>——驱动 vs 应用软件；再记住落地顺序——MCP 铺路、Skill 带路，顺序不能反。\u003c/div>\n\u003c/div>\n\n\u003cdiv class=\"card\" id=\"c5\">\n  \u003cdiv class=\"card-head\">\n    \u003ch2>\u003cspan class=\"num\">5\u003c/span>失败模式与边界 \u003cspan class=\"tag\">收尾\u003c/span>\u003c/h2>\n    \u003cp>哪里会坏、什么不该交给它——讲完边界，整个话题才完整。\u003c/p>\n  \u003c/div>\n  \u003csvg viewBox=\"0 0 900 600\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003crect x=\"40\" y=\"24\" width=\"820\" height=\"176\" rx=\"14\" fill=\"#fffbeb\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n    \u003ctext x=\"60\" y=\"54\" fill=\"#854f0b\" font-size=\"16\" font-weight=\"700\" dominant-baseline=\"central\">三个常见失败点\u003c/text>\n    \u003cg>\n      \u003crect x=\"60\" y=\"72\" width=\"250\" height=\"108\" rx=\"10\" fill=\"#fff\" stroke=\"#ba7517\" stroke-width=\"1\"/>\n      \u003ctext x=\"76\" y=\"98\" fill=\"#854f0b\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">① 描述含糊\u003c/text>\n      \u003ctext x=\"76\" y=\"124\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">模型永远匹配不上\u003c/text>\n      \u003ctext x=\"76\" y=\"148\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">装了等于没装\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"325\" y=\"72\" width=\"250\" height=\"108\" rx=\"10\" fill=\"#fff\" stroke=\"#ba7517\" stroke-width=\"1\"/>\n      \u003ctext x=\"341\" y=\"98\" fill=\"#854f0b\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">② 正文过长\u003c/text>\n      \u003ctext x=\"341\" y=\"124\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">违背渐进式披露\u003c/text>\n      \u003ctext x=\"341\" y=\"148\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">该拆到 references/\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"590\" y=\"72\" width=\"250\" height=\"108\" rx=\"10\" fill=\"#fff\" stroke=\"#ba7517\" stroke-width=\"1\"/>\n      \u003ctext x=\"606\" y=\"98\" fill=\"#854f0b\" font-size=\"14\" font-weight=\"700\" dominant-baseline=\"central\">③ 当成万能\u003c/text>\n      \u003ctext x=\"606\" y=\"124\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">用错地方\u003c/text>\n      \u003ctext x=\"606\" y=\"148\" fill=\"#ba7517\" font-size=\"12.5\" dominant-baseline=\"central\">数据/连接/能力各有归属\u003c/text>\n    \u003c/g>\n    \u003crect x=\"300\" y=\"232\" width=\"300\" height=\"110\" rx=\"14\" fill=\"#ecfdf5\" stroke=\"#1d9e75\" stroke-width=\"2\"/>\n    \u003ctext x=\"450\" y=\"268\" fill=\"#065f46\" font-size=\"17\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">Skill 的主场\u003c/text>\n    \u003ctext x=\"450\" y=\"296\" fill=\"#1d9e75\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">流程知识 · 判断规范 · 组织上下文\u003c/text>\n    \u003ctext x=\"450\" y=\"322\" fill=\"#1d9e75\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">\"你们这里具体怎么做\"\u003c/text>\n    \u003cline x1=\"300\" y1=\"258\" x2=\"250\" y2=\"258\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n    \u003cline x1=\"600\" y1=\"258\" x2=\"650\" y2=\"258\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n    \u003cline x1=\"360\" y1=\"342\" x2=\"360\" y2=\"382\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n    \u003cline x1=\"540\" y1=\"342\" x2=\"540\" y2=\"382\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n    \u003cg>\n      \u003crect x=\"40\" y=\"390\" width=\"190\" height=\"96\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"135\" y=\"420\" fill=\"#0c447c\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">RAG\u003c/text>\n      \u003ctext x=\"135\" y=\"446\" fill=\"#185fa5\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">实时知识 / 私有文档\u003c/text>\n      \u003ctext x=\"135\" y=\"468\" fill=\"#185fa5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">答案写在文档里\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"245\" y=\"390\" width=\"190\" height=\"96\" rx=\"10\" fill=\"#f5f3ff\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"340\" y=\"420\" fill=\"#3c3489\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">MCP\u003c/text>\n      \u003ctext x=\"340\" y=\"446\" fill=\"#5856d6\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">外部连接 / 工具\u003c/text>\n      \u003ctext x=\"340\" y=\"468\" fill=\"#5856d6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">够得着外部世界\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"450\" y=\"390\" width=\"190\" height=\"96\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#a32d2d\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"545\" y=\"420\" fill=\"#7f1d1d\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">模型 / 微调\u003c/text>\n      \u003ctext x=\"545\" y=\"446\" fill=\"#a32d2d\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">底层能力 / 行为习惯\u003c/text>\n      \u003ctext x=\"545\" y=\"468\" fill=\"#a32d2d\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">知识进 RAG 行为进微调\u003c/text>\n    \u003c/g>\n    \u003cg>\n      \u003crect x=\"655\" y=\"390\" width=\"190\" height=\"96\" rx=\"10\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n      \u003ctext x=\"750\" y=\"420\" fill=\"#334155\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">工具调用\u003c/text>\n      \u003ctext x=\"750\" y=\"446\" fill=\"#64748b\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">执行具体动作\u003c/text>\n      \u003ctext x=\"750\" y=\"468\" fill=\"#64748b\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\">查询 / 下单 / 改动\u003c/text>\n    \u003c/g>\n    \u003crect x=\"40\" y=\"512\" width=\"820\" height=\"64\" rx=\"12\" fill=\"#f1f5f9\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n    \u003ctext x=\"450\" y=\"536\" fill=\"#334155\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"central\">判断一句话：你要传的是\"怎么做这件事\"的流程吗？\u003c/text>\n    \u003ctext x=\"450\" y=\"562\" fill=\"#64748b\" font-size=\"12.5\" text-anchor=\"middle\" dominant-baseline=\"central\">是 → Skill；是数据/连接/能力 → 找别的手段。安全：只装可信来源，来源不明先完整审计\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>上方三个黄框是失败点，中间绿框是 Skill 主场，下面四块是它不负责的领域。\u003cb>判断方法就一句\u003c/b>——你要传的是\"怎么做这件事\"的流程吗？是，Skill 合适；是数据、连接或能力，就该找 RAG、MCP 或微调。最下面一行是安全提醒：只装可信来源的 Skill。\u003c/div>\n\u003c/div>\n\n\u003cscript>\n(function(){\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\n  svgs.forEach(function(svg){\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\n    var vp=document.createElement('div');vp.className='pz-viewport';\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\n    var bar=document.createElement('div');bar.className='pz-toolbar';\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\n    var badge=document.createElement('div');\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n    if(isTouch)vp.appendChild(badge);\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\n    function zoom(f,cx,cy){\n      var r=vp.getBoundingClientRect();\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\n      var px=cx-r.left-tx,py=cy-r.top-ty;\n      var n=Math.min(4,Math.max(0.5,scale*f));\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\n    }\n    function ids(){return Object.keys(pointers);}\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\n    function setUnlocked(v){\n      dragUnlocked=!!v;\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\n      badge.style.background=dragUnlocked?'rgba(37,99,235,.94)':'rgba(100,116,139,.82)';\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\n    }\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\n    svg.addEventListener('wheel',function(e){\n      if(!zoomMode)return;\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\n    },{passive:false});\n    svg.addEventListener('pointerdown',function(e){\n      if(e.pointerType==='mouse'&&e.button!==0)return;\n      lastType=e.pointerType;\n      if(e.pointerType==='touch')lastTouchT=Date.now();\n      downX=e.clientX;downY=e.clientY;moved=false;\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\n      var n=ids().length;\n      if(n===1){\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\n      }else if(n===2){\n        var p=pair();dragging=false;vp.classList.remove('dragging');\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\n      }\n    });\n    svg.addEventListener('pointermove',function(e){\n      if(!pointers[e.pointerId])return;\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\n      if(ids().length===2&&pinch){\n        var p=pair(),d=dist2(p[0],p[1]);\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\n        pinch={d:d,x:mx,y:my};\n      }else if(ids().length===1&&dragging){\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\n        lastX=e.clientX;lastY=e.clientY;apply();\n      }\n    });\n    function end(e){\n      if(!pointers[e.pointerId])return;\n      var wasTouch=pointers[e.pointerId].t==='touch';\n      delete pointers[e.pointerId];\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\n      var k=ids();\n      if(k.length\u003c2)pinch=null;\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\n      if(wasTouch&&k.length===0&&!moved){\n        var now=Date.now();\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\n          setUnlocked(!dragUnlocked);lastTapT=0;\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\n      }\n      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT\u003c400){zoomMode=false;vp.classList.remove('zooming');}\n    }\n    svg.addEventListener('pointerup',end);\n    svg.addEventListener('pointercancel',end);\n    svg.addEventListener('dblclick',function(e){\n      if(isTouch)return;\n      zoomMode=!zoomMode;\n      vp.classList.toggle('zooming',zoomMode);\n      if(!zoomMode){scale=1;tx=0;ty=0;apply();}\n    });\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"讲好 Skill 的五步叙事顺序"},{"n":2,"title":"渐进式披露：三层加载骨架"},{"n":3,"title":"拆开看：一个 SKILL.md 长什么样"},{"n":4,"title":"Skill 和 MCP 到底差在哪"},{"n":5,"title":"失败模式与边界"}]</script>
 
 <script>
 (function(){
@@ -983,6 +809,12 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -999,12 +831,61 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -1029,7 +910,6 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -1059,14 +939,64 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -1075,11 +1005,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -1089,6 +1026,10 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -1103,7 +1044,18 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();

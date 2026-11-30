@@ -477,10 +477,42 @@ MINTS.forEach(function (dir, idx) {
 const distEmb = walk(path.join(ROOT, 'dist', 'embed'));
 if (distEmb.length !== embeds.length) bad('dist/embed 数 ' + distEmb.length + ' ≠ content/embed 数 ' + embeds.length);
 else {
-  const diff = embeds.filter(function (e) { return md5(path.join(ROOT, 'dist', 'embed', e)) !== md5(path.join(MINTS[0], 'embed', e)); });
+  const diff = embeds.filter(function (e) {
+    return md5(path.join(ROOT, 'dist', 'embed', e)) !== md5(path.join(MINTS[0], 'embed', e));
+  });
   if (diff.length) bad('dist/embed 有 ' + diff.length + ' 个与源不一致：' + diff.slice(0, 3).join('、'));
   else ok('dist/embed 与源全一致');
 }
+
+/* 4c. 正文图卡：图说段落有没有真的并进图卡 */
+section('4c. 正文图卡');
+const dpostFiles = list(path.join(ROOT, 'dist', 'posts'), '.html');
+let carded = 0;
+const stuck = [];
+dpostFiles.forEach(function (f) {
+  const s = fs.readFileSync(path.join(ROOT, 'dist', 'posts', f), 'utf8');
+  const cards = (s.match(/<figure class="fig-inline"/g) || []).length;
+  const ifr = (s.match(/<figure class="embed-figure"/g) || []).length;
+  const left = (s.match(/<p>（见图\s*\d/g) || []).length;
+  if (cards) {
+    carded++;
+    if (ifr) bad(f + ' 同时存在图卡与整页嵌入，正文会重复');
+    else if (left) bad(f + ' 已内联 ' + cards + ' 张，仍有 ' + left + ' 段图说留在正文');
+    // 放大弹窗从页面内嵌的图解文档和图目录取内容，缺了就会掉回相对路径（预览面板里 404）
+    ['fig-doc', 'fig-list'].forEach(function (id) {
+      const at = s.indexOf('id="' + id + '"');
+      if (at === -1) { bad(f + ' 有图卡但缺 ' + id + '（放大弹窗会失效）'); return; }
+      const from = s.indexOf('>', at) + 1;
+      const to = s.indexOf('</scr' + 'ipt>', from);
+      try { JSON.parse(s.slice(from, to)); }
+      catch (e) { bad(f + ' ' + id + ' 不是合法 JSON：' + e.message.slice(0, 60)); }
+    });
+  } else if (left) {
+    stuck.push(f);
+  }
+});
+if (stuck.length) note(stuck.length + ' 篇有图说但未内联（核对「见图 N」编号与图解章节是否对得上）：' + stuck.slice(0, 3).join('、'));
+ok('正文图卡检查完成（' + carded + ' 篇已内联）');
 
 /* 4b. 出处权威性：扫「出处 / 参考资料 / 参考出处」章节的 URL 与文字 */
 section('4b. 出处权威性');

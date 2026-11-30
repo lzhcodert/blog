@@ -434,6 +434,21 @@ const DETAIL_CSS = `
 .embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
 .embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
 /* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
 .toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
 .toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
@@ -548,6 +563,15 @@ const MODAL_CSS = `
 .modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
 .modal-body{flex:1;min-height:0;background:#fff}
 .modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
 /* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
 .modal-landscape{display:none}
 .land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
@@ -568,6 +592,9 @@ const MODAL_CSS = `
   .modal{width:100%;height:100%;border-radius:0}
   .modal-head{padding:9px 11px}
   .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
 }`;
 
 const MODAL_HTML = `
@@ -580,6 +607,12 @@ const MODAL_HTML = `
       <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
     </div>
     <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
   </div>
   <div class="land-tools">
     <button type="button" data-modal-landscape>退出横屏</button>
@@ -596,12 +629,61 @@ const MODAL_JS = `
 (function(){
   var overlay = document.getElementById('imgModal');
   if (!overlay) return;
-  var frame = overlay.querySelector('iframe');
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
   var titleEl = overlay.querySelector('.modal-title');
   var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
   var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
   var currentUrl = '';
   var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
 
   function showHint(){
     if (!hint) return;
@@ -626,7 +708,6 @@ const MODAL_JS = `
     if (req) {
       try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
     }
-    /* 旋转锁定：需要全屏 + 浏览器支持，失败则提示用户自己转 */
     var o = orient(), locked = false;
     if (o && o.lock) {
       try {
@@ -656,14 +737,64 @@ const MODAL_JS = `
     if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
   });
 
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
   function open(src, doc, title){
     titleEl.textContent = title || '嵌入内容';
     currentUrl = src || '';
     frame.removeAttribute('srcdoc');
     if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
     else frame.src = src || 'about:blank';
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    setOpen();
   }
   function close(){
     exitLandscape();
@@ -672,11 +803,18 @@ const MODAL_JS = `
     frame.src = 'about:blank';
     currentUrl = '';
     document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest('.embed-open');
     if (btn){
       e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
       var fig = btn.closest('.embed-figure');
       var srcFrame = fig ? fig.querySelector('iframe') : null;
       if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
@@ -686,6 +824,10 @@ const MODAL_JS = `
       }
       return;
     }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
     if (e.target.closest('[data-modal-landscape]')){
       e.preventDefault();
       if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
@@ -700,7 +842,18 @@ const MODAL_JS = `
     }
     if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
   });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
   document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
   });
 })();`;
@@ -949,12 +1102,112 @@ function readEmbedDoc(embed) {
   catch (e) { return null; }
 }
 
+/* ---------- 正文就地插图 ----------
+   图解页里每张图是一个 <section id="cN">，正文里每张图配一段「（见图 N）怎么看这张图」。
+   能一一对上时，把图搬进正文段落位置，文末只留一行索引；对不上就保持原来的整页嵌入。 */
+function parseEmbedSections(doc) {
+  const out = [];
+  // 图解页有两种写法：<section class="card" id="cN"> 和 <div class="card" id="cN">
+  // 按起始位置切片而不是配对结束标签，避免卡片里还有嵌套 div 时被截断
+  const re = /<(?:section|div) class="card" id="c(\d+)">/g;
+  const marks = [];
+  let m;
+  while ((m = re.exec(doc))) {
+    marks.push({ n: parseInt(m[1], 10), start: m.index, bodyStart: re.lastIndex });
+  }
+  marks.forEach(function (mk, i) {
+    const end = i + 1 < marks.length ? marks[i + 1].start : doc.length;
+    const inner = doc.slice(mk.bodyStart, end);
+    const svgs = inner.match(/<svg[\s\S]*?<\/svg>/g) || [];
+    if (!svgs.length) return;
+    let best = svgs[0];
+    svgs.forEach(function (x) { if (x.length > best.length) best = x; });
+    let title = '';
+    const h2 = inner.match(/<h2>([\s\S]*?)<\/h2>/);
+    if (h2) {
+      title = h2[1]
+        .replace(/<span class="num">[\s\S]*?<\/span>/, '')
+        .replace(/<span class="tag">[\s\S]*?<\/span>/, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    out.push({ n: mk.n, svg: best, title: title });
+  });
+  return out;
+}
+
+// 同一页里会并排放多张图，id 必须加前缀，否则 marker/clipPath 会互相抢用
+function prefixSvgIds(svg, n) {
+  const p = 'fi' + n + '-';
+  return svg
+    .replace(/\sid="([^"]+)"/g, function (_, id) { return ' id="' + p + id + '"'; })
+    .replace(/url\(#([^)]+)\)/g, function (_, id) { return 'url(#' + p + id + ')'; })
+    .replace(/href="#([^"]+)"/g, function (_, id) { return 'href="#' + p + id + '"'; });
+}
+
+function buildInlineFigures(bodyHtml, doc, embedPath, postTitle) {
+  const figs = parseEmbedSections(doc);
+  if (figs.length < 2) return { html: bodyHtml, figs: figs, count: 0 };
+  const byN = {};
+  figs.forEach(function (f) { byN[f.n] = f; });
+  let count = 0;
+  // 图说有两种写法：段首「（见图 N）…」和被加粗的「**（见图 N）怎么看这张图**：…」
+  const html = bodyHtml.replace(/<p>(<strong>)?（见图\s*(\d+)）([\s\S]*?)<\/p>/g, function (whole, bold, n, tail) {
+    const f = byN[parseInt(n, 10)];
+    if (!f) return whole;
+    const rest = (bold ? '<strong>' : '') + tail;
+    count++;
+    const src = '../' + encodeURI(embedPath) + '#c' + f.n;
+    const label = '图 ' + f.n + (f.title ? ' ' + f.title : '');
+    return '<figure class="fig-inline" id="fig-' + f.n + '">' +
+      '<figcaption class="fig-inline-head">' +
+      '<span class="fig-badge">图 ' + f.n + '</span>' +
+      (f.title ? '<span class="fig-inline-title">' + escapeHtml(f.title) + '</span>' : '') +
+      '<span class="fig-inline-actions">' +
+      '<button type="button" class="fig-fold" aria-expanded="true">收起</button>' +
+      '<button type="button" class="embed-open" data-modal-fig="' + f.n + '"' +
+      ' data-modal-src="' + escapeHtml(src) + '"' +
+      ' data-modal-title="' + escapeHtml(postTitle + ' · ' + label) + '">放大 ⤢</button>' +
+      '</span></figcaption>' +
+      '<div class="fig-inline-canvas">' + prefixSvgIds(f.svg, f.n) + '</div>' +
+      '<div class="fig-inline-note"><p>' + rest + '</p></div>' +
+      '</figure>';
+  });
+  if (count !== figs.length) return { html: bodyHtml, figs: figs, count: 0 };
+  return { html: html, figs: figs, count: count };
+}
+
+
+
 function renderDetail(post, baseCss) {
   const color = COLORS[post.category] || '#8e8e93';
   const headings = [];
   const bodyHtml = renderMarkdown(post.body, headings);
+  let inline = { html: bodyHtml, figs: [], count: 0 };
+  let figDocTag = '';
+  let figListTag = '';
+  if (post.embeds.length === 1) {
+    const inlineDoc = readEmbedDoc(post.embeds[0]);
+    if (inlineDoc) {
+      inline = buildInlineFigures(bodyHtml, inlineDoc, post.embeds[0], post.title);
+      // 图解文档随页带一份，放大弹窗从内存取，不再依赖相对路径
+      // （预览面板、本地 file://、离线都能用；也避免 embed 文件被挪走后按钮变 404）
+      if (inline.count) {
+        figDocTag = '<script type="application/json" id="fig-doc">' +
+          JSON.stringify(inlineDoc).replace(/</g, '\\u003c') + '</' + 'script>';
+        figListTag = '<script type="application/json" id="fig-list">' +
+          JSON.stringify(inline.figs.map(function (f) { return { n: f.n, title: f.title }; }))
+            .replace(/</g, '\\u003c') + '</' + 'script>';
+      }
+    }
+  }
+  const bodyOut = inline.count ? inline.html : bodyHtml;
   let embedsHtml = '';
-  if (post.embeds.length) {
+  if (post.embeds.length && inline.count) {
+    // 图解已在正文中就地展开，文末不再留索引行（内容与入口都重复）
+    embedsHtml = '';
+  } else if (post.embeds.length) {
     const blocks = post.embeds.map(function(embed, i) {
       const src = /^https?:\/\//.test(embed) ? embed : '../' + encodeURI(embed);
       const doc = readEmbedDoc(embed);
@@ -1039,12 +1292,14 @@ function renderDetail(post, baseCss) {
     '  <div class="article-meta-top"><span class="dot" style="background:' + color + '"></span>' + escapeHtml(post.category) + '</div>\n' +
     '  <h1 class="article-title">' + escapeHtml(post.title) + '</h1>\n' +
     '  <div class="article-meta">' + escapeHtml(post.date) + ' · ' + post.minutes + ' 分钟阅读</div>\n' +
-    '  <div class="article-body">\n' + bodyHtml + '\n  </div>' + embedsHtml + '\n' +
+    '  <div class="article-body">\n' + bodyOut + '\n  </div>' + embedsHtml + '\n' +
     '</article>\n' +
     tocHtml + '\n' +
     '</div>\n' +
     '</main>\n' +
     mobileActions + '\n' +
+    figDocTag + '\n' +
+    figListTag + '\n' +
     TOC_JS +
     CODE_JS +
     '</body>\n</html>\n';
