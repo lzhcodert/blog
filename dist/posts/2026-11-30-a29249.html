@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 札记</title>
+<style>
+
+/* ============ 主题变量（支持浅色/深色） ============ */
+:root{
+  --bg:#ffffff; --fg:#1c1c1e; --fg2:#6e6e73; --fg3:#a1a1a6;
+  --border:#e5e5ea; --card:#fafafa; --hover:#f2f2f7;
+  --accent:#007aff; --accent-soft:#eaf3ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141416; --fg:#f2f2f7; --fg2:#a1a1a6; --fg3:#6e6e73;
+    --border:#333337; --card:#1d1d20; --hover:#262629;
+    --accent:#0a84ff; --accent-soft:#1c2b40;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased;
+  max-width:1120px;margin:0 auto;padding:32px 20px 64px;
+  transition:background .2s ease,color .2s ease;
+}
+a{color:inherit}
+
+/* ============ 头部 ============ */
+.site-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.site-title{font-size:24px;font-weight:650;letter-spacing:-.4px}
+.site-title span{font-weight:400;color:var(--fg3);font-size:14px;margin-left:8px;letter-spacing:0}
+.site-sub{font-size:13px;color:var(--fg3);margin-top:2px}
+.site-stats{display:flex;gap:14px;font-size:12px;color:var(--fg3);white-space:nowrap;align-items:center}
+.site-stats b{font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+/* 搜索 */
+.search{position:relative;width:220px;flex:none}
+.search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--fg3);pointer-events:none}
+.search input{width:100%;height:34px;border:1px solid var(--border);background:var(--card);border-radius:9px;padding:0 30px 0 32px;font-size:13px;outline:none;color:var(--fg)}
+.search input::placeholder{color:var(--fg3)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,122,255,.12)}
+.search .clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:0;border-radius:50%;background:var(--fg3);color:var(--bg);font-size:12px;line-height:18px;text-align:center;cursor:pointer;padding:0}
+
+/* ============ 树舞台 ============ */
+.stage-scroll{position:relative;overflow-x:auto;border:1px solid var(--border);border-radius:16px;
+  background:radial-gradient(ellipse at 50% 118%,rgba(0,122,255,.07),transparent 68%);}
+.stage{position:relative;min-width:760px}
+#tree-svg{display:block;width:100%;height:auto}
+#tip{
+  position:absolute;opacity:0;pointer-events:none;z-index:3;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:9px 12px;font-size:12px;color:var(--fg2);width:236px;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);transition:opacity .14s ease;
+}
+#tip .tt{font-weight:600;color:var(--fg);font-size:13px;line-height:1.4;margin-bottom:5px}
+#tip .tm{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg3);margin-bottom:5px}
+#tip .te{font-size:11.5px;color:var(--fg2);line-height:1.5}
+.swipe-hint{display:none;text-align:center;font-size:11px;color:var(--fg3);padding:6px 0 0}
+
+/* 图例筛选 */
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  border:1px solid var(--border);border-radius:999px;padding:5px 13px;
+  background:transparent;color:var(--fg2);font-size:12.5px;font-family:inherit;
+  transition:color .15s ease,border-color .15s ease,background .15s ease;
+}
+.chip:hover{color:var(--fg);border-color:var(--fg3)}
+.chip.on{color:var(--fg);border-color:var(--fg);background:var(--hover)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chip-all{margin-left:auto;border:0;background:none;color:var(--fg3);font-size:12px;padding:5px 2px}
+.chip-all:hover{color:var(--accent)}
+
+/* 树上元素 */
+.leaf{cursor:pointer}
+.leaf-scale{transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.leaf:hover .leaf-scale,.leaf.sel .leaf-scale{transform:scale(1.3)}
+.leaf-agg .agg-t{font-family:inherit;pointer-events:none}
+.leaf .halo{fill:none;stroke-width:1.5;opacity:0;transition:opacity .2s ease}
+.leaf:hover .halo,.leaf.sel .halo{opacity:.75}
+.leaf.sel .core{stroke:var(--fg);stroke-width:1.2}
+.leaf:focus{outline:none}
+.leaf:focus-visible .halo{opacity:.95;stroke:var(--fg)}
+.dim{opacity:.08;pointer-events:none}
+.branch-main{stroke-linecap:round;opacity:.62}
+.branch-twig{stroke-linecap:round;opacity:.5}
+
+/* 选中文章卡片 */
+.post-card{
+  border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:13px;background:var(--card);
+  padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:18px;
+  min-height:104px;transition:border-color .2s ease;
+}
+.pc-main{min-width:0}
+.pc-meta{display:flex;gap:11px;align-items:center;font-size:11.5px;color:var(--fg3);margin-bottom:5px;flex-wrap:wrap}
+.pc-meta .tag{display:inline-flex;align-items:center;gap:5px}
+.pc-title{font-size:17px;font-weight:650;line-height:1.4;letter-spacing:-.2px}
+.pc-ex{font-size:13px;color:var(--fg2);margin-top:5px;line-height:1.55}
+.pc-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.pc-embed{font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 8px}
+.pc-read{text-decoration:none;background:var(--fg);color:var(--bg);border-radius:9px;padding:8px 15px;font-size:13px;transition:opacity .15s ease;white-space:nowrap}
+.pc-read:hover{opacity:.82}
+.pc-empty{font-size:13px;color:var(--fg3)}
+
+/* 文章列表（按年月分组，SEO / 无脚本回退 / 移动端正文共用） */
+.list-head{margin-top:30px;font-size:13px;color:var(--fg3);display:flex;justify-content:space-between;align-items:baseline}
+.group{margin-top:14px}
+.month{font-size:12px;font-weight:600;color:var(--fg3);margin-bottom:5px;letter-spacing:.3px}
+.post-list{list-style:none;border-top:1px solid var(--border)}
+.post-item{display:flex;align-items:center;gap:11px;padding:9px 6px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s ease}
+.post-item:hover{background:var(--hover)}
+.post-item.sel .pl-title{color:var(--accent);font-weight:600}
+.pl-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.pl-date{font-size:12px;color:var(--fg3);flex:none;font-variant-numeric:tabular-nums;width:42px}
+.pl-title{font-size:14px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;color:inherit}
+.pl-cat{font-size:11.5px;color:var(--fg3);flex:none}
+.pl-em{font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px;line-height:15px;flex:none}
+.empty{padding:40px 20px;text-align:center;color:var(--fg3);font-size:13px}
+
+.foot{margin-top:34px;font-size:11px;color:var(--fg3);text-align:center}
+
+/* 窄屏：树保留为可横向滚动的紧凑视图 */
+@media (max-width:760px){
+  body{padding:22px 14px 48px}
+  .site-head{align-items:flex-start}
+  .search{width:100%}
+  .site-stats{width:100%;justify-content:flex-start}
+  .stage{min-width:700px}
+  .swipe-hint{display:block}
+  .post-card{padding:14px;gap:12px}
+  .pc-side{gap:6px}
+  .pl-cat{display:none}
+}
+
+
+/* 详情页用到的语义色此前未定义（首页模板只提供 --fg/--border/--accent 一套），
+   这里补一层别名，避免目录、表格、弹层等元素出现透明背景或丢边框。 */
+:root{
+  --surface:#ffffff; --surface-3:#f2f2f7; --line:#e5e5ea;
+  --text:#1c1c1e; --muted:#6e6e73; --faint:#a1a1a6;
+  --blue:#007aff; --blue-soft:#eaf3ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#1d1d20; --surface-3:#262629; --line:#333337;
+    --text:#f2f2f7; --muted:#a1a1a6; --faint:#6e6e73;
+    --blue:#0a84ff; --blue-soft:#1c2b40;
+  }
+}
+/* 返回列表：桌面端放在目录标题右侧，移动端改为底部悬浮按钮 */
+.back{font-size:12px;color:var(--blue);text-decoration:none;white-space:nowrap;padding:2px 4px;border-radius:6px}
+.back:hover{background:var(--blue-soft)}
+.detail-wrap{display:flex;gap:40px;align-items:flex-start;max-width:1240px;margin:0 auto;padding:28px 0 64px}
+.article{flex:1;min-width:0;max-width:820px;margin:0;padding:0}
+.article-meta-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.article-title{font-size:29px;line-height:1.3;letter-spacing:-.6px;margin:12px 0 10px}
+.article-meta{font-size:12px;color:var(--faint);margin-bottom:26px;padding-bottom:20px;border-bottom:.5px solid var(--line)}
+.article-body{font-size:15px;line-height:1.85;color:#2b2b2e}
+.article-body h2{font-size:20px;line-height:1.4;letter-spacing:-.3px;margin:34px 0 12px;color:var(--text);scroll-margin-top:72px}
+.article-body h3{font-size:17px;margin:26px 0 10px;color:var(--text);scroll-margin-top:72px}
+.article-body p{margin:0 0 16px}
+.article-body ul,.article-body ol{margin:0 0 18px;padding-left:22px}
+.article-body li{margin:6px 0}
+.article-body a{color:var(--blue)}
+.article-body strong{font-weight:600;color:var(--text)}
+.article-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-3);padding:2px 5px;border-radius:5px;font-size:13px}
+.article-body pre{background:var(--surface-3);padding:14px;border-radius:10px;overflow:auto;margin:0 0 18px}
+.article-body pre code{background:transparent;padding:0}
+/* 代码块：超过 14 行默认折叠，所有代码块都能一键复制 */
+.code-block{margin:0 0 18px;border:.5px solid var(--line);border-radius:11px;background:var(--surface-3);overflow:hidden}
+.code-bar{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;border-bottom:.5px solid var(--line)}
+.code-lang{font-size:11px;letter-spacing:.4px;color:var(--faint);text-transform:lowercase}
+.code-btns{margin-left:auto;display:flex;gap:2px}
+.code-btns button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;line-height:1;padding:6px 9px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s}
+.code-btns button:hover{background:var(--line);color:var(--text)}
+.code-btns button.done{color:#34c759}
+.code-block pre{margin:0;padding:12px 14px;border-radius:0;background:transparent}
+.code-body{position:relative}
+.code-block.is-collapsed .code-body{max-height:320px;overflow:hidden}
+.code-block.is-collapsed .code-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(to bottom,transparent,var(--surface-3));pointer-events:none}
+@media(max-width:760px){.code-block pre{padding:11px 12px}.code-btns button{font-size:11.5px;padding:5px 8px}}
+.article-body table{border-collapse:collapse;width:100%;margin:0 0 20px;font-size:14px}
+.article-body th,.article-body td{border:.5px solid var(--line);padding:9px 11px;text-align:left}
+.article-body th{background:var(--surface-3);font-weight:600}
+.article-body blockquote{margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:0 8px 8px 0}
+.md-figure{margin:22px 0;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.md-figure img{display:block;width:100%;height:auto;background:#fff}
+.md-figure figcaption{padding:9px 12px;background:var(--surface-3);font-size:12px;line-height:1.6;color:var(--muted)}
+.article-embeds{margin-top:38px;padding-top:24px;border-top:.5px solid var(--line)}
+.article-embeds h2{font-size:20px;line-height:1.4;letter-spacing:-.3px;margin:0 0 14px;color:var(--text);scroll-margin-top:72px}
+.embed-figure{margin:0 0 20px;border:.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.embed-figure figcaption{padding:10px 13px;background:var(--surface-3);font-size:12px;color:var(--muted)}
+.embed-figure iframe{display:block;width:100%;border:0;background:#fff}
+.fig-inline{margin:24px 0 28px;border:.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);scroll-margin-top:80px}
+.fig-inline-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface-3);border-bottom:.5px solid var(--line);font-size:12px;color:var(--muted)}
+.fig-badge{flex:none;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);border-radius:999px;padding:2px 9px;font-weight:600}
+.fig-inline-title{color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig-inline-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.fig-inline-actions button{font:inherit;border:.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer;line-height:1.5}
+.fig-inline-actions button:hover{background:var(--hover,#f2f2f7);color:var(--text)}
+.fig-inline-canvas{background:#fff;padding:8px}
+.fig-inline-canvas svg{display:block;width:100%;height:auto}
+.fig-inline-note{padding:13px 15px;font-size:14px;line-height:1.9;color:var(--text);border-top:.5px solid var(--line)}
+.fig-inline-note p{margin:0}
+.fig-inline.folded .fig-inline-canvas,.fig-inline.folded .fig-inline-note{display:none}
+html[data-mode="eye"] .fig-inline-canvas{filter:sepia(.12) saturate(.94)}
+html[data-mode="parchment"] .fig-inline-canvas{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="dark"] .fig-inline-canvas{filter:invert(.9) hue-rotate(180deg)}
+/* 右侧子标题导航：按二级标题分组，三级标题缩进并从属于最近的二级标题 */
+.toc{position:sticky;top:78px;width:190px;flex:0 0 190px;max-height:calc(100vh - 110px);overflow:auto;padding:6px 4px 6px 16px;border-left:.5px solid var(--line)}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin:0 0 10px;padding-left:10px}
+.toc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.toc-head .toc-title{margin:0}
+.toc a{display:block;font-size:12.5px;line-height:1.45;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;border-left:2px solid transparent;transition:background .15s,color .15s}
+.toc a:hover{color:var(--blue);background:var(--surface-3)}
+.toc-group{margin:0 0 4px}
+.toc-group > a{color:var(--text);font-weight:600}
+.toc a.lv3{position:relative;padding-left:26px;font-size:12px;color:var(--faint);font-weight:400}
+.toc a.lv3::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:1px;background:var(--line)}
+.toc a.lv3::after{content:"";position:absolute;left:15px;top:50%;width:6px;border-top:1px solid var(--line)}
+.toc a.active{color:var(--blue);background:var(--blue-soft);border-left-color:var(--blue);font-weight:600}
+.toc a.lv3.active{border-left-color:transparent}
+/* 移动端目录：右下角「返回列表 + 目录」悬浮操作 + 底部弹层，桌面端完全隐藏 */
+.detail-actions{display:none}
+.toc-sheet{display:none}
+@media(max-width:980px){
+  .detail-wrap{display:block;padding:20px 0 64px}
+  .article{max-width:820px;margin:0 auto}
+  .toc{display:none}
+  .detail-actions{display:flex;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;align-items:center;gap:8px}
+  .toc-fab,.back-fab{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border:.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.14);cursor:pointer}
+  .toc-fab:active,.back-fab:active{transform:scale(.97)}
+  .back-fab{color:var(--blue)}
+  .toc-sheet{display:none;position:fixed;inset:0;z-index:80}
+  .toc-sheet.on{display:block}
+  .toc-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+  .toc-panel{position:absolute;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:var(--surface);border-radius:16px 16px 0 0;padding:6px 10px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.16);animation:tocUp .2s ease}
+  .toc-panel-head{display:flex;align-items:center;gap:10px;padding:8px 6px 2px}
+  .toc-panel-head span{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--faint);margin-right:auto}
+  .toc-close{width:28px;height:28px;border:0;border-radius:50%;background:var(--surface-3);color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+  .toc-sheet .toc{display:block;position:static;width:auto;max-height:none;overflow:visible;padding:0;border-left:0}
+}
+@keyframes tocUp{from{transform:translateY(14px);opacity:.5}to{transform:none;opacity:1}}
+@media(max-width:700px){
+  .article-title{font-size:23px}
+  .article-body{font-size:14.5px}
+  .detail-actions{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom));gap:6px}
+  .toc-fab,.back-fab{height:36px;padding:0 11px;font-size:12px}
+}
+
+/* 嵌入图弹窗查看器 */
+.embed-strip{display:flex;align-items:center;gap:8px}
+.strip-label{flex:1;min-width:0}
+.embed-open{display:inline-flex;align-items:center;gap:4px;flex:none;border:0;background:var(--blue-soft,#e5f1ff);color:var(--blue,#007aff);font-size:11px;line-height:1;padding:6px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.embed-open:hover{background:#d5e8ff}
+.embed-figure figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{width:min(1400px,100%);height:min(94vh,1100px);display:flex;flex-direction:column;background:var(--surface,#fff);border-radius:16px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.modal-head{flex:none;display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal-title{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text,#1d1d1f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-btn{border:0;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:12px;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.modal-btn:hover{background:var(--blue-soft,#e5f1ff)}
+.modal-close{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.modal-close:hover{background:#e5e5ea;color:var(--text,#1d1d1f)}
+.modal-body{flex:1;min-height:0;background:#fff}
+.modal-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+/* 图解切图导航：常驻底部一条细栏，占布局高度而不是浮在图上 */
+.fig-nav{flex:none;display:none;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--line,#e5e5ea);background:var(--surface,#fff)}
+.modal.has-figs .fig-nav{display:flex}
+.fig-nav-arrow{flex:none;width:34px;height:30px;border:0;border-radius:8px;background:var(--surface-3,#f2f2f7);color:var(--blue,#007aff);font-size:19px;line-height:1;cursor:pointer}
+.fig-nav-arrow:hover{background:var(--blue-soft,#e5f1ff)}
+.fig-nav-pos{flex:none;min-width:66px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+.fig-nav-dots{display:flex;align-items:center;gap:6px}
+.fig-dot{width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--surface-3,#f2f2f7);color:var(--muted,#6e6e73);font-size:10px;line-height:1;cursor:pointer}
+.fig-dot.on{background:var(--blue,#007aff);color:#fff}
+/* 横屏查看：全屏/旋转引导（仅手机端显示入口） */
+.modal-landscape{display:none}
+.land-tools{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:4;gap:8px}
+.land-tools button{border:0;border-radius:8px;padding:7px 11px;font-size:12px;background:rgba(255,255,255,.9);color:#007aff;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rotate-hint{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(280px,80vw);padding:20px;border-radius:16px;background:rgba(28,28,30,.92);color:#fff;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.rotate-hint.show{display:block}
+.rotate-hint .rh-icon{font-size:34px;line-height:1;margin-bottom:10px}
+.rotate-hint .rh-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.rotate-hint .rh-sub{font-size:12px;color:rgba(255,255,255,.72);line-height:1.5}
+.modal-overlay.landscape-mode{padding:0;background:#fff}
+.modal-overlay.landscape-mode .modal{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.modal-overlay.landscape-mode .modal-head{display:none}
+.modal-overlay.landscape-mode .land-tools{display:flex}
+.modal-overlay:fullscreen{background:#fff}
+.modal-overlay:fullscreen .modal{width:100vw;height:100vh}
+@media(max-width:700px){
+  .modal-overlay{padding:0}
+  .modal{width:100%;height:100%;border-radius:0}
+  .modal-head{padding:9px 11px}
+  .modal-landscape{display:inline-flex}
+  .fig-nav{gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .fig-dot{width:24px;height:24px}
+  .fig-nav-pos{min-width:58px;font-size:11px}
+}
+
+/* ---------- 显示模式：覆盖首页与详情页两套变量 ---------- */
+/* 护眼：暖色纸张 */
+html[data-mode="eye"]{
+  --bg:#f5efdf; --fg:#43392c; --fg2:#6f6250; --fg3:#9c8d76;
+  --border:#ddd0b6; --card:#fbf6e9; --hover:#efe4cd;
+  --accent:#8a6a3b; --accent-soft:#ecdfc2;
+  --surface:#fbf6e9; --surface-3:#efe4cd; --line:#ddd0b6;
+  --text:#43392c; --muted:#6f6250; --faint:#9c8d76;
+  --blue:#8a6a3b; --blue-soft:#ecdfc2;
+  color-scheme:light;
+}
+html[data-mode="eye"] body{background:var(--bg);color:var(--fg)}
+html[data-mode="eye"] .article-body{color:var(--text)}
+html[data-mode="eye"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(138,106,59,.08),transparent 68%)}
+html[data-mode="eye"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,106,59,.14)}
+html[data-mode="eye"] .embed-figure iframe,html[data-mode="eye"] .modal-body iframe{filter:sepia(.12) saturate(.94)}
+html[data-mode="eye"] .modal-body,html[data-mode="eye"] .modal-overlay.landscape-mode,html[data-mode="eye"] .modal-overlay:fullscreen{background:#f5efdf}
+/* 羊皮纸：更深的旧纸底色 + 细纹，正文改用衬线体，像翻一本旧书 */
+html[data-mode="parchment"]{
+  --bg:#eee0c0; --fg:#3b2f20; --fg2:#6b5740; --fg3:#9a8462;
+  --border:#cdb894; --card:#f7ecd2; --hover:#e7d7b2;
+  --accent:#8a5a2b; --accent-soft:#ead4aa;
+  --surface:#f7ecd2; --surface-3:#e7d7b2; --line:#cdb894;
+  --text:#3b2f20; --muted:#6b5740; --faint:#9a8462;
+  --blue:#8a5a2b; --blue-soft:#ead4aa;
+  color-scheme:light;
+}
+html[data-mode="parchment"] body{
+  color:var(--fg);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 18%,rgba(122,84,42,.10) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 78% 62%,rgba(122,84,42,.08) 0 1px,transparent 1.5px),
+    repeating-linear-gradient(0deg,rgba(122,84,42,.035) 0 1px,transparent 1px 6px);
+  background-size:38px 38px,52px 52px,100% 6px;
+}
+html[data-mode="parchment"] .article-title,
+html[data-mode="parchment"] .article-body{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+html[data-mode="parchment"] .article-body{color:var(--text)}
+html[data-mode="parchment"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(138,90,43,.12),transparent 68%)}
+html[data-mode="parchment"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.16)}
+html[data-mode="parchment"] .embed-figure iframe,html[data-mode="parchment"] .modal-body iframe{filter:sepia(.28) saturate(.86) contrast(.97)}
+html[data-mode="parchment"] .modal-body,html[data-mode="parchment"] .modal-overlay.landscape-mode,html[data-mode="parchment"] .modal-overlay:fullscreen{background:#f7ecd2}
+/* 深色 */
+html[data-mode="dark"]{
+  --bg:#141416; --fg:#f2f2f7; --fg2:#a1a1a6; --fg3:#6e6e73;
+  --border:#333337; --card:#1d1d20; --hover:#262629;
+  --accent:#0a84ff; --accent-soft:#1c2b40;
+  --surface:#1d1d20; --surface-3:#262629; --line:#333337;
+  --text:#f2f2f7; --muted:#a1a1a6; --faint:#6e6e73;
+  --blue:#0a84ff; --blue-soft:#1c2b40;
+  color-scheme:dark;
+}
+html[data-mode="dark"] body{background:var(--bg);color:var(--fg)}
+html[data-mode="dark"] .article-body{color:var(--text)}
+html[data-mode="dark"] .stage-scroll{background:radial-gradient(ellipse at 50% 118%,rgba(10,132,255,.09),transparent 68%)}
+html[data-mode="dark"] .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
+/* 嵌入图本身是白底 SVG，深色下反相+转相，尽量保持原彩色相位 */
+html[data-mode="dark"] .embed-figure iframe,html[data-mode="dark"] .modal-body iframe{filter:invert(.9) hue-rotate(180deg)}
+html[data-mode="dark"] .modal-body,html[data-mode="dark"] .modal-overlay.landscape-mode,html[data-mode="dark"] .modal-overlay:fullscreen{background:#1d1d20}
+html[data-mode="dark"] .vein{stroke:#8e8e93!important}
+/* 右上角模式开关与菜单：桌面与手机同位置，不与详情页右下角目录按钮冲突 */
+.theme-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:150;width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,.1);transition:background .18s,color .18s,border-color .18s}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.theme-toggle svg{width:19px;height:19px;display:block}
+.theme-menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:16px;z-index:149;min-width:132px;padding:5px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.16);display:none}
+.theme-menu.on{display:block}
+.theme-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--fg2);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.theme-menu button:hover{background:var(--hover);color:var(--fg)}
+.theme-menu button.on{color:var(--accent);font-weight:600}
+.theme-menu button svg{width:16px;height:16px;flex:0 0 16px}
+.theme-menu button .tick{margin-left:auto;font-size:12px;opacity:0}
+.theme-menu button.on .tick{opacity:1}
+@media(max-width:760px){.theme-toggle{width:36px;height:36px;top:calc(12px + env(safe-area-inset-top,0px));right:12px}.theme-menu{top:calc(54px + env(safe-area-inset-top,0px));right:12px}}
+</style>
+
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('blog-theme-mode');
+    if(!m && localStorage.getItem('blog-eye-care')==='on') m='eye';
+    if(m==='eye'||m==='parchment'||m==='dark') document.documentElement.setAttribute('data-mode',m);
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<main class="pad">
+<div class="detail-wrap">
+<article class="article">
+  <div class="article-meta-top"><span class="dot" style="background:#077f1a"></span>底层原理</div>
+  <h1 class="article-title">讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起</h1>
+  <div class="article-meta">2026-11-30 · 31 分钟阅读</div>
+  <div class="article-body">
+<h1>讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起</h1>
+<p>第一次用 Spring Boot 的人，多半都愣过一下。</p>
+<p>你没写 web.xml，没配 DispatcherServlet，没连数据源，甚至没启动外部的 Tomcat。你只写了一个带 <code>main</code> 方法的空类，点一下运行——控制台刷刷几行日志，一个 Web 服务就这么起来了，浏览器访问 <code>localhost:8080</code> 真的有响应。</p>
+<p>这跟学 Spring 时的印象完全对不上。以前要先搭一堆 XML，把每个 bean 亲手装配进去，少配一个就报一堆错。现在什么都没配，它反而自己跑起来了。</p>
+<p><strong>它到底怎么知道你要什么？</strong> 这是理解自动配置最好的入口。不是从&quot;约定优于配置&quot;这句口号开始，而是从你手上这段代码开始。</p>
+<h2 id="sec-1">一、先抛一个小白真会问的问题</h2>
+<p>把那个空类摆出来看：</p>
+<div class="code-block"><div class="code-bar"><span class="code-lang">java</span><span class="code-btns"><button type="button" class="code-copy">复制</button></span></div><div class="code-body"><pre><code>@SpringBootApplication
+public class MyApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}</code></pre></div></div>
+<p>就这些。没有一行配置。但服务起来了，还自带了一个 8080 端口的 Web 容器。</p>
+<p>问题来了：<strong>这些 bean 是谁装配进去的？</strong> 总不能是凭空冒出来的。答案藏在一个你可能没注意的地方——你看不见它们，是因为<strong>装配它们的代码不在你的项目里，在依赖的 jar 包里</strong>。</p>
+<p>Spring Boot 把&quot;常见场景该配哪些 bean&quot;这件事，提前写好了，打包进 jar。你加哪个 starter，就把哪一份&quot;答案&quot;带进项目。你没感知到它，是因为你没写那部分代码——但它在。</p>
+<p>所以整篇文章就挂在一个问题上：<strong>一个外部 jar 里的配置，凭什么能作用到我的项目？它又凭什么知道该不该生效？</strong></p>
+<figure class="fig-inline" id="fig-1"><figcaption class="fig-inline-head"><span class="fig-badge">图 1</span><span class="fig-inline-title">一个空类，服务就起来了</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="1" data-modal-src="../embed/spring-autoconfig-storyline.html#c1" data-modal-title="讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 图 1 一个空类，服务就起来了">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边以前要自己写 web.xml DispatcherServlet 数据源配置，右边现在只有一个 main 方法服务就起来了，中间问谁把这些 bean 装进去的，答案是装配代码不在你的项目里在依赖的 jar 包里">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一个目标：让一个 Web 服务跑起来</text>
+
+<rect x="40" y="74" width="400" height="270" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="240" y="110" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">以前：自己搭</text>
+<rect x="62" y="132" width="356" height="130" rx="10" fill="#0c447c"/>
+<text x="80" y="164" font-size="15" font-family="monospace" fill="#e6f1fb">web.xml</text>
+<text x="80" y="194" font-size="15" font-family="monospace" fill="#e6f1fb">DispatcherServlet</text>
+<text x="80" y="224" font-size="15" font-family="monospace" fill="#e6f1fb">数据源配置</text>
+<text x="240" y="296" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">每样都得自己写</text>
+<text x="240" y="322" font-size="12" fill="#6e6e73" text-anchor="middle">少配一个就报错</text>
+
+<rect x="560" y="74" width="400" height="270" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="760" y="110" font-size="14" font-weight="600" fill="#1d9e75" text-anchor="middle">现在：一个空类</text>
+<rect x="582" y="132" width="356" height="130" rx="10" fill="#085041"/>
+<text x="600" y="164" font-size="15" font-family="monospace" fill="#e1f5ee">@SpringBootApplication</text>
+<text x="600" y="194" font-size="15" font-family="monospace" fill="#e1f5ee">public class MyApplication {</text>
+<text x="600" y="224" font-size="15" font-family="monospace" fill="#e1f5ee">  main() { run(...); } }</text>
+<text x="760" y="296" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">一个空类，服务就起来了</text>
+<text x="760" y="322" font-size="12" fill="#6e6e73" text-anchor="middle">8080 端口真的有响应</text>
+
+<circle cx="500" cy="200" r="34" fill="#fff" stroke="#ba7517" stroke-width="2"/>
+<text x="500" y="210" font-size="30" font-weight="600" fill="#ba7517" text-anchor="middle">?</text>
+
+<rect x="230" y="378" width="540" height="60" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="500" y="404" font-size="15" font-weight="600" fill="#854f0b" text-anchor="middle">谁把这些 bean 装进去的？</text>
+<text x="500" y="426" font-size="13" fill="#854f0b" text-anchor="middle">装配代码不在你的项目里，在依赖的 jar 包里</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：左边一栏是&quot;以前&quot;，一张密密麻麻的清单上列着「web.xml」「DispatcherServlet」「数据源配置」，下面标着「每样都得自己写」；右边一栏是&quot;现在&quot;，只有一个 <code>main</code> 方法的小框，旁边挂着「一个空类，服务就起来了」。中间一个醒目的问号写着「谁把这些 bean 装进去的？」，底部答案是「装配代码不在你的项目里，在依赖的 jar 包里」。<strong>图上看不出的关键一点：你以为的&quot;什么都没配&quot;，其实是&quot;别人替你配好了&quot;。</strong> 配置没有消失，只是从你的项目搬到了依赖里——理解这一点，后面全通。</p></div></figure>
+<h2 id="sec-2">二、先看官方怎么定义它</h2>
+<p>Spring Boot 官方参考文档对自动配置的定义很短，但每个词都有用：</p>
+<blockquote>Spring Boot auto-configuration attempts to automatically configure your Spring application based on the jar dependencies that you have added.</blockquote>
+<p>翻成大白话：<strong>它根据你加进来的 jar 依赖，试着自动配置你的应用。</strong> 关键词是 <strong>based on the jar dependencies</strong>——这句定义强调的是&quot;配什么&quot;由你加进来的 jar 决定，判断的起点是<strong>你的 classpath 上有什么类</strong>；至于具体生不生效，还要看后面的配置项和容器里已有的 bean。</p>
+<p>官方紧接着举了个例子，特别好懂：如果 HSQLDB 在你的 classpath 上，而你<strong>没有手动配置任何数据库连接 bean</strong>，那么 Spring Boot 就自动帮你配一个内存数据库。</p>
+<p>这句话把机制说透了。它做了两个判断：第一，jar 里有没有 HSQLDB 这个类；第二，你自己有没有配数据源。两个都满足，它才动手。注意第二个判断——<strong>你配了，它就不配了</strong>。这个&quot;退让&quot;是整套设计的灵魂，后面第三节会专门讲。</p>
+<p>那这个&quot;自动&quot;要不要主动打开？要。官方文档说，你需要在某个 <code>@Configuration</code> 类上加上 <code>@EnableAutoConfiguration</code> 或者 <code>@SpringBootApplication</code> 来 opt-in（选择启用）。而 <code>@SpringBootApplication</code> 本身就包含了 <code>@EnableAutoConfiguration</code>——所以你写那一个注解，开关就已经打开了。官方还特意提醒：<strong>这两个注解只加一个就行</strong>，别两个都加。</p>
+<figure class="fig-inline" id="fig-2"><figcaption class="fig-inline-head"><span class="fig-badge">图 2</span><span class="fig-inline-title">官方定义：based on jar dependencies</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="2" data-modal-src="../embed/spring-autoconfig-storyline.html#c2" data-modal-title="讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 图 2 官方定义：based on jar dependencies">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上面是官方定义根据你加进来的 jar 依赖试着自动配置应用，中间两个判断框 classpath 上有 HSQLDB 吗和自己配了数据源吗，汇到自动配一个内存数据库，右边单独框你配了它就不配了">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">官方定义：判断依据是你加进来的 jar 依赖</text>
+
+<rect x="40" y="66" width="920" height="64" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="92" font-size="15" font-weight="600" fill="#3b2f8a" text-anchor="middle">根据你加进来的 jar 依赖，试着自动配置你的应用</text>
+<text x="500" y="116" font-size="12.5" font-family="monospace" fill="#6e6e73" text-anchor="middle">based on the jar dependencies that you have added</text>
+
+<rect x="70" y="170" width="380" height="120" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="260" y="204" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">判断一：classpath 上有 HSQLDB 吗？</text>
+<text x="260" y="238" font-size="13.5" fill="#0c447c" text-anchor="middle">加了依赖 → 类在 → 满足</text>
+<text x="260" y="266" font-size="12" fill="#6e6e73" text-anchor="middle">它看的是类，不是你的意图</text>
+
+<rect x="550" y="170" width="380" height="120" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="740" y="204" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">判断二：你自己配了数据源吗？</text>
+<text x="740" y="238" font-size="13.5" fill="#0c447c" text-anchor="middle">没配 → 满足条件</text>
+<text x="740" y="266" font-size="12" fill="#6e6e73" text-anchor="middle">你配了，它就不配了</text>
+
+<path d="M260 292 L260 330 L500 330 M740 292 L740 330 L500 330" fill="none" stroke="#888780" stroke-width="1.5"/>
+<path d="M500 330 L500 352" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi2-ar)"/>
+<defs><marker id="fi2-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<rect x="290" y="356" width="420" height="62" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="500" y="382" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">两个都满足 → 自动配一个内存数据库</text>
+<text x="500" y="405" font-size="12.5" fill="#0f6e56" text-anchor="middle">这是官方文档举的原例</text>
+
+<rect x="290" y="436" width="420" height="48" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="500" y="466" font-size="14" font-weight="600" fill="#854f0b" text-anchor="middle">你配了 → 它就不配了 · 退让是设计的灵魂</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：最上面一行是官方那句定义的中文版，写着「根据你加进来的 jar 依赖，试着自动配置你的应用」。中间两条并列的判断框：第一条标着「判断一：classpath 上有 HSQLDB 吗？」；第二条标着「判断二：你自己配了数据源吗？」。两条线汇到下面的结果框「两个都满足 → 自动配一个内存数据库」。右侧单独挂一个小框写着「你配了 → 它就不配了」，标注「退让是设计的灵魂」。<strong>图上看不出的关键一点：它读的是 classpath，不是你的想法。</strong> 你&quot;打算&quot;用什么没用，你&quot;加进来&quot;了什么才算数——所以 starter Dependency 加错了，自动配置就会往错误的方向使劲。</p></div></figure>
+<h2 id="sec-3">三、题眼：三道关决定它生不生效</h2>
+<p>前面说了&quot;配置代码在 jar 里&quot;，但还有两个问题没答：<strong>它怎么找到那些配置类？找到后又怎么决定用不用？</strong> 这一节是整篇的题眼。</p>
+<p><strong>第一关：从哪找到候选配置类？答案是一份清单。</strong></p>
+<p>Spring Boot 会去每一个 jar 里找这个文件：<code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code>。官方原文说得很直白——Spring Boot checks for the presence of a META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports file within your published jar，文件里<strong>一行写一个配置类的全名</strong>。</p>
+<p>那些配置类本身也不特殊，只是打了一个 <code>@AutoConfiguration</code> 注解。官方文档说这个注解本身被 <code>@Configuration</code> 标注，所以自动配置类就是标准的配置类，只不过按规矩<strong>只能靠这份清单被加载</strong>，而且<strong>不应该被组件扫描扫到</strong>。这句话很关键——它不是靠 <code>@ComponentScan</code> 扫出来的，是照着名单点名的。</p>
+<blockquote>小提示：如果你翻的是老教程，会看到 <code>spring.factories</code> 这个文件。那是旧版的登记方式，现在官方文档里讲的是 <code>AutoConfiguration.imports</code>。看教程时留意它针对的版本，别把两套写法混在一起。</blockquote>
+<p><strong>第二关：条件满足吗？答案是一组条件注解。</strong></p>
+<p>光有清单还不够——总不能所有配置类都无脑生效。官方文档说，自动配置类上几乎总带一个或多个 <code>@Conditional</code> 注解，用来约束&quot;什么时候适用&quot;，最常用的两个就是 <code>@ConditionalOnClass</code> 和 <code>@ConditionalOnMissingBean</code>。还有 <code>@ConditionalOnProperty</code>，按配置项开关决定。</p>
+<p>三个我们逐个认：</p>
+<ul><li><strong><code>@ConditionalOnClass</code></strong>：classpath 上有这个类，才生效。你没加那个 starter，相关类就不在，配置自然跳过。</li><li><strong><code>@ConditionalOnProperty</code></strong>：配置里有对应属性、且值不是 <code>false</code>，才生效。这就是那些 <code>xxx.enabled=true</code> 开关的原理。</li><li><strong><code>@ConditionalOnMissingBean</code></strong>：容器里还没有这类 bean，才生效。这一条管的就是&quot;退让&quot;。</li></ul>
+<p><strong>第三关：你自己动手了吗？答案还是 <code>@ConditionalOnMissingBean</code>。</strong></p>
+<p>官方文档对 <code>@ConditionalOnMissingBean</code> 的定义是：only matches when no beans meeting the specified requirements are already contained in the BeanFactory——<strong>只有容器里还没有满足条件的 bean 时，才匹配</strong>。</p>
+<p>官方还给了那段最经典的样例：一个自动配置类里，<code>@ConditionalOnMissingBean</code> 加在一个返回 <code>MyService</code> 的 <code>@Bean</code> 方法上。意思是：<strong>如果容器里还没有 <code>MyService</code> 这个 bean，我就造一个；你已经造了，我就跳过。</strong></p>
+<p>这就是&quot;non-invasive（非侵入）&quot;的全部含义。官方参考文档原话：Auto-configuration is non-invasive. At any point, you can start to define your own configuration to replace specific parts of the auto-configuration.——<strong>你随时可以定义自己的配置，去替换自动配置的某一部分。</strong> 文档还举了例子：你一旦定义自己的 <code>DataSource</code> bean，默认的嵌入式数据库支持就会 <strong>backs away（退让）</strong>。</p>
+<p>一句话把三关串起来：<strong>清单负责&quot;有哪些候选&quot;，条件注解负责&quot;该不该上&quot;，<code>@ConditionalOnMissingBean</code> 负责&quot;你没上我才上&quot;。</strong> 记住这条链，自动配置就不再是黑箱。</p>
+<figure class="fig-inline" id="fig-3"><figcaption class="fig-inline-head"><span class="fig-badge">图 3</span><span class="fig-inline-title">三道条件关</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="3" data-modal-src="../embed/spring-autoconfig-storyline.html#c3" data-modal-title="讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 图 3 三道条件关">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上层三个蓝框 starter 带进来 jar 依赖指向 SpringBootApplication 打开开关指向 imports 清单，中间三个黄框三道关 ConditionalOnClass ConditionalOnProperty ConditionalOnMissingBean 及其问句，下层两个结果框条件满足装配 Bean 和自己定义了退让">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">三道关：从依赖到 bean 的全过程</text>
+
+<rect x="40" y="66" width="290" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="185" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">你加的 starter</text>
+<text x="185" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">带进来一批 jar 依赖</text>
+<path d="M334 104 L362 104" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi3-ar3)"/>
+
+<rect x="366" y="66" width="290" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="511" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">@SpringBootApplication</text>
+<text x="511" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">打开自动配置开关</text>
+<path d="M660 104 L688 104" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi3-ar3)"/>
+
+<rect x="692" y="66" width="268" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="826" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">imports 清单</text>
+<text x="826" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">一行一个配置类名</text>
+<defs><marker id="fi3-ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<path d="M826 144 L826 168 L170 168 L170 190 M500 168 L500 190 M826 168 L826 190" fill="none" stroke="#888780" stroke-width="1.2"/>
+
+<rect x="40" y="192" width="290" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="185" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnClass</text>
+<text x="185" y="256" font-size="13" fill="#854f0b" text-anchor="middle">jar 里有这个类吗</text>
+<text x="185" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第一关：环境允不允许</text>
+
+<rect x="366" y="192" width="290" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="511" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnProperty</text>
+<text x="511" y="256" font-size="13" fill="#854f0b" text-anchor="middle">配置开关打开了吗</text>
+<text x="511" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第二关：开关关没关</text>
+
+<rect x="692" y="192" width="268" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="826" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnMissingBean</text>
+<text x="826" y="256" font-size="13" fill="#854f0b" text-anchor="middle">你自己定义了吗</text>
+<text x="826" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第三关：你还需不需要我</text>
+
+<path d="M170 304 L170 336 L340 336 M500 304 L500 336 L660 336 M826 304 L826 336 L660 336" fill="none" stroke="#888780" stroke-width="1.2"/>
+
+<rect x="150" y="348" width="380" height="82" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="340" y="380" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">条件满足 → 装配 Bean</text>
+<text x="340" y="408" font-size="12.5" fill="#0f6e56" text-anchor="middle">默认配置生效</text>
+
+<rect x="640" y="348" width="320" height="82" rx="12" fill="#f1efe8" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="800" y="380" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">自己定义了 → 退让</text>
+<text x="800" y="408" font-size="12.5" fill="#6e6e73" text-anchor="middle">官方叫 non-invasive</text>
+
+<rect x="40" y="462" width="920" height="72" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="490" font-size="14.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">清单负责有哪些候选，条件注解负责该不该上，第三关负责你没上我才上</text>
+<text x="500" y="516" font-size="12.5" fill="#5856d6" text-anchor="middle">第三关是专门给你留的后门，最终决定权在你</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：图分三层。最上层三个蓝框是来源链——「你加的 starter」带进来一批 jar 依赖，箭头指向「@SpringBootApplication」打开自动配置开关，再指向「imports 清单」一行一个配置类名。中间三个黄框是三道关：「@ConditionalOnClass」下标着「jar 里有这个类吗」，「@ConditionalOnProperty」下标着「配置开关打开了吗」，「@ConditionalOnMissingBean」下标着「你自己定义了吗」。下层两个结果框：「条件满足 → 装配 Bean」和「自己定义了 → 退让」。<strong>图上看不出的关键一点：第三关是专门给你留的后门。</strong> 前两关问的是&quot;环境允不允许&quot;，第三关问的是&quot;你还需不需要我&quot;——它把最终决定权留给了你，这不是巧合，是刻意的设计。</p></div></figure>
+<h2 id="sec-4">四、用一条真链路走通</h2>
+<p>抽象讲完了，走一条真实的链路，看看这三关怎么依次落地。就用最常见的 Web 场景。</p>
+<p>你加了 <code>spring-boot-starter-web</code>。这个 starter 本身没多少代码，它的作用是<strong>把一批 jar 依赖带进来</strong>——其中就有 Spring MVC 和嵌入式 Tomcat 相关的类。</p>
+<p>然后三关依次过：</p>
+<ol><li><strong>清单关</strong>：那些 Web 相关的自动配置类（比如 <code>WebMvcAutoConfiguration</code>）的名字，写在某个 jar 的 <code>imports</code> 清单里。Spring Boot 照名单把它们读进来。</li><li><strong>条件关</strong>：classpath 上有 Spring MVC、嵌入式容器相关的类，<code>@ConditionalOnClass</code> 满足；你没写相关的关闭开关，<code>@ConditionalOnProperty</code> 也满足。</li><li><strong>退让关</strong>：容器里还没有 <code>DispatcherServlet</code> 这个 bean，<code>@ConditionalOnMissingBean</code> 满足——于是由专门的自动配置类替你装配一个。</li></ol>
+<p>结果就是：你一行配置没写，但清单里有候选、条件都满足、你也没自己动手，所以 Servlet、Web 容器这些都替你装好了，8080 就这么起来了。</p>
+<p>反过来，如果哪天你想自己控制 <code>DispatcherServlet</code>，只要往容器里放一个你自己的 bean，<code>@ConditionalOnMissingBean</code> 立刻不满足，自动配置就退让——<strong>你写的那个生效，它写的那个不生效</strong>。没有冲突，没有覆盖，因为它在动手之前先看了你有没有动手。</p>
+<figure class="fig-inline" id="fig-4"><figcaption class="fig-inline-head"><span class="fig-badge">图 4</span><span class="fig-inline-title">一条真链路：starter-web</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="4" data-modal-src="../embed/spring-autoconfig-storyline.html#c4" data-modal-title="讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 图 4 一条真链路：starter-web">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 spring-boot-starter-web 带进来 Spring MVC 和嵌入式 Tomcat jar，到清单关读到 WebMvcAutoConfiguration，到条件关类在开关没关，到退让关容器里还没有 DispatcherServlet，终点装配 bean 8080 起来了，下方反向虚线你自己定义了 DispatcherServlet 则条件不满足自动配置退让">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">三道关依次落地：Web 场景</text>
+
+<rect x="40" y="70" width="230" height="96" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="155" y="102" font-size="13.5" font-weight="600" fill="#185fa5" text-anchor="middle">spring-boot-starter-web</text>
+<text x="155" y="132" font-size="12.5" fill="#0c447c" text-anchor="middle">带进来 Spring MVC +</text>
+<text x="155" y="152" font-size="12.5" fill="#0c447c" text-anchor="middle">嵌入式 Tomcat 的 jar</text>
+<path d="M274 118 L300 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi4-ar4)"/>
+
+<rect x="304" y="70" width="210" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="409" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">清单关</text>
+<text x="409" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">照名单读到</text>
+<text x="409" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">WebMvcAutoConfiguration</text>
+<path d="M518 118 L542 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi4-ar4)"/>
+
+<rect x="546" y="70" width="200" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="646" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">条件关</text>
+<text x="646" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">类在 + 开关没关</text>
+<text x="646" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">前两关都满足</text>
+<path d="M750 118 L774 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi4-ar4)"/>
+
+<rect x="778" y="70" width="182" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="869" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">退让关</text>
+<text x="869" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">容器里还没有</text>
+<text x="869" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">DispatcherServlet</text>
+<defs><marker id="fi4-ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<path d="M869 168 L869 208" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi4-ar4)"/>
+<rect x="690" y="212" width="270" height="70" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="825" y="242" font-size="14.5" font-weight="600" fill="#085041" text-anchor="middle">装配 DispatcherServlet 等 bean</text>
+<text x="825" y="266" font-size="13" fill="#0f6e56" text-anchor="middle">→ 8080 起来了</text>
+
+<rect x="40" y="322" width="920" height="150" rx="12" fill="#f1efe8" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="60" y="352" font-size="14" font-weight="600" fill="#1d1d1f">如果反过来：你自己动手会怎样</text>
+<rect x="70" y="370" width="360" height="80" rx="10" fill="#fff" stroke="#c82708" stroke-width="1.5"/>
+<text x="250" y="400" font-size="13.5" font-weight="600" fill="#a32d2d" text-anchor="middle">你自己定义了 DispatcherServlet</text>
+<text x="250" y="428" font-size="12.5" fill="#a32d2d" text-anchor="middle">往容器里放一个你自己的 bean</text>
+<path d="M436 410 L540 410" fill="none" stroke="#c82708" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#fi4-arr4)"/>
+<defs><marker id="fi4-arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#c82708" stroke-width="1.5"/></marker></defs>
+<rect x="546" y="370" width="380" height="80" rx="10" fill="#fff" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="736" y="400" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">条件不满足 → 自动配置退让</text>
+<text x="736" y="428" font-size="12.5" fill="#0f6e56" text-anchor="middle">你写的生效，它写的不生效</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：图是一条从左到右的链路。起点是「spring-boot-starter-web」，写着「带进来 Spring MVC + 嵌入式 Tomcat 的 jar」。接着三个依次点亮的关卡：「清单关：照名单读到 WebMvcAutoConfiguration」「条件关：类在 + 开关没关」「退让关：容器里还没有 DispatcherServlet」。终点是「装配 DispatcherServlet 等 bean → 8080 起来了」。图的下方有一条反向虚线，从「你自己定义了 DispatcherServlet」指回第三关，标着「条件不满足 → 自动配置退让」。<strong>图上看不出的关键一点：starter 和自动配置是两件事，别混成一件事。</strong> starter 负责&quot;带进来哪些 jar&quot;，自动配置负责&quot;jar 来了之后配哪些 bean&quot;——一个管依赖，一个管装配，是分工不是同义词。</p></div></figure>
+<h2 id="sec-5">五、把它变成可排查的工具，然后收口</h2>
+<p>知道机制还不够，关键是要能用它排查问题。两个官方给的手段。</p>
+<p><strong>第一，看它到底配了什么、为什么配——加 <code>--debug</code>。</strong> 官方文档说：用 <code>--debug</code> 开关启动应用，会为一组核心日志打开 debug 日志，并把一份 <strong>conditions report（条件评估报告）</strong> 打印到控制台。这份报告会告诉你哪些自动配置生效了、哪些没生效、卡在哪个条件上。以后遇到&quot;我明明加了依赖，怎么没自动配&quot;，第一件事就是加 <code>--debug</code> 看报告，而不是到处搜。</p>
+<p><strong>第二，不想要某个自动配置——把它排除掉。</strong> 官方文档给了三种方式：<code>@SpringBootApplication(exclude = {XxxAutoConfiguration.class})</code> 按类排除；如果那个类不在 classpath 上，用 <code>excludeName</code> 写全限定名；或者用 <code>spring.autoconfigure.exclude</code> 配置项排除。文档还特别提醒一句：自动配置类虽然都是 <code>public</code>，但<strong>只有类名算公开 API</strong>（用来排除用），类里面的嵌套配置类和 bean 方法都是内部实现，不建议直接用。</p>
+<p>最后收个口。自动配置不是魔法，是一套可以推理的机制：<strong>你加进来的 jar 决定有哪些候选，一份清单把它们登记进来，条件注解决定谁生效，而 <code>@ConditionalOnMissingBean</code> 把最终决定权留给你。</strong></p>
+<figure class="fig-inline" id="fig-5"><figcaption class="fig-inline-head"><span class="fig-badge">图 5</span><span class="fig-inline-title">排查与收口</span><span class="fig-inline-actions"><button type="button" class="fig-fold" aria-expanded="true">收起</button><button type="button" class="embed-open" data-modal-fig="5" data-modal-src="../embed/spring-autoconfig-storyline.html#c5" data-modal-title="讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起 · 图 5 排查与收口">放大 ⤢</button></span></figcaption><div class="fig-inline-canvas"><svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上半收口链 jar 依赖到 imports 清单到三道条件关到装配 bean，标注清单定候选条件定生死你说了算，下半三张排查卡 debug 打印条件评估报告 exclude 按类排除 spring.autoconfigure.exclude 用配置项排除">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">收口与两件排查工具</text>
+
+<rect x="40" y="66" width="180" height="70" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="130" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">jar 依赖</text>
+<text x="130" y="120" font-size="12" fill="#0c447c" text-anchor="middle">加进来什么</text>
+<path d="M224 101 L246 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi5-ar5)"/>
+<rect x="250" y="66" width="180" height="70" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="340" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">imports 清单</text>
+<text x="340" y="120" font-size="12" fill="#0c447c" text-anchor="middle">登记候选</text>
+<path d="M434 101 L456 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi5-ar5)"/>
+<rect x="460" y="66" width="180" height="70" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="550" y="96" font-size="14" font-weight="600" fill="#854f0b" text-anchor="middle">三道条件关</text>
+<text x="550" y="120" font-size="12" fill="#854f0b" text-anchor="middle">定生死</text>
+<path d="M644 101 L666 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#fi5-ar5)"/>
+<rect x="670" y="66" width="180" height="70" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="760" y="96" font-size="14" font-weight="600" fill="#085041" text-anchor="middle">装配 bean</text>
+<text x="760" y="120" font-size="12" fill="#0f6e56" text-anchor="middle">默认生效</text>
+<defs><marker id="fi5-ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<text x="500" y="166" font-size="14.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">清单定候选，条件定生死，你说了算</text>
+
+<rect x="40" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="185" y="244" font-size="16" font-weight="600" fill="#3b2f8a" text-anchor="middle">--debug</text>
+<line x1="70" y1="264" x2="300" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="185" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">打印条件评估报告，</text>
+<text x="185" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">看谁生效、卡在哪</text>
+<text x="185" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">黑箱打开的钥匙</text>
+
+<rect x="355" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="244" font-size="16" font-weight="600" fill="#3b2f8a" text-anchor="middle">exclude</text>
+<line x1="385" y1="264" x2="615" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="500" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">不想要哪个配置，</text>
+<text x="500" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">就按类排除</text>
+<text x="500" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">excludeName 写全限定名</text>
+
+<rect x="670" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="815" y="244" font-size="15" font-family="monospace" font-weight="600" fill="#3b2f8a" text-anchor="middle">spring.autoconfigure.exclude</text>
+<line x1="700" y1="264" x2="930" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="815" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">用配置项排除，</text>
+<text x="815" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">不动代码</text>
+<text x="815" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">类名是唯一公开 API</text>
+
+<rect x="40" y="428" width="920" height="52" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="500" y="460" font-size="14.5" font-weight="600" fill="#085041" text-anchor="middle">不是魔法般地什么都没配，是别人写好答案放进 jar，你加依赖就是选答案，想改随时能覆盖</text>
+</svg></div><div class="fig-inline-note"><p><strong>怎么看这张图</strong>：图分上下两半。上半是收口链——「jar 依赖」连到「imports 清单」，再连到「三道条件关」，最后连到「装配 bean」，下方标着「清单定候选，条件定生死，你说了算」。下半是三张排查卡：左边写着「--debug」标着「打印条件评估报告，看谁生效、卡在哪」；中间写着「exclude」标着「不想要哪个配置，就按类排除」；右边写着「spring.autoconfigure.exclude」标着「用配置项排除」。<strong>图上看不出的关键一点：会排查比会配置更重要。</strong> 自动配置的东西多了，出问题时最怕的是&quot;不知道它偷偷做了什么&quot;——<code>--debug</code> 那份报告就是把黑箱打开的钥匙。</p></div></figure>
+<h2 id="sec-6">一句话收口</h2>
+<p><strong>Spring Boot 自动配置不是&quot;魔法般地什么都没配&quot;，而是&quot;别人把常见场景的答案写好放进 jar，你加依赖就是选答案，你想改随时能覆盖&quot;。</strong></p>
+<p>判断题出错时，别急着怀疑自己配置错了，也别把自动配置当玄学——加 <code>--debug</code> 看条件报告，照着三道关一关关对，答案都在日志里。</p>
+<h2 id="sec-7">术语小抄</h2>
+<ul><li><strong>自动配置（auto-configuration）</strong>：Spring Boot 根据你加进来的 jar 依赖，自动装配 bean 的机制；需要 <code>@EnableAutoConfiguration</code> 或 <code>@SpringBootApplication</code> 开启。</li><li><strong>starter</strong>：一组依赖的集合，作用是把某个场景需要的 jar 带进项目；它管依赖，不管装配。</li><li><strong>jar 依赖 / classpath</strong>：自动配置的判断依据——它看你 classpath 上有什么类，而不是你的意图。</li><li><strong>@SpringBootApplication</strong>：常用入口注解，本身包含 <code>@EnableAutoConfiguration</code>；官方建议只用一个，别和 <code>@EnableAutoConfiguration</code> 重复加。</li><li><strong>@EnableAutoConfiguration</strong>：打开自动配置开关的注解。</li><li><strong>@AutoConfiguration</strong>：打在自动配置类上的注解，本身被 <code>@Configuration</code> 标注。</li><li><strong>条件注解（@Conditional）</strong>：约束自动配置何时生效的注解，常用的有 <code>@ConditionalOnClass</code>、<code>@ConditionalOnProperty</code>、<code>@ConditionalOnMissingBean</code>。</li><li><strong>@ConditionalOnClass</strong>：classpath 上有指定类时才生效。</li><li><strong>@ConditionalOnProperty</strong>：配置项存在且不为 <code>false</code> 时才生效，是 <code>xxx.enabled</code> 开关的原理。</li><li><strong>@ConditionalOnMissingBean</strong>：容器里还没有满足条件的 bean 时才生效，是&quot;退让&quot;的实现。</li><li><strong>imports 清单</strong>：<code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code>，一行一个配置类名，自动配置类只能靠它加载。</li><li><strong>spring.factories</strong>：旧版的自动配置登记文件，看老教程时会遇到，与 imports 清单是两套写法。</li><li><strong>non-invasive（非侵入）</strong>：官方对自动配置的定性——你随时可以定义自己的配置替换它，它不抢你的。</li><li><strong>退让（backs away）</strong>：你定义了自己的 bean 后，对应的自动配置不再生效。</li><li><strong>WebMvcAutoConfiguration</strong>：Spring MVC 的自动配置类，Web 场景下会被 imports 清单加载。</li><li><strong>DispatcherServlet</strong>：Spring MVC 的前端控制器，自动配置会在你没有时替你装配一个。</li><li><strong>--debug / conditions report</strong>：启动参数与它打印的条件评估报告，用来看哪些自动配置生效、哪些没生效及原因。</li><li><strong>exclude / spring.autoconfigure.exclude</strong>：按类或按配置项排除不需要的自动配置。</li></ul>
+<h2 id="sec-8">权威出处</h2>
+<p>以下引文均出自 Spring Boot 当前参考文档与 API 文档（4.x 系列）。自动配置类从 <code>spring.factories</code> 迁到 <code>AutoConfiguration.imports</code> 有明确版本分界，所以正文提醒看老教程时留意版本。</p>
+<ol><li>Spring Boot Reference Documentation, Auto-configuration —— &quot;Spring Boot auto-configuration attempts to automatically configure your Spring application based on the jar dependencies that you have added.&quot;；HSQLDB 内存数据库的例子；&quot;You need to opt-in to auto-configuration by adding the @EnableAutoConfiguration or @SpringBootApplication annotations&quot;；&quot;Auto-configuration is non-invasive... if you add your own DataSource bean, the default embedded database support backs away.&quot;；&quot;start your application with the --debug switch... logs a conditions report&quot;；exclude / excludeName / spring.autoconfigure.exclude 三种排除方式；&quot;the only aspect of the class that is considered public API is the name of the class&quot;。https://docs.spring.io/spring-boot/reference/using/auto-configuration.html</li><li>Spring Boot Reference Documentation, Creating Your Own Auto-configuration —— &quot;Classes that implement auto-configuration are annotated with @AutoConfiguration. This annotation itself is meta-annotated with @Configuration&quot;；&quot;Auto-configurations must be loaded only by being named in the imports file... never the target of component scanning&quot;；&quot;Spring Boot checks for the presence of a META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports file within your published jar... one class name per line&quot;；&quot;Usually, auto-configuration classes use @ConditionalOnClass and @ConditionalOnMissingBean annotations&quot;；@ConditionalOnProperty 按 Environment 属性匹配的说明。https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html</li><li>Spring Boot API Documentation, @ConditionalOnMissingBean —— &quot;only matches when no beans meeting the specified requirements are already contained in the BeanFactory&quot;；返回类型为 MyService 的 @Bean 方法样例与退让语义。https://docs.spring.io/spring-boot/docs/current/api/org/springframework/boot/autoconfigure/condition/ConditionalOnMissingBean.html</li></ol>
+  </div>
+</article>
+<nav class="toc" aria-label="文章目录"><div class="toc-head"><span class="toc-title">本页目录</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a></div><div class="toc-group"><a href="#sec-1" class="">一、先抛一个小白真会问的问题</a></div><div class="toc-group"><a href="#sec-2" class="">二、先看官方怎么定义它</a></div><div class="toc-group"><a href="#sec-3" class="">三、题眼：三道关决定它生不生效</a></div><div class="toc-group"><a href="#sec-4" class="">四、用一条真链路走通</a></div><div class="toc-group"><a href="#sec-5" class="">五、把它变成可排查的工具，然后收口</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
+</div>
+</main>
+<div class="detail-actions"><a class="back-fab" href="../index.html" aria-label="返回文章列表"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回列表</a><button class="toc-fab" id="toc-fab" type="button" aria-expanded="false" aria-controls="toc-sheet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h10" stroke-linecap="round"/><path d="M18 6h2M18 12h2M18 18h2" stroke-linecap="round"/></svg>目录</button></div><div class="toc-sheet" id="toc-sheet" role="dialog" aria-modal="true" aria-label="本页目录">
+  <div class="toc-backdrop" data-toc-close></div>
+  <div class="toc-panel">
+    <div class="toc-panel-head"><span>本页目录 · 8 节</span><a class="back" href="../index.html" aria-label="返回文章列表">← 返回列表</a><button class="toc-close" type="button" data-toc-close aria-label="关闭目录">×</button></div>
+    <nav class="toc" aria-label="文章目录"><div class="toc-group"><a href="#sec-1" class="">一、先抛一个小白真会问的问题</a></div><div class="toc-group"><a href="#sec-2" class="">二、先看官方怎么定义它</a></div><div class="toc-group"><a href="#sec-3" class="">三、题眼：三道关决定它生不生效</a></div><div class="toc-group"><a href="#sec-4" class="">四、用一条真链路走通</a></div><div class="toc-group"><a href="#sec-5" class="">五、把它变成可排查的工具，然后收口</a></div><div class="toc-group"><a href="#sec-6" class="">一句话收口</a></div><div class="toc-group"><a href="#sec-7" class="">术语小抄</a></div><div class="toc-group"><a href="#sec-8" class="">权威出处</a></div></nav>
+  </div>
+</div>
+<script type="application/json" id="fig-doc">"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>讲好Spring Boot自动配置 · 五张图走完一个main方法到三道条件关\u003c/title>\n\u003cstyle>\n  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}\n  *{box-sizing:border-box}\n  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",sans-serif;padding:22px 18px 44px}\n  .hero{background:linear-gradient(135deg,#123a4d,#185fa5 55%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(18,58,77,.22)}\n  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}\n  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}\n  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}\n  .hint b{color:var(--purple);font-weight:600}\n  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}\n  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}\n  .nav a:hover{background:#efeff4}\n  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}\n  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}\n  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}\n  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}\n  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}\n  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e6f1fb;padding:2px 8px;border-radius:6px;font-weight:500}\n  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}\n  .foot b{color:var(--ink)}\n  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}\n  .pz-viewport.zooming{border-color:#185fa5;box-shadow:0 0 0 2px rgba(24,95,165,.18),inset 0 1px 3px rgba(15,23,42,.05)}\n  .pz-viewport.zooming>svg{cursor:zoom-in}\n  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}\n  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}\n  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}\n  .pz-toolbar button:hover{background:#f1f5f9}\n  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"hero\">\n  \u003ch1>讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起\u003c/h1>\n  \u003cp>五张图走完：一个空类 → 官方定义 → 三道条件关 → 一条真链路 → debug与退让。\u003c/p>\n\u003c/div>\n\u003cdiv class=\"hint\">\u003cspan>\u003cb>桌面\u003c/b> 双击图进入缩放，滚轮缩放，拖动平移\u003c/span>\u003cspan>\u003cb>手机\u003c/b> 双击图解锁单指拖动，再次双击退出\u003c/span>\u003cspan>每张图右上角有 + / − / ↺ 工具条\u003c/span>\u003c/div>\n\u003cdiv class=\"nav\">\u003ca href=\"#c1\">图1 一个空类服务就起来了\u003c/a>\u003ca href=\"#c2\">图2 官方定义\u003c/a>\u003ca href=\"#c3\">图3 三道条件关\u003c/a>\u003ca href=\"#c4\">图4 一条真链路\u003c/a>\u003ca href=\"#c5\">图5 排查与收口\u003c/a>\u003c/div>\n\u003csection class=\"card\" id=\"c1\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">1\u003c/span>一个空类，服务就起来了 \u003cspan class=\"tag\">痛点\u003c/span>\u003c/h2>\u003cp>我没配任何东西，它凭什么就跑起来了\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 470\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"左边以前要自己写 web.xml DispatcherServlet 数据源配置，右边现在只有一个 main 方法服务就起来了，中间问谁把这些 bean 装进去的，答案是装配代码不在你的项目里在依赖的 jar 包里\">\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">同一个目标：让一个 Web 服务跑起来\u003c/text>\n\n\u003crect x=\"40\" y=\"74\" width=\"400\" height=\"270\" rx=\"14\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"240\" y=\"110\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">以前：自己搭\u003c/text>\n\u003crect x=\"62\" y=\"132\" width=\"356\" height=\"130\" rx=\"10\" fill=\"#0c447c\"/>\n\u003ctext x=\"80\" y=\"164\" font-size=\"15\" font-family=\"monospace\" fill=\"#e6f1fb\">web.xml\u003c/text>\n\u003ctext x=\"80\" y=\"194\" font-size=\"15\" font-family=\"monospace\" fill=\"#e6f1fb\">DispatcherServlet\u003c/text>\n\u003ctext x=\"80\" y=\"224\" font-size=\"15\" font-family=\"monospace\" fill=\"#e6f1fb\">数据源配置\u003c/text>\n\u003ctext x=\"240\" y=\"296\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0c447c\" text-anchor=\"middle\">每样都得自己写\u003c/text>\n\u003ctext x=\"240\" y=\"322\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">少配一个就报错\u003c/text>\n\n\u003crect x=\"560\" y=\"74\" width=\"400\" height=\"270\" rx=\"14\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"760\" y=\"110\" font-size=\"14\" font-weight=\"600\" fill=\"#1d9e75\" text-anchor=\"middle\">现在：一个空类\u003c/text>\n\u003crect x=\"582\" y=\"132\" width=\"356\" height=\"130\" rx=\"10\" fill=\"#085041\"/>\n\u003ctext x=\"600\" y=\"164\" font-size=\"15\" font-family=\"monospace\" fill=\"#e1f5ee\">@SpringBootApplication\u003c/text>\n\u003ctext x=\"600\" y=\"194\" font-size=\"15\" font-family=\"monospace\" fill=\"#e1f5ee\">public class MyApplication {\u003c/text>\n\u003ctext x=\"600\" y=\"224\" font-size=\"15\" font-family=\"monospace\" fill=\"#e1f5ee\">  main() { run(...); } }\u003c/text>\n\u003ctext x=\"760\" y=\"296\" font-size=\"13.5\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">一个空类，服务就起来了\u003c/text>\n\u003ctext x=\"760\" y=\"322\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">8080 端口真的有响应\u003c/text>\n\n\u003ccircle cx=\"500\" cy=\"200\" r=\"34\" fill=\"#fff\" stroke=\"#ba7517\" stroke-width=\"2\"/>\n\u003ctext x=\"500\" y=\"210\" font-size=\"30\" font-weight=\"600\" fill=\"#ba7517\" text-anchor=\"middle\">?\u003c/text>\n\n\u003crect x=\"230\" y=\"378\" width=\"540\" height=\"60\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"404\" font-size=\"15\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">谁把这些 bean 装进去的？\u003c/text>\n\u003ctext x=\"500\" y=\"426\" font-size=\"13\" fill=\"#854f0b\" text-anchor=\"middle\">装配代码不在你的项目里，在依赖的 jar 包里\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>你以为的\"什么都没配\"，其实是\"别人替你配好了\"——配置没消失，只是从你的项目搬到了依赖里。\u003c/div>\n\u003c/section>\n\u003csection class=\"card\" id=\"c2\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">2\u003c/span>官方定义：based on jar dependencies \u003cspan class=\"tag\">定义\u003c/span>\u003c/h2>\u003cp>它读的是 classpath，不是你的想法\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"上面是官方定义根据你加进来的 jar 依赖试着自动配置应用，中间两个判断框 classpath 上有 HSQLDB 吗和自己配了数据源吗，汇到自动配一个内存数据库，右边单独框你配了它就不配了\">\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">官方定义：判断依据是你加进来的 jar 依赖\u003c/text>\n\n\u003crect x=\"40\" y=\"66\" width=\"920\" height=\"64\" rx=\"12\" fill=\"#eeebfb\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"92\" font-size=\"15\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">根据你加进来的 jar 依赖，试着自动配置你的应用\u003c/text>\n\u003ctext x=\"500\" y=\"116\" font-size=\"12.5\" font-family=\"monospace\" fill=\"#6e6e73\" text-anchor=\"middle\">based on the jar dependencies that you have added\u003c/text>\n\n\u003crect x=\"70\" y=\"170\" width=\"380\" height=\"120\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"260\" y=\"204\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">判断一：classpath 上有 HSQLDB 吗？\u003c/text>\n\u003ctext x=\"260\" y=\"238\" font-size=\"13.5\" fill=\"#0c447c\" text-anchor=\"middle\">加了依赖 → 类在 → 满足\u003c/text>\n\u003ctext x=\"260\" y=\"266\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">它看的是类，不是你的意图\u003c/text>\n\n\u003crect x=\"550\" y=\"170\" width=\"380\" height=\"120\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"740\" y=\"204\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">判断二：你自己配了数据源吗？\u003c/text>\n\u003ctext x=\"740\" y=\"238\" font-size=\"13.5\" fill=\"#0c447c\" text-anchor=\"middle\">没配 → 满足条件\u003c/text>\n\u003ctext x=\"740\" y=\"266\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">你配了，它就不配了\u003c/text>\n\n\u003cpath d=\"M260 292 L260 330 L500 330 M740 292 L740 330 L500 330\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\"/>\n\u003cpath d=\"M500 330 L500 352\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar)\"/>\n\u003cdefs>\u003cmarker id=\"ar\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\"/>\u003c/marker>\u003c/defs>\n\n\u003crect x=\"290\" y=\"356\" width=\"420\" height=\"62\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"382\" font-size=\"15\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">两个都满足 → 自动配一个内存数据库\u003c/text>\n\u003ctext x=\"500\" y=\"405\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">这是官方文档举的原例\u003c/text>\n\n\u003crect x=\"290\" y=\"436\" width=\"420\" height=\"48\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"466\" font-size=\"14\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">你配了 → 它就不配了 · 退让是设计的灵魂\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>它读的是 classpath 不是你的想法——所以 starter 依赖加错了，自动配置就会往错误的方向使劲。\u003c/div>\n\u003c/section>\n\u003csection class=\"card\" id=\"c3\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">3\u003c/span>三道条件关 \u003cspan class=\"tag\">题眼\u003c/span>\u003c/h2>\u003cp>清单定候选，条件定生死，你说了算\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 560\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"上层三个蓝框 starter 带进来 jar 依赖指向 SpringBootApplication 打开开关指向 imports 清单，中间三个黄框三道关 ConditionalOnClass ConditionalOnProperty ConditionalOnMissingBean 及其问句，下层两个结果框条件满足装配 Bean 和自己定义了退让\">\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">三道关：从依赖到 bean 的全过程\u003c/text>\n\n\u003crect x=\"40\" y=\"66\" width=\"290\" height=\"76\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"185\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">你加的 starter\u003c/text>\n\u003ctext x=\"185\" y=\"122\" font-size=\"12.5\" fill=\"#0c447c\" text-anchor=\"middle\">带进来一批 jar 依赖\u003c/text>\n\u003cpath d=\"M334 104 L362 104\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar3)\"/>\n\n\u003crect x=\"366\" y=\"66\" width=\"290\" height=\"76\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"511\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">@SpringBootApplication\u003c/text>\n\u003ctext x=\"511\" y=\"122\" font-size=\"12.5\" fill=\"#0c447c\" text-anchor=\"middle\">打开自动配置开关\u003c/text>\n\u003cpath d=\"M660 104 L688 104\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar3)\"/>\n\n\u003crect x=\"692\" y=\"66\" width=\"268\" height=\"76\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"826\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">imports 清单\u003c/text>\n\u003ctext x=\"826\" y=\"122\" font-size=\"12.5\" fill=\"#0c447c\" text-anchor=\"middle\">一行一个配置类名\u003c/text>\n\u003cdefs>\u003cmarker id=\"ar3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\"/>\u003c/marker>\u003c/defs>\n\n\u003cpath d=\"M826 144 L826 168 L170 168 L170 190 M500 168 L500 190 M826 168 L826 190\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.2\"/>\n\n\u003crect x=\"40\" y=\"192\" width=\"290\" height=\"110\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"185\" y=\"224\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">@ConditionalOnClass\u003c/text>\n\u003ctext x=\"185\" y=\"256\" font-size=\"13\" fill=\"#854f0b\" text-anchor=\"middle\">jar 里有这个类吗\u003c/text>\n\u003ctext x=\"185\" y=\"284\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">第一关：环境允不允许\u003c/text>\n\n\u003crect x=\"366\" y=\"192\" width=\"290\" height=\"110\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"511\" y=\"224\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">@ConditionalOnProperty\u003c/text>\n\u003ctext x=\"511\" y=\"256\" font-size=\"13\" fill=\"#854f0b\" text-anchor=\"middle\">配置开关打开了吗\u003c/text>\n\u003ctext x=\"511\" y=\"284\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">第二关：开关关没关\u003c/text>\n\n\u003crect x=\"692\" y=\"192\" width=\"268\" height=\"110\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"826\" y=\"224\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">@ConditionalOnMissingBean\u003c/text>\n\u003ctext x=\"826\" y=\"256\" font-size=\"13\" fill=\"#854f0b\" text-anchor=\"middle\">你自己定义了吗\u003c/text>\n\u003ctext x=\"826\" y=\"284\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">第三关：你还需不需要我\u003c/text>\n\n\u003cpath d=\"M170 304 L170 336 L340 336 M500 304 L500 336 L660 336 M826 304 L826 336 L660 336\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.2\"/>\n\n\u003crect x=\"150\" y=\"348\" width=\"380\" height=\"82\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"340\" y=\"380\" font-size=\"15\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">条件满足 → 装配 Bean\u003c/text>\n\u003ctext x=\"340\" y=\"408\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">默认配置生效\u003c/text>\n\n\u003crect x=\"640\" y=\"348\" width=\"320\" height=\"82\" rx=\"12\" fill=\"#f1efe8\" stroke=\"#6e6e73\" stroke-width=\"1.5\"/>\n\u003ctext x=\"800\" y=\"380\" font-size=\"15\" font-weight=\"600\" fill=\"#1d1d1f\" text-anchor=\"middle\">自己定义了 → 退让\u003c/text>\n\u003ctext x=\"800\" y=\"408\" font-size=\"12.5\" fill=\"#6e6e73\" text-anchor=\"middle\">官方叫 non-invasive\u003c/text>\n\n\u003crect x=\"40\" y=\"462\" width=\"920\" height=\"72\" rx=\"12\" fill=\"#eeebfb\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"490\" font-size=\"14.5\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">清单负责有哪些候选，条件注解负责该不该上，第三关负责你没上我才上\u003c/text>\n\u003ctext x=\"500\" y=\"516\" font-size=\"12.5\" fill=\"#5856d6\" text-anchor=\"middle\">第三关是专门给你留的后门，最终决定权在你\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>前两关问\"环境允不允许\"，第三关问\"你还需不需要我\"——把最终决定权留给你，是刻意的设计。\u003c/div>\n\u003c/section>\n\u003csection class=\"card\" id=\"c4\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">4\u003c/span>一条真链路：starter-web \u003cspan class=\"tag\">走通\u003c/span>\u003c/h2>\u003cp>三道关怎么依次落地\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"从 spring-boot-starter-web 带进来 Spring MVC 和嵌入式 Tomcat jar，到清单关读到 WebMvcAutoConfiguration，到条件关类在开关没关，到退让关容器里还没有 DispatcherServlet，终点装配 bean 8080 起来了，下方反向虚线你自己定义了 DispatcherServlet 则条件不满足自动配置退让\">\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">三道关依次落地：Web 场景\u003c/text>\n\n\u003crect x=\"40\" y=\"70\" width=\"230\" height=\"96\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"155\" y=\"102\" font-size=\"13.5\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">spring-boot-starter-web\u003c/text>\n\u003ctext x=\"155\" y=\"132\" font-size=\"12.5\" fill=\"#0c447c\" text-anchor=\"middle\">带进来 Spring MVC +\u003c/text>\n\u003ctext x=\"155\" y=\"152\" font-size=\"12.5\" fill=\"#0c447c\" text-anchor=\"middle\">嵌入式 Tomcat 的 jar\u003c/text>\n\u003cpath d=\"M274 118 L300 118\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar4)\"/>\n\n\u003crect x=\"304\" y=\"70\" width=\"210\" height=\"96\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"409\" y=\"102\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">清单关\u003c/text>\n\u003ctext x=\"409\" y=\"132\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">照名单读到\u003c/text>\n\u003ctext x=\"409\" y=\"152\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">WebMvcAutoConfiguration\u003c/text>\n\u003cpath d=\"M518 118 L542 118\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar4)\"/>\n\n\u003crect x=\"546\" y=\"70\" width=\"200\" height=\"96\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"646\" y=\"102\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">条件关\u003c/text>\n\u003ctext x=\"646\" y=\"132\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">类在 + 开关没关\u003c/text>\n\u003ctext x=\"646\" y=\"152\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">前两关都满足\u003c/text>\n\u003cpath d=\"M750 118 L774 118\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar4)\"/>\n\n\u003crect x=\"778\" y=\"70\" width=\"182\" height=\"96\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"869\" y=\"102\" font-size=\"13.5\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">退让关\u003c/text>\n\u003ctext x=\"869\" y=\"132\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">容器里还没有\u003c/text>\n\u003ctext x=\"869\" y=\"152\" font-size=\"12.5\" fill=\"#854f0b\" text-anchor=\"middle\">DispatcherServlet\u003c/text>\n\u003cdefs>\u003cmarker id=\"ar4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\"/>\u003c/marker>\u003c/defs>\n\n\u003cpath d=\"M869 168 L869 208\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar4)\"/>\n\u003crect x=\"690\" y=\"212\" width=\"270\" height=\"70\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"825\" y=\"242\" font-size=\"14.5\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">装配 DispatcherServlet 等 bean\u003c/text>\n\u003ctext x=\"825\" y=\"266\" font-size=\"13\" fill=\"#0f6e56\" text-anchor=\"middle\">→ 8080 起来了\u003c/text>\n\n\u003crect x=\"40\" y=\"322\" width=\"920\" height=\"150\" rx=\"12\" fill=\"#f1efe8\" stroke=\"#6e6e73\" stroke-width=\"1.5\"/>\n\u003ctext x=\"60\" y=\"352\" font-size=\"14\" font-weight=\"600\" fill=\"#1d1d1f\">如果反过来：你自己动手会怎样\u003c/text>\n\u003crect x=\"70\" y=\"370\" width=\"360\" height=\"80\" rx=\"10\" fill=\"#fff\" stroke=\"#c82708\" stroke-width=\"1.5\"/>\n\u003ctext x=\"250\" y=\"400\" font-size=\"13.5\" font-weight=\"600\" fill=\"#a32d2d\" text-anchor=\"middle\">你自己定义了 DispatcherServlet\u003c/text>\n\u003ctext x=\"250\" y=\"428\" font-size=\"12.5\" fill=\"#a32d2d\" text-anchor=\"middle\">往容器里放一个你自己的 bean\u003c/text>\n\u003cpath d=\"M436 410 L540 410\" fill=\"none\" stroke=\"#c82708\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\" marker-end=\"url(#arr4)\"/>\n\u003cdefs>\u003cmarker id=\"arr4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#c82708\" stroke-width=\"1.5\"/>\u003c/marker>\u003c/defs>\n\u003crect x=\"546\" y=\"370\" width=\"380\" height=\"80\" rx=\"10\" fill=\"#fff\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"736\" y=\"400\" font-size=\"13.5\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">条件不满足 → 自动配置退让\u003c/text>\n\u003ctext x=\"736\" y=\"428\" font-size=\"12.5\" fill=\"#0f6e56\" text-anchor=\"middle\">你写的生效，它写的不生效\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>starter 管\"带进来哪些 jar\"，自动配置管\"jar 来了之后配哪些 bean\"——一个管依赖一个管装配，是分工不是同义词。\u003c/div>\n\u003c/section>\n\u003csection class=\"card\" id=\"c5\">\n\u003cdiv class=\"card-head\">\u003ch2>\u003cspan class=\"num\">5\u003c/span>排查与收口 \u003cspan class=\"tag\">落地\u003c/span>\u003c/h2>\u003cp>把机制变成可排查的工具\u003c/p>\u003c/div>\n\u003csvg viewBox=\"0 0 1000 500\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"上半收口链 jar 依赖到 imports 清单到三道条件关到装配 bean，标注清单定候选条件定生死你说了算，下半三张排查卡 debug 打印条件评估报告 exclude 按类排除 spring.autoconfigure.exclude 用配置项排除\">\n\u003ctext x=\"24\" y=\"36\" font-size=\"19\" font-weight=\"600\" fill=\"#1d1d1f\">收口与两件排查工具\u003c/text>\n\n\u003crect x=\"40\" y=\"66\" width=\"180\" height=\"70\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"130\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">jar 依赖\u003c/text>\n\u003ctext x=\"130\" y=\"120\" font-size=\"12\" fill=\"#0c447c\" text-anchor=\"middle\">加进来什么\u003c/text>\n\u003cpath d=\"M224 101 L246 101\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar5)\"/>\n\u003crect x=\"250\" y=\"66\" width=\"180\" height=\"70\" rx=\"12\" fill=\"#e6f1fb\" stroke=\"#185fa5\" stroke-width=\"1.5\"/>\n\u003ctext x=\"340\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#185fa5\" text-anchor=\"middle\">imports 清单\u003c/text>\n\u003ctext x=\"340\" y=\"120\" font-size=\"12\" fill=\"#0c447c\" text-anchor=\"middle\">登记候选\u003c/text>\n\u003cpath d=\"M434 101 L456 101\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar5)\"/>\n\u003crect x=\"460\" y=\"66\" width=\"180\" height=\"70\" rx=\"12\" fill=\"#faeeda\" stroke=\"#ba7517\" stroke-width=\"1.5\"/>\n\u003ctext x=\"550\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#854f0b\" text-anchor=\"middle\">三道条件关\u003c/text>\n\u003ctext x=\"550\" y=\"120\" font-size=\"12\" fill=\"#854f0b\" text-anchor=\"middle\">定生死\u003c/text>\n\u003cpath d=\"M644 101 L666 101\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\" marker-end=\"url(#ar5)\"/>\n\u003crect x=\"670\" y=\"66\" width=\"180\" height=\"70\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"760\" y=\"96\" font-size=\"14\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">装配 bean\u003c/text>\n\u003ctext x=\"760\" y=\"120\" font-size=\"12\" fill=\"#0f6e56\" text-anchor=\"middle\">默认生效\u003c/text>\n\u003cdefs>\u003cmarker id=\"ar5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\u003cpath d=\"M2 1L8 5L2 9\" fill=\"none\" stroke=\"#888780\" stroke-width=\"1.5\"/>\u003c/marker>\u003c/defs>\n\n\u003ctext x=\"500\" y=\"166\" font-size=\"14.5\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">清单定候选，条件定生死，你说了算\u003c/text>\n\n\u003crect x=\"40\" y=\"200\" width=\"290\" height=\"200\" rx=\"12\" fill=\"#eeebfb\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"185\" y=\"244\" font-size=\"16\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">--debug\u003c/text>\n\u003cline x1=\"70\" y1=\"264\" x2=\"300\" y2=\"264\" stroke=\"#d3d1c7\" stroke-width=\"1\"/>\n\u003ctext x=\"185\" y=\"300\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">打印条件评估报告，\u003c/text>\n\u003ctext x=\"185\" y=\"326\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">看谁生效、卡在哪\u003c/text>\n\u003ctext x=\"185\" y=\"366\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">黑箱打开的钥匙\u003c/text>\n\n\u003crect x=\"355\" y=\"200\" width=\"290\" height=\"200\" rx=\"12\" fill=\"#eeebfb\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"244\" font-size=\"16\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">exclude\u003c/text>\n\u003cline x1=\"385\" y1=\"264\" x2=\"615\" y2=\"264\" stroke=\"#d3d1c7\" stroke-width=\"1\"/>\n\u003ctext x=\"500\" y=\"300\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">不想要哪个配置，\u003c/text>\n\u003ctext x=\"500\" y=\"326\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">就按类排除\u003c/text>\n\u003ctext x=\"500\" y=\"366\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">excludeName 写全限定名\u003c/text>\n\n\u003crect x=\"670\" y=\"200\" width=\"290\" height=\"200\" rx=\"12\" fill=\"#eeebfb\" stroke=\"#5856d6\" stroke-width=\"1.5\"/>\n\u003ctext x=\"815\" y=\"244\" font-size=\"15\" font-family=\"monospace\" font-weight=\"600\" fill=\"#3b2f8a\" text-anchor=\"middle\">spring.autoconfigure.exclude\u003c/text>\n\u003cline x1=\"700\" y1=\"264\" x2=\"930\" y2=\"264\" stroke=\"#d3d1c7\" stroke-width=\"1\"/>\n\u003ctext x=\"815\" y=\"300\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">用配置项排除，\u003c/text>\n\u003ctext x=\"815\" y=\"326\" font-size=\"13\" fill=\"#3b2f8a\" text-anchor=\"middle\">不动代码\u003c/text>\n\u003ctext x=\"815\" y=\"366\" font-size=\"12\" fill=\"#6e6e73\" text-anchor=\"middle\">类名是唯一公开 API\u003c/text>\n\n\u003crect x=\"40\" y=\"428\" width=\"920\" height=\"52\" rx=\"12\" fill=\"#e1f5ee\" stroke=\"#1d9e75\" stroke-width=\"1.5\"/>\n\u003ctext x=\"500\" y=\"460\" font-size=\"14.5\" font-weight=\"600\" fill=\"#085041\" text-anchor=\"middle\">不是魔法般地什么都没配，是别人写好答案放进 jar，你加依赖就是选答案，想改随时能覆盖\u003c/text>\n\u003c/svg>\n\u003cdiv class=\"foot\">\u003cb>怎么看：\u003c/b>会排查比会配置更重要——出问题时最怕\"不知道它偷偷做了什么\"，--debug 那份报告就是钥匙。\u003c/div>\n\u003c/section>\n\u003cscript>\n(function(){\n  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));\n  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;\n  svgs.forEach(function(svg){\n    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;\n    var vp=document.createElement('div');vp.className='pz-viewport';\n    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);\n    var bar=document.createElement('div');bar.className='pz-toolbar';\n    var bOut=document.createElement('button');bOut.textContent='\\u2212';bOut.title='\\u7f29\\u5c0f';\n    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\\u653e\\u5927';\n    var bReset=document.createElement('button');bReset.textContent='\\u21bb';bReset.title='\\u590d\\u4f4d';\n    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);\n    var badge=document.createElement('div');\n    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';\n    badge.textContent='\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n    if(isTouch)vp.appendChild(badge);\n    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;\n    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;\n    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;\n    var tf=String.fromCharCode(109,97,116,114,105,120,40);\n    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}\n    function zoom(f,cx,cy){\n      var r=vp.getBoundingClientRect();\n      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}\n      var px=cx-r.left-tx,py=cy-r.top-ty;\n      var n=Math.min(4,Math.max(0.5,scale*f));\n      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();\n    }\n    function ids(){return Object.keys(pointers);}\n    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}\n    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}\n    function setUnlocked(v){\n      dragUnlocked=!!v;\n      svg.style.touchAction=dragUnlocked?'none':'pan-y';\n      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';\n      badge.textContent=dragUnlocked?'\\u5355\\u6307\\u62d6\\u52a8\\u4e2d \\u00b7 \\u53cc\\u51fb\\u9000\\u51fa':'\\u53cc\\u51fb\\u540e\\u53ef\\u5355\\u6307\\u62d6\\u52a8';\n      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}\n    }\n    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});\n    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});\n    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});\n    svg.addEventListener('wheel',function(e){\n      if(!zoomMode)return;\n      e.preventDefault();zoom(e.deltaY\u003c0?1.12:1/1.12,e.clientX,e.clientY);\n    },{passive:false});\n    svg.addEventListener('pointerdown',function(e){\n      if(e.pointerType==='mouse'&&e.button!==0)return;\n      lastType=e.pointerType;\n      if(e.pointerType==='touch')lastTouchT=Date.now();\n      downX=e.clientX;downY=e.clientY;moved=false;\n      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};\n      var n=ids().length;\n      if(n===1){\n        dragging=(e.pointerType!=='touch')||dragUnlocked;\n        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}\n      }else if(n===2){\n        var p=pair();dragging=false;vp.classList.remove('dragging');\n        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};\n      }\n    });\n    svg.addEventListener('pointermove',function(e){\n      if(!pointers[e.pointerId])return;\n      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;\n      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;\n      if(ids().length===2&&pinch){\n        var p=pair(),d=dist2(p[0],p[1]);\n        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;\n        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);\n        tx+=mx-pinch.x;ty+=my-pinch.y;apply();\n        pinch={d:d,x:mx,y:my};\n      }else if(ids().length===1&&dragging){\n        tx+=e.clientX-lastX;ty+=e.clientY-lastY;\n        lastX=e.clientX;lastY=e.clientY;apply();\n      }\n    });\n    function end(e){\n      if(!pointers[e.pointerId])return;\n      var wasTouch=pointers[e.pointerId].t==='touch';\n      delete pointers[e.pointerId];\n      try{svg.releasePointerCapture(e.pointerId);}catch(x){}\n      var k=ids();\n      if(k.length\u003c2)pinch=null;\n      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){\n        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');\n      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}\n      if(wasTouch&&k.length===0&&!moved){\n        var now=Date.now();\n        if(lastTapT&&now-lastTapT\u003c350&&Math.abs(e.clientX-lastTapX)\u003c30&&Math.abs(e.clientY-lastTapY)\u003c30){\n          setUnlocked(!dragUnlocked);lastTapT=0;\n        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}\n      }\n      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT\u003c400){zoomMode=false;vp.classList.remove('zooming');}\n    }\n    svg.addEventListener('pointerup',end);\n    svg.addEventListener('pointercancel',end);\n    svg.addEventListener('dblclick',function(e){\n      if(isTouch)return;\n      zoomMode=!zoomMode;\n      vp.classList.toggle('zooming',zoomMode);\n      if(!zoomMode){scale=1;tx=0;ty=0;apply();}\n    });\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
+<script type="application/json" id="fig-list">[{"n":1,"title":"一个空类，服务就起来了"},{"n":2,"title":"官方定义：based on jar dependencies"},{"n":3,"title":"三道条件关"},{"n":4,"title":"一条真链路：starter-web"},{"n":5,"title":"排查与收口"}]</script>
+
+<script>
+(function(){
+  var fab = document.getElementById('toc-fab');
+  var sheet = document.getElementById('toc-sheet');
+
+  function openSheet(){
+    if (!sheet) return;
+    sheet.classList.add('on');
+    fab.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet(){
+    if (!sheet || !sheet.classList.contains('on')) return;
+    sheet.classList.remove('on');
+    fab.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+  }
+
+  if (fab && sheet) {
+    fab.addEventListener('click', openSheet);
+    sheet.addEventListener('click', function(e){
+      if (e.target.closest('[data-toc-close]') || e.target.closest('a')) closeSheet();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeSheet();
+    });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (!links.length) return;
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(e){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      e.preventDefault();
+      closeSheet();
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      if (history.replaceState) history.replaceState(null, '', a.getAttribute('href'));
+    });
+  });
+  function update(){
+    var y = window.scrollY + 90, idx = 0;
+    for (var i=0;i<targets.length;i++){ if (targets[i] && targets[i].getBoundingClientRect().top + window.scrollY <= y) idx = i; }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+<script>
+(function(){
+  function fallbackCopy(text, done){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-2000px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    }else{ fallbackCopy(text, done); }
+  }
+  [].forEach.call(document.querySelectorAll('.code-block'), function(block){
+    var pre=block.querySelector('pre');
+    var toggle=block.querySelector('.code-toggle');
+    var copy=block.querySelector('.code-copy');
+    var label=block.getAttribute('data-expand-label')||'展开全部';
+    // 行数够长但实际没超高，就不必折叠，免得短代码也顶着「展开」
+    if(block.classList.contains('is-collapsed') && pre && pre.scrollHeight<=340){
+      block.classList.remove('is-collapsed');
+      if(toggle){ toggle.parentNode.removeChild(toggle); toggle=null; }
+    }
+    if(toggle){
+      toggle.addEventListener('click', function(){
+        var collapsed=block.classList.toggle('is-collapsed');
+        toggle.textContent = collapsed ? label : '收起';
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    }
+    if(copy){
+      copy.addEventListener('click', function(){
+        var code=block.querySelector('code');
+        copyText(code ? code.textContent : '', function(){
+          copy.textContent='已复制';
+          copy.classList.add('done');
+          setTimeout(function(){ copy.textContent='复制'; copy.classList.remove('done'); }, 1600);
+        });
+      });
+    }
+  });
+})();
+</script>
+<div class="modal-overlay" id="imgModal" role="dialog" aria-modal="true" aria-label="嵌入内容预览">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">嵌入内容</span>
+      <button type="button" class="modal-btn modal-landscape" data-modal-landscape>横屏查看</button>
+      <button type="button" class="modal-btn" data-modal-newtab>新标签页打开</button>
+      <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body"><iframe title="嵌入内容预览" sandbox="allow-scripts" loading="lazy"></iframe></div>
+    <div class="fig-nav" aria-label="图解切换">
+      <button type="button" class="fig-nav-arrow" data-fig-prev aria-label="上一张">‹</button>
+      <span class="fig-nav-pos"></span>
+      <span class="fig-nav-dots"></span>
+      <button type="button" class="fig-nav-arrow" data-fig-next aria-label="下一张">›</button>
+    </div>
+  </div>
+  <div class="land-tools">
+    <button type="button" data-modal-landscape>退出横屏</button>
+    <button type="button" data-modal-close aria-label="关闭">×</button>
+  </div>
+  <div class="rotate-hint" data-rotate-hint aria-hidden="true">
+    <div class="rh-icon">▭↻</div>
+    <div class="rh-title">请旋转手机至横屏</div>
+    <div class="rh-sub">图会自动铺满屏幕，看得更清楚</div>
+  </div>
+</div>
+<script>
+
+(function(){
+  var overlay = document.getElementById('imgModal');
+  if (!overlay) return;
+  var frame = overlay.querySelector('.modal-body iframe');
+  var modal = overlay.querySelector('.modal');
+  var titleEl = overlay.querySelector('.modal-title');
+  var landBtn = overlay.querySelector('.modal-head [data-modal-landscape]');
+  var hint = overlay.querySelector('[data-rotate-hint]');
+  var nav = overlay.querySelector('.fig-nav');
+  var navPos = overlay.querySelector('.fig-nav-pos');
+  var navDots = overlay.querySelector('.fig-nav-dots');
+  var currentUrl = '';
+  var hintTimer = null;
+  var savedScroll = null;
+  var FIGDOC = null, FIGLIST = [], figMode = false, curN = 0, baseTitle = '';
+
+  /* 图解文档和图目录都由构建时随页面带进来；弹窗只加载一次，切图用 postMessage */
+  try {
+    var de = document.getElementById('fig-doc');
+    var le = document.getElementById('fig-list');
+    if (de) FIGDOC = JSON.parse(de.textContent);
+    if (le) FIGLIST = JSON.parse(le.textContent);
+  } catch (err) { FIGDOC = null; FIGLIST = []; }
+  if (FIGDOC && FIGLIST.length) {
+    figMode = true;
+    modal.classList.add('has-figs');
+    FIGLIST.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fig-dot';
+      b.setAttribute('data-fig-goto', String(f.n));
+      b.setAttribute('title', '图 ' + f.n + (f.title ? ' · ' + f.title : ''));
+      b.setAttribute('aria-label', '跳到图 ' + f.n);
+      b.textContent = String(f.n);
+      navDots.appendChild(b);
+    });
+  }
+
+  function docWithNav(){
+    if (!FIGDOC) return null;
+    var boot = '<scr' + 'ipt>(function(){' +
+      'function go(n){var t=document.getElementById("c"+n);if(t)t.scrollIntoView({block:"start"});}' +
+      'window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.fxFig)go(d.fxFig);});' +
+      'window.addEventListener("load",function(){parent.postMessage({fxReady:true},"*");});' +
+      'document.addEventListener("keydown",function(e){' +
+        'if(e.key==="ArrowLeft")parent.postMessage({fxSwipe:"prev"},"*");' +
+        'else if(e.key==="ArrowRight")parent.postMessage({fxSwipe:"next"},"*");' +
+        'else if(e.key==="Escape")parent.postMessage({fxClose:true},"*");});' +
+      'var sx=null,sy=null;' +
+      'document.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;},{passive:true});' +
+      'document.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0];' +
+        'var dx=t.clientX-sx,dy=t.clientY-sy;sx=null;sy=null;' +
+        'if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy))return;' +
+        'parent.postMessage({fxSwipe:dx>0?"prev":"next"},"*");},{passive:true});' +
+      '})();<' + '/' + 'scr' + 'ipt>';
+    var re = new RegExp('<' + '/bo' + 'dy>', 'i');
+    return FIGDOC.replace(re, boot + '<' + '/bo' + 'dy>');
+  }
+
+  function showHint(){
+    if (!hint) return;
+    hint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 4000);
+  }
+  function hideHint(){
+    if (hint) hint.classList.remove('show');
+  }
+  function isFullscreen(){
+    return document.fullscreenElement === overlay || document.webkitFullscreenElement === overlay;
+  }
+  function orient(){
+    return window.screen && (window.screen.orientation || window.screen.mozOrientation);
+  }
+  function enterLandscape(){
+    overlay.classList.add('landscape-mode');
+    if (landBtn) landBtn.textContent = '退出横屏';
+    /* 真全屏：Android Chrome / Edge 支持，iPhone Safari 会静默失败 */
+    var req = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+    if (req) {
+      try { Promise.resolve(req.call(overlay)).catch(function(){}); } catch(e){}
+    }
+    var o = orient(), locked = false;
+    if (o && o.lock) {
+      try {
+        var p = o.lock('landscape');
+        if (p && typeof p.then === 'function') {
+          p.then(function(){ locked = true; hideHint(); }).catch(function(){ showHint(); });
+        } else { locked = true; }
+      } catch(e){}
+    }
+    if (!locked) setTimeout(function(){
+      if (overlay.classList.contains('landscape-mode') && window.innerWidth < window.innerHeight) showHint();
+    }, 350);
+  }
+  function exitLandscape(){
+    if (!overlay.classList.contains('landscape-mode')) return;
+    overlay.classList.remove('landscape-mode');
+    hideHint();
+    if (landBtn) landBtn.textContent = '横屏查看';
+    var o = orient();
+    if (o && o.unlock) { try { o.unlock(); } catch(e){} }
+    if (isFullscreen()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { Promise.resolve(ex.call(document)).catch(function(){}); } catch(e){} }
+    }
+  }
+  window.addEventListener('resize', function(){
+    if (overlay.classList.contains('landscape-mode') && window.innerWidth > window.innerHeight) hideHint();
+  });
+
+  function idxOf(n){
+    for (var i = 0; i < FIGLIST.length; i++) if (FIGLIST[i].n === n) return i;
+    return 0;
+  }
+  function markDots(){
+    Array.prototype.forEach.call(nav.querySelectorAll('.fig-dot'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-fig-goto') === curN);
+    });
+  }
+  function goFig(n){
+    if (!figMode || !FIGLIST.length) return;
+    curN = FIGLIST[idxOf(+n)].n;
+    var f = FIGLIST[idxOf(curN)];
+    titleEl.textContent = baseTitle + ' · 图 ' + curN + (f.title ? ' ' + f.title : '');
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    try { frame.contentWindow.postMessage({ fxFig: curN }, '*'); } catch (e) {}
+  }
+  function step(dir){
+    if (!figMode || !FIGLIST.length) return;
+    var i = idxOf(curN);
+    i = (i + dir + FIGLIST.length) % FIGLIST.length; // 循环：图 5 的下一张是图 1
+    goFig(FIGLIST[i].n);
+  }
+  window.addEventListener('message', function (e) {
+    /* srcdoc + sandbox 下 e.source 与 frame.contentWindow 未必是同一个 WindowProxy，只按消息体识别 */
+    if (!figMode) return;
+    var d = e.data;
+    if (!d) return;
+    if (d.fxReady) goFig(curN);
+    else if (d.fxSwipe === 'prev') step(-1);
+    else if (d.fxSwipe === 'next') step(1);
+    else if (d.fxClose) close();
+  });
+
+  function setOpen(){
+    savedScroll = [window.scrollX || 0, window.scrollY || 0];
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openFig(n, title){
+    baseTitle = String(title || '').split(' · 图 ')[0];
+    curN = FIGLIST[idxOf(+n)].n;
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = '';
+    frame.removeAttribute('srcdoc');
+    frame.srcdoc = docWithNav();
+    navPos.textContent = '图 ' + curN + ' / ' + FIGLIST.length;
+    markDots();
+    setOpen();
+  }
+  function open(src, doc, title){
+    titleEl.textContent = title || '嵌入内容';
+    currentUrl = src || '';
+    frame.removeAttribute('srcdoc');
+    if (doc !== null && doc !== undefined && doc !== '') frame.srcdoc = doc;
+    else frame.src = src || 'about:blank';
+    setOpen();
+  }
+  function close(){
+    exitLandscape();
+    overlay.classList.remove('open');
+    frame.removeAttribute('srcdoc');
+    frame.src = 'about:blank';
+    currentUrl = '';
+    document.body.style.overflow = '';
+    /* 关掉后回到打开前的位置，不跟着弹窗里的切图跑 */
+    if (savedScroll) {
+      try { window.scrollTo(savedScroll[0], savedScroll[1]); } catch (e) {}
+      savedScroll = null;
+    }
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.embed-open');
+    if (btn){
+      e.preventDefault();
+      var figN = btn.getAttribute('data-modal-fig');
+      if (figN && figMode) { openFig(+figN, btn.getAttribute('data-modal-title')); return; }
+      var fig = btn.closest('.embed-figure');
+      var srcFrame = fig ? fig.querySelector('iframe') : null;
+      if (btn.hasAttribute('data-modal-idx') && srcFrame && srcFrame.hasAttribute('srcdoc')){
+        open('', srcFrame.getAttribute('srcdoc'), btn.getAttribute('data-modal-title'));
+      } else {
+        open(btn.getAttribute('data-modal-src'), null, btn.getAttribute('data-modal-title'));
+      }
+      return;
+    }
+    if (e.target.closest('[data-fig-prev]')) { e.preventDefault(); step(-1); return; }
+    if (e.target.closest('[data-fig-next]')) { e.preventDefault(); step(1); return; }
+    var dot = e.target.closest('[data-fig-goto]');
+    if (dot) { e.preventDefault(); goFig(+dot.getAttribute('data-fig-goto')); return; }
+    if (e.target.closest('[data-modal-landscape]')){
+      e.preventDefault();
+      if (overlay.classList.contains('landscape-mode')) exitLandscape(); else enterLandscape();
+      return;
+    }
+    if (e.target.closest('[data-modal-newtab]')){
+      if (frame.hasAttribute('srcdoc')){
+        var blob = new Blob([frame.getAttribute('srcdoc')], {type:'text/html'});
+        window.open(URL.createObjectURL(blob), '_blank');
+      } else if (currentUrl){ window.open(currentUrl, '_blank'); }
+      return;
+    }
+    if (e.target.closest('[data-modal-close]') || e.target === overlay) close();
+  });
+  document.addEventListener('click', function(e){
+    var fb = e.target.closest('.fig-fold');
+    if (!fb) return;
+    var card = fb.closest('.fig-inline');
+    var folded = card.classList.toggle('folded');
+    fb.textContent = folded ? '展开' : '收起';
+    fb.setAttribute('aria-expanded', String(!folded));
+  });
+  document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
+    if (e.key === 'Escape') { if (overlay.classList.contains('landscape-mode')) exitLandscape(); else close(); }
+  });
+})();
+</script>
+
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="切换显示模式" aria-haspopup="true" aria-expanded="false" title="显示模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></button>
+<div class="theme-menu" id="themeMenu" role="menu" aria-label="显示模式">
+  <button type="button" data-mode="normal" role="menuitemradio" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><span>默认</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="eye" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg><span>护眼</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="parchment" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 0-2 2v10"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>羊皮纸</span><i class="tick">✓</i></button>
+  <button type="button" data-mode="dark" role="menuitemradio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg><span>深色</span><i class="tick">✓</i></button>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('themeToggle'), menu=document.getElementById('themeMenu');
+  if(!btn||!menu) return;
+  var root=document.documentElement;
+  function current(){ return root.getAttribute('data-mode')||'normal'; }
+  function sync(){
+    var m=current();
+    [].forEach.call(menu.querySelectorAll('button[data-mode]'), function(b){
+      var on=b.getAttribute('data-mode')===m;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-checked',on?'true':'false');
+    });
+    var names={normal:'默认',eye:'护眼',parchment:'羊皮纸',dark:'深色'};
+    btn.setAttribute('title','显示模式：'+(names[m]||'默认'));
+  }
+  function setMode(m){
+    if(m==='normal') root.removeAttribute('data-mode'); else root.setAttribute('data-mode',m);
+    try{ localStorage.setItem('blog-theme-mode',m); localStorage.removeItem('blog-eye-care'); }catch(e){}
+    sync();
+  }
+  function close(){ menu.classList.remove('on'); btn.setAttribute('aria-expanded','false'); }
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=!menu.classList.contains('on');
+    menu.classList.toggle('on',open);
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  menu.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-mode]'); if(!b) return;
+    setMode(b.getAttribute('data-mode')); close();
+  });
+  document.addEventListener('click',function(e){ if(!menu.contains(e.target)&&e.target!==btn) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  sync();
+})();
+</script>
+</body>
+</html>

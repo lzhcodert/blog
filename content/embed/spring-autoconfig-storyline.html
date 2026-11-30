@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好Spring Boot自动配置 · 五张图走完一个main方法到三道条件关</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#123a4d,#185fa5 55%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(18,58,77,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--purple);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e6f1fb;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#185fa5;box-shadow:0 0 0 2px rgba(24,95,165,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起</h1>
+  <p>五张图走完：一个空类 → 官方定义 → 三道条件关 → 一条真链路 → debug与退让。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 一个空类服务就起来了</a><a href="#c2">图2 官方定义</a><a href="#c3">图3 三道条件关</a><a href="#c4">图4 一条真链路</a><a href="#c5">图5 排查与收口</a></div>
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>一个空类，服务就起来了 <span class="tag">痛点</span></h2><p>我没配任何东西，它凭什么就跑起来了</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边以前要自己写 web.xml DispatcherServlet 数据源配置，右边现在只有一个 main 方法服务就起来了，中间问谁把这些 bean 装进去的，答案是装配代码不在你的项目里在依赖的 jar 包里">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一个目标：让一个 Web 服务跑起来</text>
+
+<rect x="40" y="74" width="400" height="270" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="240" y="110" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">以前：自己搭</text>
+<rect x="62" y="132" width="356" height="130" rx="10" fill="#0c447c"/>
+<text x="80" y="164" font-size="15" font-family="monospace" fill="#e6f1fb">web.xml</text>
+<text x="80" y="194" font-size="15" font-family="monospace" fill="#e6f1fb">DispatcherServlet</text>
+<text x="80" y="224" font-size="15" font-family="monospace" fill="#e6f1fb">数据源配置</text>
+<text x="240" y="296" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">每样都得自己写</text>
+<text x="240" y="322" font-size="12" fill="#6e6e73" text-anchor="middle">少配一个就报错</text>
+
+<rect x="560" y="74" width="400" height="270" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="760" y="110" font-size="14" font-weight="600" fill="#1d9e75" text-anchor="middle">现在：一个空类</text>
+<rect x="582" y="132" width="356" height="130" rx="10" fill="#085041"/>
+<text x="600" y="164" font-size="15" font-family="monospace" fill="#e1f5ee">@SpringBootApplication</text>
+<text x="600" y="194" font-size="15" font-family="monospace" fill="#e1f5ee">public class MyApplication {</text>
+<text x="600" y="224" font-size="15" font-family="monospace" fill="#e1f5ee">  main() { run(...); } }</text>
+<text x="760" y="296" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">一个空类，服务就起来了</text>
+<text x="760" y="322" font-size="12" fill="#6e6e73" text-anchor="middle">8080 端口真的有响应</text>
+
+<circle cx="500" cy="200" r="34" fill="#fff" stroke="#ba7517" stroke-width="2"/>
+<text x="500" y="210" font-size="30" font-weight="600" fill="#ba7517" text-anchor="middle">?</text>
+
+<rect x="230" y="378" width="540" height="60" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="500" y="404" font-size="15" font-weight="600" fill="#854f0b" text-anchor="middle">谁把这些 bean 装进去的？</text>
+<text x="500" y="426" font-size="13" fill="#854f0b" text-anchor="middle">装配代码不在你的项目里，在依赖的 jar 包里</text>
+</svg>
+<div class="foot"><b>怎么看：</b>你以为的"什么都没配"，其实是"别人替你配好了"——配置没消失，只是从你的项目搬到了依赖里。</div>
+</section>
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>官方定义：based on jar dependencies <span class="tag">定义</span></h2><p>它读的是 classpath，不是你的想法</p></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上面是官方定义根据你加进来的 jar 依赖试着自动配置应用，中间两个判断框 classpath 上有 HSQLDB 吗和自己配了数据源吗，汇到自动配一个内存数据库，右边单独框你配了它就不配了">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">官方定义：判断依据是你加进来的 jar 依赖</text>
+
+<rect x="40" y="66" width="920" height="64" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="92" font-size="15" font-weight="600" fill="#3b2f8a" text-anchor="middle">根据你加进来的 jar 依赖，试着自动配置你的应用</text>
+<text x="500" y="116" font-size="12.5" font-family="monospace" fill="#6e6e73" text-anchor="middle">based on the jar dependencies that you have added</text>
+
+<rect x="70" y="170" width="380" height="120" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="260" y="204" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">判断一：classpath 上有 HSQLDB 吗？</text>
+<text x="260" y="238" font-size="13.5" fill="#0c447c" text-anchor="middle">加了依赖 → 类在 → 满足</text>
+<text x="260" y="266" font-size="12" fill="#6e6e73" text-anchor="middle">它看的是类，不是你的意图</text>
+
+<rect x="550" y="170" width="380" height="120" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="740" y="204" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">判断二：你自己配了数据源吗？</text>
+<text x="740" y="238" font-size="13.5" fill="#0c447c" text-anchor="middle">没配 → 满足条件</text>
+<text x="740" y="266" font-size="12" fill="#6e6e73" text-anchor="middle">你配了，它就不配了</text>
+
+<path d="M260 292 L260 330 L500 330 M740 292 L740 330 L500 330" fill="none" stroke="#888780" stroke-width="1.5"/>
+<path d="M500 330 L500 352" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<rect x="290" y="356" width="420" height="62" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="500" y="382" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">两个都满足 → 自动配一个内存数据库</text>
+<text x="500" y="405" font-size="12.5" fill="#0f6e56" text-anchor="middle">这是官方文档举的原例</text>
+
+<rect x="290" y="436" width="420" height="48" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="500" y="466" font-size="14" font-weight="600" fill="#854f0b" text-anchor="middle">你配了 → 它就不配了 · 退让是设计的灵魂</text>
+</svg>
+<div class="foot"><b>怎么看：</b>它读的是 classpath 不是你的想法——所以 starter 依赖加错了，自动配置就会往错误的方向使劲。</div>
+</section>
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>三道条件关 <span class="tag">题眼</span></h2><p>清单定候选，条件定生死，你说了算</p></div>
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上层三个蓝框 starter 带进来 jar 依赖指向 SpringBootApplication 打开开关指向 imports 清单，中间三个黄框三道关 ConditionalOnClass ConditionalOnProperty ConditionalOnMissingBean 及其问句，下层两个结果框条件满足装配 Bean 和自己定义了退让">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">三道关：从依赖到 bean 的全过程</text>
+
+<rect x="40" y="66" width="290" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="185" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">你加的 starter</text>
+<text x="185" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">带进来一批 jar 依赖</text>
+<path d="M334 104 L362 104" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar3)"/>
+
+<rect x="366" y="66" width="290" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="511" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">@SpringBootApplication</text>
+<text x="511" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">打开自动配置开关</text>
+<path d="M660 104 L688 104" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar3)"/>
+
+<rect x="692" y="66" width="268" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="826" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">imports 清单</text>
+<text x="826" y="122" font-size="12.5" fill="#0c447c" text-anchor="middle">一行一个配置类名</text>
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<path d="M826 144 L826 168 L170 168 L170 190 M500 168 L500 190 M826 168 L826 190" fill="none" stroke="#888780" stroke-width="1.2"/>
+
+<rect x="40" y="192" width="290" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="185" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnClass</text>
+<text x="185" y="256" font-size="13" fill="#854f0b" text-anchor="middle">jar 里有这个类吗</text>
+<text x="185" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第一关：环境允不允许</text>
+
+<rect x="366" y="192" width="290" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="511" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnProperty</text>
+<text x="511" y="256" font-size="13" fill="#854f0b" text-anchor="middle">配置开关打开了吗</text>
+<text x="511" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第二关：开关关没关</text>
+
+<rect x="692" y="192" width="268" height="110" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="826" y="224" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">@ConditionalOnMissingBean</text>
+<text x="826" y="256" font-size="13" fill="#854f0b" text-anchor="middle">你自己定义了吗</text>
+<text x="826" y="284" font-size="12" fill="#6e6e73" text-anchor="middle">第三关：你还需不需要我</text>
+
+<path d="M170 304 L170 336 L340 336 M500 304 L500 336 L660 336 M826 304 L826 336 L660 336" fill="none" stroke="#888780" stroke-width="1.2"/>
+
+<rect x="150" y="348" width="380" height="82" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="340" y="380" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">条件满足 → 装配 Bean</text>
+<text x="340" y="408" font-size="12.5" fill="#0f6e56" text-anchor="middle">默认配置生效</text>
+
+<rect x="640" y="348" width="320" height="82" rx="12" fill="#f1efe8" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="800" y="380" font-size="15" font-weight="600" fill="#1d1d1f" text-anchor="middle">自己定义了 → 退让</text>
+<text x="800" y="408" font-size="12.5" fill="#6e6e73" text-anchor="middle">官方叫 non-invasive</text>
+
+<rect x="40" y="462" width="920" height="72" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="490" font-size="14.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">清单负责有哪些候选，条件注解负责该不该上，第三关负责你没上我才上</text>
+<text x="500" y="516" font-size="12.5" fill="#5856d6" text-anchor="middle">第三关是专门给你留的后门，最终决定权在你</text>
+</svg>
+<div class="foot"><b>怎么看：</b>前两关问"环境允不允许"，第三关问"你还需不需要我"——把最终决定权留给你，是刻意的设计。</div>
+</section>
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>一条真链路：starter-web <span class="tag">走通</span></h2><p>三道关怎么依次落地</p></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 spring-boot-starter-web 带进来 Spring MVC 和嵌入式 Tomcat jar，到清单关读到 WebMvcAutoConfiguration，到条件关类在开关没关，到退让关容器里还没有 DispatcherServlet，终点装配 bean 8080 起来了，下方反向虚线你自己定义了 DispatcherServlet 则条件不满足自动配置退让">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">三道关依次落地：Web 场景</text>
+
+<rect x="40" y="70" width="230" height="96" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="155" y="102" font-size="13.5" font-weight="600" fill="#185fa5" text-anchor="middle">spring-boot-starter-web</text>
+<text x="155" y="132" font-size="12.5" fill="#0c447c" text-anchor="middle">带进来 Spring MVC +</text>
+<text x="155" y="152" font-size="12.5" fill="#0c447c" text-anchor="middle">嵌入式 Tomcat 的 jar</text>
+<path d="M274 118 L300 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar4)"/>
+
+<rect x="304" y="70" width="210" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="409" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">清单关</text>
+<text x="409" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">照名单读到</text>
+<text x="409" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">WebMvcAutoConfiguration</text>
+<path d="M518 118 L542 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar4)"/>
+
+<rect x="546" y="70" width="200" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="646" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">条件关</text>
+<text x="646" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">类在 + 开关没关</text>
+<text x="646" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">前两关都满足</text>
+<path d="M750 118 L774 118" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar4)"/>
+
+<rect x="778" y="70" width="182" height="96" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="869" y="102" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">退让关</text>
+<text x="869" y="132" font-size="12.5" fill="#854f0b" text-anchor="middle">容器里还没有</text>
+<text x="869" y="152" font-size="12.5" fill="#854f0b" text-anchor="middle">DispatcherServlet</text>
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<path d="M869 168 L869 208" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar4)"/>
+<rect x="690" y="212" width="270" height="70" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="825" y="242" font-size="14.5" font-weight="600" fill="#085041" text-anchor="middle">装配 DispatcherServlet 等 bean</text>
+<text x="825" y="266" font-size="13" fill="#0f6e56" text-anchor="middle">→ 8080 起来了</text>
+
+<rect x="40" y="322" width="920" height="150" rx="12" fill="#f1efe8" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="60" y="352" font-size="14" font-weight="600" fill="#1d1d1f">如果反过来：你自己动手会怎样</text>
+<rect x="70" y="370" width="360" height="80" rx="10" fill="#fff" stroke="#c82708" stroke-width="1.5"/>
+<text x="250" y="400" font-size="13.5" font-weight="600" fill="#a32d2d" text-anchor="middle">你自己定义了 DispatcherServlet</text>
+<text x="250" y="428" font-size="12.5" fill="#a32d2d" text-anchor="middle">往容器里放一个你自己的 bean</text>
+<path d="M436 410 L540 410" fill="none" stroke="#c82708" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr4)"/>
+<defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#c82708" stroke-width="1.5"/></marker></defs>
+<rect x="546" y="370" width="380" height="80" rx="10" fill="#fff" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="736" y="400" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">条件不满足 → 自动配置退让</text>
+<text x="736" y="428" font-size="12.5" fill="#0f6e56" text-anchor="middle">你写的生效，它写的不生效</text>
+</svg>
+<div class="foot"><b>怎么看：</b>starter 管"带进来哪些 jar"，自动配置管"jar 来了之后配哪些 bean"——一个管依赖一个管装配，是分工不是同义词。</div>
+</section>
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>排查与收口 <span class="tag">落地</span></h2><p>把机制变成可排查的工具</p></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上半收口链 jar 依赖到 imports 清单到三道条件关到装配 bean，标注清单定候选条件定生死你说了算，下半三张排查卡 debug 打印条件评估报告 exclude 按类排除 spring.autoconfigure.exclude 用配置项排除">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">收口与两件排查工具</text>
+
+<rect x="40" y="66" width="180" height="70" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="130" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">jar 依赖</text>
+<text x="130" y="120" font-size="12" fill="#0c447c" text-anchor="middle">加进来什么</text>
+<path d="M224 101 L246 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar5)"/>
+<rect x="250" y="66" width="180" height="70" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="340" y="96" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">imports 清单</text>
+<text x="340" y="120" font-size="12" fill="#0c447c" text-anchor="middle">登记候选</text>
+<path d="M434 101 L456 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar5)"/>
+<rect x="460" y="66" width="180" height="70" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="550" y="96" font-size="14" font-weight="600" fill="#854f0b" text-anchor="middle">三道条件关</text>
+<text x="550" y="120" font-size="12" fill="#854f0b" text-anchor="middle">定生死</text>
+<path d="M644 101 L666 101" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar5)"/>
+<rect x="670" y="66" width="180" height="70" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="760" y="96" font-size="14" font-weight="600" fill="#085041" text-anchor="middle">装配 bean</text>
+<text x="760" y="120" font-size="12" fill="#0f6e56" text-anchor="middle">默认生效</text>
+<defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5"/></marker></defs>
+
+<text x="500" y="166" font-size="14.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">清单定候选，条件定生死，你说了算</text>
+
+<rect x="40" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="185" y="244" font-size="16" font-weight="600" fill="#3b2f8a" text-anchor="middle">--debug</text>
+<line x1="70" y1="264" x2="300" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="185" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">打印条件评估报告，</text>
+<text x="185" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">看谁生效、卡在哪</text>
+<text x="185" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">黑箱打开的钥匙</text>
+
+<rect x="355" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="500" y="244" font-size="16" font-weight="600" fill="#3b2f8a" text-anchor="middle">exclude</text>
+<line x1="385" y1="264" x2="615" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="500" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">不想要哪个配置，</text>
+<text x="500" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">就按类排除</text>
+<text x="500" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">excludeName 写全限定名</text>
+
+<rect x="670" y="200" width="290" height="200" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="815" y="244" font-size="15" font-family="monospace" font-weight="600" fill="#3b2f8a" text-anchor="middle">spring.autoconfigure.exclude</text>
+<line x1="700" y1="264" x2="930" y2="264" stroke="#d3d1c7" stroke-width="1"/>
+<text x="815" y="300" font-size="13" fill="#3b2f8a" text-anchor="middle">用配置项排除，</text>
+<text x="815" y="326" font-size="13" fill="#3b2f8a" text-anchor="middle">不动代码</text>
+<text x="815" y="366" font-size="12" fill="#6e6e73" text-anchor="middle">类名是唯一公开 API</text>
+
+<rect x="40" y="428" width="920" height="52" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="500" y="460" font-size="14.5" font-weight="600" fill="#085041" text-anchor="middle">不是魔法般地什么都没配，是别人写好答案放进 jar，你加依赖就是选答案，想改随时能覆盖</text>
+</svg>
+<div class="foot"><b>怎么看：</b>会排查比会配置更重要——出问题时最怕"不知道它偷偷做了什么"，--debug 那份报告就是钥匙。</div>
+</section>
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>

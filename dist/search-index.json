@@ -1,5 +1,41 @@
 [
   {
+    "title": "讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起",
+    "date": "2026-11-30",
+    "category": "底层原理",
+    "summary": "不从\"约定优于配置\"这句口号讲起，从一个小白真会纳闷的问题切入——只写了一个带 main 方法的空类，没配 Servlet、没配数据源，服务怎么就起来了？讲清自动配置是基于你加进来的 jar 依赖做的推断、靠一份 imports 清单找到候选配置类、用三个条件注解决定生不生效、以及你一动手它就退让，最后用 --debug 和 exclude 把这套机制变成可排查的工具。",
+    "tags": [
+      "Spring Boot",
+      "自动配置",
+      "auto-configuration",
+      "starter",
+      "jar依赖",
+      "classpath",
+      "@SpringBootApplication",
+      "@EnableAutoConfiguration",
+      "@AutoConfiguration",
+      "条件注解",
+      "@ConditionalOnClass",
+      "@ConditionalOnProperty",
+      "@ConditionalOnMissingBean",
+      "imports清单",
+      "spring.factories",
+      "non-invasive",
+      "退让",
+      "WebMvcAutoConfiguration",
+      "DispatcherServlet",
+      "debug",
+      "conditions report",
+      "exclude"
+    ],
+    "readingMinutes": 31,
+    "url": "posts/2026-11-30-a29249.html",
+    "embeds": [
+      "embed/spring-autoconfig-storyline.html"
+    ],
+    "body": "讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起\n\n第一次用 Spring Boot 的人，多半都愣过一下。\n\n你没写 web.xml，没配 DispatcherServlet，没连数据源，甚至没启动外部的 Tomcat。你只写了一个带 main 方法的空类，点一下运行——控制台刷刷几行日志，一个 Web 服务就这么起来了，浏览器访问 localhost:8080 真的有响应。\n\n这跟学 Spring 时的印象完全对不上。以前要先搭一堆 XML，把每个 bean 亲手装配进去，少配一个就报一堆错。现在什么都没配，它反而自己跑起来了。\n\n它到底怎么知道你要什么？ 这是理解自动配置最好的入口。不是从\"约定优于配置\"这句口号开始，而是从你手上这段代码开始。\n\n 一、先抛一个小白真会问的问题\n\n把那个空类摆出来看：\n\njava\n@SpringBootApplication\npublic class MyApplication {\n    public static void main(String args) {\n        SpringApplication.run(MyApplication.class, args);\n    }\n}\n\n\n就这些。没有一行配置。但服务起来了，还自带了一个 8080 端口的 Web 容器。\n\n问题来了：这些 bean 是谁装配进去的？ 总不能是凭空冒出来的。答案藏在一个你可能没注意的地方——你看不见它们，是因为装配它们的代码不在你的项目里，在依赖的 jar 包里。\n\nSpring Boot 把\"常见场景该配哪些 bean\"这件事，提前写好了，打包进 jar。你加哪个 starter，就把哪一份\"答案\"带进项目。你没感知到它，是因为你没写那部分代码——但它在。\n\n所以整篇文章就挂在一个问题上：一个外部 jar 里的配置，凭什么能作用到我的项目？它又凭什么知道该不该生效？\n\n（见图 1）怎么看这张图：左边一栏是\"以前\"，一张密密麻麻的清单上列着「web.xml」「DispatcherServlet」「数据源配置」，下面标着「每样都得自己写」；右边一栏是\"现在\"，只有一个 main 方法的小框，旁边挂着「一个空类，服务就起来了」。中间一个醒目的问号写着「谁把这些 bean 装进去的？」，底部答案是「装配代码不在你的项目里，在依赖的 jar 包里」。图上看不出的关键一点：你以为的\"什么都没配\"，其实是\"别人替你配好了\"。 配置没有消失，只是从你的项目搬到了依赖里——理解这一点，后面全通。\n\n 二、先看官方怎么定义它\n\nSpring Boot 官方参考文档对自动配置的定义很短，但每个词都有用：\n\n Spring Boot auto-configuration attempts to automatically configure your Spring application based on the jar dependencies that you have added.\n\n翻成大白话：它根据你加进来的 jar 依赖，试着自动配置你的应用。 关键词是 based on the jar dependencies——这句定义强调的是\"配什么\"由你加进来的 jar 决定，判断的起点是你的 classpath 上有什么类；至于具体生不生效，还要看后面的配置项和容器里已有的 bean。\n\n官方紧接着举了个例子，特别好懂：如果 HSQLDB 在你的 classpath 上，而你没有手动配置任何数据库连接 bean，那么 Spring Boot 就自动帮你配一个内存数据库。\n\n这句话把机制说透了。它做了两个判断：第一，jar 里有没有 HSQLDB 这个类；第二，你自己有没有配数据源。两个都满足，它才动手。注意第二个判断——你配了，它就不配了。这个\"退让\"是整套设计的灵魂，后面第三节会专门讲。\n\n那这个\"自动\"要不要主动打开？要。官方文档说，你需要在某个 @Configuration 类上加上 @EnableAutoConfiguration 或者 @SpringBootApplication 来 opt-in（选择启用）。而 @SpringBootApplication 本身就包含了 @EnableAutoConfiguration——所以你写那一个注解，开关就已经打开了。官方还特意提醒：这两个注解只加一个就行，别两个都加。\n\n（见图 2）怎么看这张图：最上面一行是官方那句定义的中文版，写着「根据你加进来的 jar 依赖，试着自动配置你的应用」。中间两条并列的判断框：第一条标着「判断一：classpath 上有 HSQLDB 吗？」；第二条标着「判断二：你自己配了数据源吗？」。两条线汇到下面"
+  },
+  {
     "title": "讲好JVM：从一个你从没 free 过的对象讲起",
     "date": "2026-11-30",
     "category": "底层原理",
