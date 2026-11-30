@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好数据仓库 · 五张图走完从答不上来到切开历史</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#241c4d,#3b2f8a 55%,#5856d6);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(40,30,90,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--purple);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:#5856d6;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--purple);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:#5856d6;background:#eeebfb;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#5856d6;box-shadow:0 0 0 2px rgba(88,86,214,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好数据仓库：从 CRM 里一个答不上来的问题讲起</h1>
+  <p>五张图走完：一道答不上来的题 → 两种库的分工 → ODS/DWD/DWS/ADS 四层链路 → 星型模型与维度拉链 → 回到那道题，也讲清代价。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 答不上来</a><a href="#c2">图2 两种库</a><a href="#c3">图3 四层链路</a><a href="#c4">图4 星型模型</a><a href="#c5">图5 代价</a></div>
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>一道 CRM 答不上来的题 <span class="tag">答不上来</span></h2><p>CRM 里只留现在，当时的值没了</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="销售副总的问题、CRM 三张表与客户行业被覆盖、答不出的问号">
+<defs><marker id="wa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一道 CRM 答不上来的题：这些数明明都在，就是答不出</text>
+
+<text x="40" y="70" font-size="12.5" font-weight="600" fill="#5856d6">销售副总在会上问：</text>
+<rect x="40" y="82" width="405" height="112" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="60" y="122" font-size="16" font-weight="600" fill="#3b2f8a">上季度华东区金融行业客户</text>
+<text x="60" y="154" font-size="16" font-weight="600" fill="#3b2f8a">的续约率为什么掉了</text>
+
+<path d="M452 138 L487 138" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#wa1)"/>
+
+<rect x="495" y="80" width="240" height="232" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.4"/>
+<text x="615" y="108" font-size="13.5" font-weight="600" fill="#444441" text-anchor="middle">CRM 里的三张表</text>
+<rect x="510" y="120" width="210" height="30" rx="7" fill="#fff" stroke="#d3d1c7" stroke-width="1"/>
+<text x="522" y="140" font-size="12.5" fill="#1d1d1f">客户表</text>
+<rect x="510" y="158" width="210" height="30" rx="7" fill="#fff" stroke="#d3d1c7" stroke-width="1"/>
+<text x="522" y="178" font-size="12.5" fill="#1d1d1f">商机表</text>
+<rect x="510" y="196" width="210" height="30" rx="7" fill="#fff" stroke="#d3d1c7" stroke-width="1"/>
+<text x="522" y="216" font-size="12.5" fill="#1d1d1f">合同表</text>
+<rect x="510" y="234" width="210" height="62" rx="8" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="522" y="253" font-size="11.5" fill="#a32d2d">行业：教育（现在）</text>
+<text x="522" y="276" font-size="11.5" fill="#888780" text-decoration="line-through">金融（上季度）</text>
+
+<path d="M742 196 L772 196" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#wa1)"/>
+
+<rect x="780" y="112" width="180" height="168" rx="14" fill="#f2f1fd" stroke="#a9a6ec" stroke-width="1.4"/>
+<circle cx="870" cy="168" r="24" fill="#fff" stroke="#5856d6" stroke-width="1.6"/>
+<text x="870" y="177" font-size="22" font-weight="700" fill="#5856d6" text-anchor="middle">?</text>
+<text x="870" y="216" font-size="12" fill="#4f4cc4" text-anchor="middle">三张表手工拼，</text>
+<text x="870" y="238" font-size="12" fill="#4f4cc4" text-anchor="middle">还没算历史</text>
+
+<line x1="40" y1="420" x2="960" y2="420" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="447" font-size="14" font-weight="600" fill="#a32d2d">CRM 里只留现在，当时的值没了。</text>
+</svg>
+</section>
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>两种库在干嘛 <span class="tag">分工</span></h2><p>一条 对 一批，当前 对 历史</p></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CRM 管当下一条与仓库管历史一批的三点对照">
+<defs>
+<marker id="wb1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一句话切开：CRM 管当下的一条，仓库管历史的一批</text>
+
+<rect x="40" y="70" width="420" height="370" rx="16" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.5"/>
+<text x="250" y="106" font-size="20" font-weight="600" fill="#444441" text-anchor="middle">CRM</text>
+<text x="250" y="134" font-size="13" fill="#5f5e5a" text-anchor="middle">管当下的一条</text>
+<rect x="66" y="158" width="368" height="56" rx="10" fill="#fff" stroke="#e0ded6" stroke-width="1"/>
+<text x="82" y="180" font-size="13" font-weight="600" fill="#1d1d1f">一次改一条</text>
+<text x="82" y="201" font-size="11.5" fill="#6e6e73">写入快、不出错</text>
+<rect x="66" y="226" width="368" height="56" rx="10" fill="#fff" stroke="#e0ded6" stroke-width="1"/>
+<text x="82" y="248" font-size="13" font-weight="600" fill="#1d1d1f">按范式存，防重复</text>
+<text x="82" y="269" font-size="11.5" fill="#6e6e73">客户信息只存一份</text>
+<rect x="66" y="294" width="368" height="56" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="82" y="316" font-size="13" font-weight="600" fill="#a32d2d">只留当前值</text>
+<text x="82" y="337" font-size="11.5" fill="#a32d2d">行业改了就是改了</text>
+
+<path d="M466 250 L534 250" fill="none" stroke="#888780" stroke-width="2" marker-end="url(#wb1)"/>
+<text x="500" y="234" font-size="11" fill="#5f5e5a" text-anchor="middle">同一份数据，两种活法</text>
+
+<rect x="540" y="70" width="420" height="370" rx="16" fill="#eef7f3" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="750" y="106" font-size="20" font-weight="600" fill="#0f6e56" text-anchor="middle">数据仓库</text>
+<text x="750" y="134" font-size="13" fill="#0f6e56" text-anchor="middle">管历史的一批</text>
+<rect x="566" y="158" width="368" height="56" rx="10" fill="#fff" stroke="#9fe1cb" stroke-width="1"/>
+<text x="582" y="180" font-size="13" font-weight="600" fill="#1d1d1f">一次读一大批</text>
+<text x="582" y="201" font-size="11.5" fill="#6e6e73">一次扫几百万行</text>
+<rect x="566" y="226" width="368" height="56" rx="10" fill="#fff" stroke="#9fe1cb" stroke-width="1"/>
+<text x="582" y="248" font-size="13" font-weight="600" fill="#1d1d1f">故意冗余，少 join</text>
+<text x="582" y="269" font-size="11.5" fill="#6e6e73">宽表化，读起来快</text>
+<rect x="566" y="294" width="368" height="56" rx="10" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.3"/>
+<text x="582" y="316" font-size="13" font-weight="600" fill="#0f6e56">留下轨迹</text>
+<text x="582" y="337" font-size="11.5" fill="#0f6e56">什么时候是什么</text>
+
+<line x1="40" y1="462" x2="960" y2="462" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="488" font-size="13" fill="#1d1d1f">仓库不是 CRM 的替代品，是它的另一面：业务照旧在 CRM 里跑，历史的那一面另外存一份。</text>
+</svg>
+</section>
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>四层链路：每层只干一件事 <span class="tag">四层</span></h2><p>原样 → 清洗 → 汇总 → 应用</p></div>
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ODS DWD DWS ADS 四层流水线，每层各干一件事">
+<defs>
+<marker id="wc1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">四层就是四道工序：同一份数据被加工的四个状态</text>
+
+<rect x="40" y="80" width="212" height="300" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.4"/>
+<text x="146" y="120" font-size="22" font-weight="700" fill="#5f5e5a" text-anchor="middle">ODS</text>
+<text x="146" y="148" font-size="13.5" font-weight="600" fill="#444441" text-anchor="middle">贴源层</text>
+<line x1="60" y1="164" x2="232" y2="164" stroke="#e0ded6" stroke-width="1"/>
+<text x="146" y="198" font-size="14" font-weight="600" fill="#1d1d1f" text-anchor="middle">原样搬进来</text>
+<text x="146" y="238" font-size="11.5" fill="#6e6e73" text-anchor="middle">CRM 三张表，一张不少</text>
+<text x="146" y="258" font-size="11.5" fill="#6e6e73" text-anchor="middle">不清洗、不修改</text>
+
+<rect x="280" y="80" width="212" height="300" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.4"/>
+<text x="386" y="120" font-size="22" font-weight="700" fill="#5856d6" text-anchor="middle">DWD</text>
+<text x="386" y="148" font-size="13.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">明细层</text>
+<line x1="300" y1="164" x2="472" y2="164" stroke="#c9c5f2" stroke-width="1"/>
+<text x="386" y="198" font-size="14" font-weight="600" fill="#1d1d1f" text-anchor="middle">洗干净、贴好标签</text>
+<text x="386" y="238" font-size="11.5" fill="#4f4cc4" text-anchor="middle">合并同名客户，行业统一，拉历史</text>
+<text x="386" y="258" font-size="11.5" fill="#4f4cc4" text-anchor="middle">一行往事，不汇总</text>
+
+<rect x="520" y="80" width="212" height="300" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.4"/>
+<text x="626" y="120" font-size="22" font-weight="700" fill="#185fa5" text-anchor="middle">DWS</text>
+<text x="626" y="148" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">汇总层</text>
+<line x1="540" y1="164" x2="712" y2="164" stroke="#b5d4f4" stroke-width="1"/>
+<text x="626" y="198" font-size="14" font-weight="600" fill="#1d1d1f" text-anchor="middle">按主题打包</text>
+<text x="626" y="238" font-size="11.5" fill="#185fa5" text-anchor="middle">按天 × 行业 × 大区算好续约数</text>
+<text x="626" y="258" font-size="11.5" fill="#185fa5" text-anchor="middle">公共粒度，谁都用</text>
+
+<rect x="760" y="80" width="200" height="300" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.4"/>
+<text x="860" y="120" font-size="22" font-weight="700" fill="#0f6e56" text-anchor="middle">ADS</text>
+<text x="860" y="148" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">应用层</text>
+<line x1="780" y1="164" x2="940" y2="164" stroke="#9fe1cb" stroke-width="1"/>
+<text x="860" y="198" font-size="14" font-weight="600" fill="#1d1d1f" text-anchor="middle">配好货，直接上桌</text>
+<text x="860" y="238" font-size="11.5" fill="#0f6e56" text-anchor="middle">续约率看板要的那一个数</text>
+<text x="860" y="258" font-size="11.5" fill="#0f6e56" text-anchor="middle">只服务一张表</text>
+
+<path d="M255 230 L275 230" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#wc1)"/>
+<path d="M495 230 L515 230" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#wc1)"/>
+<path d="M735 230 L755 230" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#wc1)"/>
+
+<line x1="40" y1="410" x2="960" y2="410" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="438" font-size="14" font-weight="600" fill="#1d1d1f">改一次只改一层定义，下游自动跟着重算。</text>
+<text x="40" y="462" font-size="12" fill="#6e6e73">越往左越像 CRM 原样，越往右越像人话——这是同一份数据的四个状态，不是四种存储。</text>
+</svg>
+</section>
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>星型模型与维度拉链 <span class="tag">星型模型</span></h2><p>维度表留历史，事实表指到当时那条</p></div>
+<svg viewBox="0 0 1000 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="星型模型：事实表周围四张维度表，客户维度用拉链保留历史">
+<defs>
+<marker id="wd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5856d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">星型模型：中间记「多少」，四周记「按什么角度看」</text>
+
+<rect x="330" y="62" width="340" height="112" rx="14" fill="#5856d6" stroke="#3b2f8a" stroke-width="1.5"/>
+<text x="500" y="96" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">事实表 fact_renew</text>
+<text x="500" y="124" font-size="13" fill="#e9e6fa" text-anchor="middle">一次续约 · 度量：金额、数量</text>
+<text x="500" y="150" font-size="11.5" fill="#e9e6fa" text-anchor="middle">外键指向四张维度表</text>
+
+<path d="M420 174 L170 232" fill="none" stroke="#5856d6" stroke-width="1.6" marker-end="url(#wd1)"/>
+<path d="M580 174 L830 232" fill="none" stroke="#5856d6" stroke-width="1.6" marker-end="url(#wd1)"/>
+<path d="M420 174 L170 322" fill="none" stroke="#5856d6" stroke-width="1.6" marker-end="url(#wd1)"/>
+<path d="M580 174 L830 322" fill="none" stroke="#5856d6" stroke-width="1.6" marker-end="url(#wd1)"/>
+
+<rect x="60" y="234" width="220" height="60" rx="10" fill="#eeebfb" stroke="#5856d6" stroke-width="1.3"/>
+<text x="170" y="258" font-size="13" font-weight="600" fill="#3b2f8a" text-anchor="middle">客户维度表</text>
+<text x="170" y="279" font-size="11" fill="#4f4cc4" text-anchor="middle">行业、地区、规模</text>
+<rect x="720" y="234" width="220" height="60" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.3"/>
+<text x="830" y="258" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">时间维度表</text>
+<text x="830" y="279" font-size="11" fill="#185fa5" text-anchor="middle">年、季度、月、日</text>
+<rect x="60" y="324" width="220" height="60" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.3"/>
+<text x="170" y="348" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">地区维度表</text>
+<text x="170" y="369" font-size="11" fill="#185fa5" text-anchor="middle">大区、省份、城市</text>
+<rect x="720" y="324" width="220" height="60" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.3"/>
+<text x="830" y="348" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">产品维度表</text>
+<text x="830" y="369" font-size="11" fill="#185fa5" text-anchor="middle">产品线、品类</text>
+
+<text x="40" y="420" font-size="13" font-weight="600" fill="#3b2f8a">客户维度表单独放大：改了行业不覆盖旧行，加一行</text>
+<rect x="40" y="434" width="360" height="48" rx="9" fill="#eeebfb" stroke="#5856d6" stroke-width="1.3"/>
+<text x="56" y="454" font-size="12" fill="#3b2f8a">华锐 · 金融 · 1/1–3/31</text>
+<text x="56" y="473" font-size="10.5" fill="#6e6e73">客户 key 1001 · 起止日期</text>
+<rect x="600" y="434" width="360" height="48" rx="9" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.3"/>
+<text x="616" y="454" font-size="12" fill="#0f6e56">华锐 · 教育 · 4/1–至今</text>
+<text x="616" y="473" font-size="10.5" fill="#6e6e73">客户 key 1002 · 起止日期</text>
+<path d="M405 458 L595 458" fill="none" stroke="#1d9e75" stroke-width="1.8" marker-end="url(#wd1)"/>
+<text x="500" y="446" font-size="11" fill="#0f6e56" text-anchor="middle">改了行业，不覆盖旧行，加一行</text>
+
+<line x1="40" y1="502" x2="960" y2="502" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="526" font-size="13.5" font-weight="600" fill="#a32d2d">一笔合同的外键，指到当时那条——这是它能回答那道题的原因。</text>
+<text x="40" y="550" font-size="12" fill="#6e6e73">图上说的「指到当时那条」，就是事实表外键指向带起止日期的历史版本行。</text>
+</svg>
+</section>
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>回到那道题，也讲清代价 <span class="tag">代价</span></h2><p>留下来的是当时的口径</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="回到续约率问题的一条查询，以及数据仓库的四项代价">
+<defs><marker id="we1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5856d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">回到那道题：一条查询切开历史，代价也要说清</text>
+
+<rect x="40" y="62" width="560" height="180" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.4"/>
+<text x="60" y="90" font-size="12.5" font-weight="600" fill="#444441">示意查询</text>
+<rect x="60" y="102" width="520" height="56" rx="9" fill="#fff" stroke="#e0ded6" stroke-width="1"/>
+<text x="76" y="124" font-size="12.5" font-family="ui-monospace,Menlo,monospace" fill="#1d1d1f">按合同发生时的行业汇总</text>
+<text x="76" y="146" font-size="11.5" font-family="ui-monospace,Menlo,monospace" fill="#6e6e73">不是按现在行业</text>
+<text x="60" y="182" font-size="12" fill="#5f5e5a">四个条件：上季度 · 华东 · 金融 · 续约</text>
+<text x="60" y="208" font-size="12" fill="#5f5e5a">查的是带起止日期的历史版本行</text>
+
+<path d="M606 152 L646 152" fill="none" stroke="#5856d6" stroke-width="2" marker-end="url(#we1)"/>
+<rect x="652" y="92" width="308" height="120" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="806" y="126" font-size="13" font-weight="600" fill="#0f6e56" text-anchor="middle">结果</text>
+<text x="806" y="158" font-size="14" font-weight="600" fill="#085041" text-anchor="middle">华锐在 Q1 仍算金融</text>
+<text x="806" y="184" font-size="11.5" fill="#0f6e56" text-anchor="middle">合同发生时它是金融</text>
+
+<text x="40" y="290" font-size="13" font-weight="600" fill="#444441">代价：不是所有问题都值得进仓库</text>
+<rect x="40" y="304" width="220" height="86" rx="11" fill="#f7f6f2" stroke="#d3d1c7" stroke-width="1.2"/>
+<text x="150" y="336" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">T+1 延迟</text>
+<text x="150" y="360" font-size="11" fill="#6e6e73" text-anchor="middle">今天的数据明天看</text>
+<rect x="272" y="304" width="220" height="86" rx="11" fill="#f7f6f2" stroke="#d3d1c7" stroke-width="1.2"/>
+<text x="382" y="336" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">存储与算力成本</text>
+<text x="382" y="360" font-size="11" fill="#6e6e73" text-anchor="middle">四层各存一份</text>
+<rect x="504" y="304" width="220" height="86" rx="11" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="614" y="336" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">口径要有人治理</text>
+<text x="614" y="360" font-size="11" fill="#a32d2d" text-anchor="middle">最贵的一项</text>
+<rect x="736" y="304" width="224" height="86" rx="11" fill="#f7f6f2" stroke="#d3d1c7" stroke-width="1.2"/>
+<text x="848" y="336" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">不是所有问题都值得</text>
+<text x="848" y="360" font-size="11" fill="#6e6e73" text-anchor="middle">几万行用 Excel 就够</text>
+
+<line x1="40" y1="426" x2="960" y2="426" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="456" font-size="14" font-weight="600" fill="#1d1d1f">CRM 负责别记错，仓库负责别算错、别忘历史。</text>
+<text x="40" y="482" font-size="12" fill="#6e6e73">延迟和成本能花钱解决；口径没人拍板，仓库建得再漂亮也是三套数。</text>
+</svg>
+</section>
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>
