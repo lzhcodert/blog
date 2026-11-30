@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好湖仓一体 · 五张图走完从两个对不上的数字到一份数据两个角色</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#123a4d,#185fa5 55%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(18,58,77,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--purple);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e6f1fb;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#185fa5;box-shadow:0 0 0 2px rgba(24,95,165,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好湖仓一体：从报表说12%、模型说9%的那场争论讲起</h1>
+  <p>五张图走完：两个对不上的数字 → 三种做法的难处 → 开放表格式这个题眼 → 一道查询走通 → 回到题与代价。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 12% vs 9%</a><a href="#c2">图2 三种做法</a><a href="#c3">图3 表格式题眼</a><a href="#c4">图4 一道查询</a><a href="#c5">图5 代价</a></div>
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>一场让两边都尴尬的争论 <span class="tag">痛点</span></h2><p>同一场活动，两个对不上的数字</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BI 看板写 12%，模型算 9%，中间列出两份数据两套口径两个答案，结论是搬来搬去还对不齐">
+<defs><marker id="lh1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一场活动，两个对不上的数字</text>
+
+<rect x="40" y="74" width="340" height="196" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="210" y="108" font-size="13.5" font-weight="600" fill="#185fa5" text-anchor="middle">BI 看板</text>
+<text x="210" y="180" font-size="54" font-weight="700" fill="#0c447c" text-anchor="middle">12%</text>
+<text x="210" y="228" font-size="12.5" fill="#185fa5" text-anchor="middle">数仓昨晚的汇总表</text>
+<text x="210" y="252" font-size="11.5" fill="#6e6e73" text-anchor="middle">注册成功即算转化</text>
+
+<rect x="620" y="74" width="340" height="196" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="790" y="108" font-size="13.5" font-weight="600" fill="#5856d6" text-anchor="middle">算法模型</text>
+<text x="790" y="180" font-size="54" font-weight="700" fill="#3b2f8a" text-anchor="middle">9%</text>
+<text x="790" y="228" font-size="12.5" fill="#5856d6" text-anchor="middle">湖里今天的点击日志</text>
+<text x="790" y="252" font-size="11.5" fill="#6e6e73" text-anchor="middle">走到支付才算转化</text>
+
+<path d="M386 172 L414 172" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#lh1)"/>
+<path d="M614 172 L586 172" fill="none" stroke="#888780" stroke-width="1.8" marker-end="url(#lh1)"/>
+<rect x="420" y="106" width="160" height="132" rx="12" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.4"/>
+<text x="500" y="140" font-size="13.5" font-weight="600" fill="#a32d2d" text-anchor="middle">裂口</text>
+<text x="500" y="172" font-size="12" fill="#a32d2d" text-anchor="middle">两份数据</text>
+<text x="500" y="194" font-size="12" fill="#a32d2d" text-anchor="middle">两套口径</text>
+<text x="500" y="216" font-size="12" fill="#a32d2d" text-anchor="middle">两个答案</text>
+
+<line x1="40" y1="310" x2="960" y2="310" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="346" font-size="15" font-weight="600" fill="#1d1d1f">两边都没算错，错的是假设「同一份数据只有一个答案」</text>
+<text x="40" y="384" font-size="14" font-weight="600" fill="#0f6e56">痛点不是存不下，是搬来搬去还对不齐</text>
+<text x="40" y="424" font-size="12" fill="#6e6e73">解决办法不是让谁认错，是让两边从同一份数据出发</text>
+</svg>
+</section>
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>三种做法各自的难处 <span class="tag">划界</span></h2><p>先别抛新词，把难处摆出来</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="只建湖、只建仓、湖仓两台三种做法的优点与代价，最后提出能不能让湖里那份数据直接长出仓的能力">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">三种做法，三种难处</text>
+
+<rect x="40" y="74" width="288" height="300" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="184" y="112" font-size="17" font-weight="600" fill="#0c447c" text-anchor="middle">只建湖</text>
+<rect x="60" y="140" width="248" height="72" rx="10" fill="#fff" stroke="#b5d4f4" stroke-width="1.2"/>
+<text x="184" y="168" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">便宜、不挑格式</text>
+<text x="184" y="192" font-size="11.5" fill="#6e6e73" text-anchor="middle">日志图片 PDF 照单全收</text>
+<rect x="60" y="228" width="248" height="72" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="184" y="256" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">没表没口径</text>
+<text x="184" y="280" font-size="11.5" fill="#a32d2d" text-anchor="middle">分析师不敢拿它出数</text>
+<text x="184" y="342" font-size="12" fill="#185fa5" text-anchor="middle">先存后想的代价：想时没人敢用</text>
+
+<rect x="356" y="74" width="288" height="300" rx="14" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.5"/>
+<text x="500" y="112" font-size="17" font-weight="600" fill="#444441" text-anchor="middle">只建仓</text>
+<rect x="376" y="140" width="248" height="72" rx="10" fill="#fff" stroke="#e0ded6" stroke-width="1.2"/>
+<text x="500" y="168" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">口径稳、报表快</text>
+<text x="500" y="192" font-size="11.5" fill="#6e6e73" text-anchor="middle">定好主题字段再落库</text>
+<rect x="376" y="228" width="248" height="72" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="500" y="256" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">新格式进不来</text>
+<text x="500" y="280" font-size="11.5" fill="#a32d2d" text-anchor="middle">改字段要重跑整条链路</text>
+<text x="500" y="342" font-size="12" fill="#5f5e5a" text-anchor="middle">先想后存的代价：新原料进不来</text>
+
+<rect x="672" y="74" width="288" height="300" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="816" y="112" font-size="17" font-weight="600" fill="#3b2f8a" text-anchor="middle">湖 + 仓两台</text>
+<rect x="692" y="140" width="248" height="72" rx="10" fill="#fff" stroke="#cfc9f5" stroke-width="1.2"/>
+<text x="816" y="168" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">能用了</text>
+<text x="816" y="192" font-size="11.5" fill="#6e6e73" text-anchor="middle">原料进湖，口径进仓</text>
+<rect x="692" y="228" width="248" height="72" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="816" y="256" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">数据搬两份、口径会漂移</text>
+<text x="816" y="280" font-size="11.5" fill="#a32d2d" text-anchor="middle">左右改字段不同步就对账</text>
+<text x="816" y="342" font-size="12" fill="#5856d6" text-anchor="middle">代价不是钱，是两份数据迟早分家</text>
+
+<line x1="40" y1="406" x2="960" y2="406" stroke="#e5e5ea" stroke-width="1"/>
+<text x="500" y="446" font-size="14" font-weight="600" fill="#0f6e56" text-anchor="middle">能不能让湖里那份数据直接长出仓的能力？</text>
+<text x="500" y="480" font-size="12" fill="#6e6e73" text-anchor="middle">省一次搬运，就少一次对账</text>
+</svg>
+</section>
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>题眼：中间那层「表」的规矩 <span class="tag">核心</span></h2><p>开放表格式把文件变成表</p></div>
+<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="顶层 BI 报表 SQL 查询机器学习，中间开放表格式 Iceberg Hudi Delta Lake 带四项能力，底层 OBS 原样文件，真正的新东西是中间那层">
+<defs><marker id="lh3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185fa5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">文件还是那些文件，上方贴了一张「这是什么表」的清单</text>
+
+<rect x="60" y="70" width="240" height="52" rx="10" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.3"/>
+<text x="180" y="101" font-size="14" font-weight="600" fill="#444441" text-anchor="middle" dominant-baseline="central">BI 报表</text>
+<rect x="380" y="70" width="240" height="52" rx="10" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.3"/>
+<text x="500" y="101" font-size="14" font-weight="600" fill="#444441" text-anchor="middle" dominant-baseline="central">SQL 查询</text>
+<rect x="700" y="70" width="240" height="52" rx="10" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.3"/>
+<text x="820" y="101" font-size="14" font-weight="600" fill="#444441" text-anchor="middle" dominant-baseline="central">机器学习</text>
+
+<path d="M180 162 L180 128" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh3)"/>
+<path d="M500 162 L500 128" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh3)"/>
+<path d="M820 162 L820 128" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh3)"/>
+
+<rect x="40" y="168" width="920" height="152" rx="16" fill="#fff8ec" stroke="#ba7517" stroke-width="2"/>
+<text x="500" y="204" font-size="17" font-weight="600" fill="#854f0b" text-anchor="middle">开放表格式 Iceberg / Hudi / Delta Lake</text>
+<text x="500" y="228" font-size="11.5" fill="#ba7517" text-anchor="middle">文件format之上的一层元数据：哪些文件算一张表、有哪些列、现在是哪一版</text>
+<rect x="66" y="248" width="200" height="52" rx="9" fill="#fff" stroke="#fac775" stroke-width="1.2"/>
+<text x="166" y="279" font-size="13" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">ACID 事务</text>
+<rect x="286" y="248" width="200" height="52" rx="9" fill="#fff" stroke="#fac775" stroke-width="1.2"/>
+<text x="386" y="279" font-size="13" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">字段演进</text>
+<rect x="506" y="248" width="200" height="52" rx="9" fill="#fff" stroke="#fac775" stroke-width="1.2"/>
+<text x="606" y="279" font-size="13" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">时间旅行</text>
+<rect x="726" y="248" width="200" height="52" rx="9" fill="#fff" stroke="#fac775" stroke-width="1.2"/>
+<text x="826" y="279" font-size="13" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">多引擎并发</text>
+
+<path d="M500 356 L500 388" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh3)"/>
+<rect x="40" y="394" width="920" height="86" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="500" y="424" font-size="15" font-weight="600" fill="#0c447c" text-anchor="middle">OBS 里原样放着的 Parquet / 日志 / 图片</text>
+<text x="500" y="452" font-size="12" fill="#185fa5" text-anchor="middle">便宜、能扩、先不规定字段</text>
+
+<line x1="40" y1="504" x2="960" y2="504" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="532" font-size="12.5" font-weight="600" fill="#0f6e56">湖的便宜底子 + 仓的表能力；缺了中间层，这就只是「一堆文件加几个引擎」</text>
+</svg>
+</section>
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>一道查询走通链路 <span class="tag">落地</span></h2><p>让 12% 和 9% 从同一张表出发</p></div>
+<svg viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="点击日志进 OBS，开放表格式建表，BI 与算法读同一张表不同快照，统一口径重跑后 12% 与 9% 收敛，底层 OBS DLI MRS 三产品，数据无需搬迁">
+<defs><marker id="lh4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185fa5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一张表，不同快照：省掉最容易出错的那次搬运</text>
+
+<rect x="40" y="72" width="172" height="82" rx="11" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.3"/>
+<text x="126" y="102" font-size="12.5" font-weight="600" fill="#0c447c" text-anchor="middle">点击日志（OBS）</text>
+<text x="126" y="128" font-size="11" fill="#185fa5" text-anchor="middle">原样落地不先定字段</text>
+<path d="M216 113 L240 113" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh4)"/>
+<rect x="246" y="72" width="172" height="82" rx="11" fill="#fff8ec" stroke="#ba7517" stroke-width="1.4"/>
+<text x="332" y="102" font-size="12.5" font-weight="600" fill="#854f0b" text-anchor="middle">开放表格式建表</text>
+<text x="332" y="128" font-size="11" fill="#ba7517" text-anchor="middle">列、分区、快照记进元数据</text>
+<path d="M422 113 L446 113" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh4)"/>
+<rect x="452" y="72" width="196" height="82" rx="11" fill="#eeebfb" stroke="#5856d6" stroke-width="1.3"/>
+<text x="550" y="100" font-size="12.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">BI 读汇总快照 / 算法读明细快照</text>
+<text x="550" y="128" font-size="11" fill="#5856d6" text-anchor="middle">同一张表，不同快照</text>
+<path d="M652 113 L676 113" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh4)"/>
+<rect x="682" y="72" width="150" height="82" rx="11" fill="#fff" stroke="#b5d4f4" stroke-width="1.3"/>
+<text x="757" y="102" font-size="12.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">统一口径重跑</text>
+<text x="757" y="128" font-size="11" fill="#6e6e73" text-anchor="middle">走到支付才算转化</text>
+<path d="M836 113 L860 113" fill="none" stroke="#185fa5" stroke-width="1.8" marker-end="url(#lh4)"/>
+<rect x="866" y="72" width="94" height="82" rx="11" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.3"/>
+<text x="913" y="102" font-size="12" font-weight="600" fill="#085041" text-anchor="middle">12% 与 9% 收敛</text>
+<text x="913" y="128" font-size="11" fill="#0f6e56" text-anchor="middle">同一个数</text>
+
+<rect x="40" y="188" width="920" height="46" rx="10" fill="#fff8ec" stroke="#fac775" stroke-width="1.2"/>
+<text x="500" y="216" font-size="12.5" font-weight="600" fill="#854f0b" text-anchor="middle" dominant-baseline="central">技术层解决「读哪一份」，业务层还得拍板「什么算转化」</text>
+
+<text x="40" y="278" font-size="13.5" font-weight="600" fill="#444441">华为云三个产品各管一段</text>
+<rect x="40" y="294" width="288" height="106" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.4"/>
+<text x="184" y="326" font-size="14" font-weight="600" fill="#0c447c" text-anchor="middle">OBS 湖底</text>
+<text x="184" y="354" font-size="11.5" fill="#185fa5" text-anchor="middle">原样存放 Parquet / 日志 / 图片</text>
+<text x="184" y="378" font-size="11.5" fill="#6e6e73" text-anchor="middle">存储层，不挑格式</text>
+<rect x="356" y="294" width="288" height="106" rx="12" fill="#eeebfb" stroke="#5856d6" stroke-width="1.4"/>
+<text x="500" y="326" font-size="14" font-weight="600" fill="#3b2f8a" text-anchor="middle">DLI 湖仓分析</text>
+<text x="500" y="354" font-size="11.5" fill="#5856d6" text-anchor="middle">集成 Hudi 访问，SQL 化实时入湖</text>
+<text x="500" y="378" font-size="11.5" fill="#6e6e73" text-anchor="middle">Serverless 融合分析</text>
+<rect x="672" y="294" width="288" height="106" rx="12" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.4"/>
+<text x="816" y="326" font-size="14" font-weight="600" fill="#444441" text-anchor="middle">MRS 多引擎</text>
+<text x="816" y="354" font-size="11.5" fill="#5f5e5a" text-anchor="middle">Hadoop / Hudi / Spark / Flink</text>
+<text x="816" y="378" font-size="11.5" fill="#6e6e73" text-anchor="middle">官方写明支持湖仓一体</text>
+
+<rect x="40" y="428" width="920" height="52" rx="11" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.4"/>
+<text x="500" y="459" font-size="14" font-weight="600" fill="#085041" text-anchor="middle" dominant-baseline="central">存算分离：一份数据，无需多次拷贝</text>
+
+<line x1="40" y1="510" x2="960" y2="510" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="544" font-size="14" font-weight="600" fill="#1d1d1f">不是湖和仓合并，是仓的能力直接架在湖上</text>
+<text x="40" y="572" font-size="12" fill="#6e6e73">原料原地不动，表能力架上去</text>
+</svg>
+</section>
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>回到那道题，也讲清代价 <span class="tag">代价</span></h2><p>一份数据同时扮演两个角色</p></div>
+<svg viewBox="0 0 1000 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数仓口径、数据湖原料、湖仓一体一份数据两个角色的收口，以及元数据与小文件、多个快照不等于一个口径、能力组合不是一键开关三项代价">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一份原料，随时能给出当时的口径</text>
+
+<rect x="40" y="70" width="290" height="98" rx="12" fill="#f7f6f2" stroke="#b4b2a9" stroke-width="1.3"/>
+<text x="185" y="106" font-size="13.5" font-weight="600" fill="#444441" text-anchor="middle">数仓保住当时的口径</text>
+<text x="185" y="136" font-size="11.5" fill="#6e6e73" text-anchor="middle">先想后存，汇总层给统一答案</text>
+<rect x="355" y="70" width="290" height="98" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.3"/>
+<text x="500" y="106" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">数据湖保住当时的原料</text>
+<text x="500" y="136" font-size="11.5" fill="#185fa5" text-anchor="middle">先存后想，原样留下来</text>
+<rect x="670" y="70" width="290" height="98" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.6"/>
+<text x="815" y="106" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">湖仓一体让一份数据同时扮演两个角色</text>
+<text x="815" y="136" font-size="11.5" fill="#0f6e56" text-anchor="middle">湖的便宜 + 仓的规矩</text>
+
+<text x="40" y="214" font-size="13.5" font-weight="600" fill="#444441">代价：省下的是搬运，增加的是治理</text>
+<rect x="40" y="232" width="290" height="112" rx="11" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.2"/>
+<text x="185" y="266" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">元数据与小文件</text>
+<text x="185" y="294" font-size="11.5" fill="#a32d2d" text-anchor="middle">表格式要维护，文件会写碎</text>
+<text x="185" y="318" font-size="11.5" fill="#888780" text-anchor="middle">合并与清理快照要有人管</text>
+<rect x="355" y="232" width="290" height="112" rx="11" fill="#f7f6f2" stroke="#d3d1c7" stroke-width="1.2"/>
+<text x="500" y="266" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">多个快照不等于一个口径</text>
+<text x="500" y="294" font-size="11.5" fill="#6e6e73" text-anchor="middle">时间旅行解决读哪一份</text>
+<text x="500" y="318" font-size="11.5" fill="#6e6e73" text-anchor="middle">什么算转化还得业务拍板</text>
+<rect x="670" y="232" width="290" height="112" rx="11" fill="#f7f6f2" stroke="#d3d1c7" stroke-width="1.2"/>
+<text x="815" y="266" font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">能力组合不是一键开关</text>
+<text x="815" y="294" font-size="11.5" fill="#6e6e73" text-anchor="middle">买了存储不等于拥有湖仓</text>
+<text x="815" y="318" font-size="11.5" fill="#6e6e73" text-anchor="middle">引擎表格式治理要自己搭</text>
+
+<line x1="40" y1="382" x2="960" y2="382" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="416" font-size="15" font-weight="600" fill="#1d1d1f">湖仓一体不是买个产品，是一套要自己搭的能力</text>
+<text x="40" y="452" font-size="12.5" fill="#6e6e73">问题明确、几张表就够，数仓加数据库仍然最省心</text>
+
+<text x="40" y="490" font-size="13" font-weight="600" fill="#0f6e56">遇到同一个指标两个答案，四句问下去：</text>
+<text x="40" y="516" font-size="12" fill="#6e6e73">同一份数据？同一版快照？同一个口径定义？有没有一层表在管文件和版本？</text>
+</svg>
+</section>
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>
