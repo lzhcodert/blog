@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲好JVM · 五张图走完从没 free 过的对象到三类线上报错</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#123a4d,#185fa5 55%,#1d9e75);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(18,58,77,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--purple);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e6f1fb;padding:2px 8px;border-radius:6px;font-weight:500}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#185fa5;box-shadow:0 0 0 2px rgba(24,95,165,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>讲好JVM：从一个你从没 free 过的对象讲起</h1>
+  <p>五张图走完：没 free 过对象 → 规范与实现 → 内存分家 → GC 与停顿 → 三类线上报错。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 从没 free 过的对象</a><a href="#c2">图2 规范与实现</a><a href="#c3">图3 内存分家</a><a href="#c4">图4 GC与停顿</a><a href="#c5">图5 三类报错</a></div>
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>从没 free 过的对象 <span class="tag">痛点</span></h2><p>我没干过 cleanup 的活，谁替我干了</p></div>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C 语言 malloc 后要手写 free，Java 只有 new 没有 free，问号问内存怎么没炸，答案是 JVM 替你管内存，代价是它偶尔要停下手上的活">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">同一件事：申请一块内存，用完还回去</text>
+
+<rect x="40" y="74" width="400" height="250" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="240" y="110" font-size="14" font-weight="600" fill="#185fa5" text-anchor="middle">C 的写法</text>
+<rect x="62" y="132" width="356" height="88" rx="10" fill="#0c447c"/>
+<text x="80" y="162" font-size="15" font-family="monospace" fill="#e6f1fb">p = malloc(1024);</text>
+<text x="80" y="192" font-size="15" font-family="monospace" fill="#f7c1c1">free(p);</text>
+<text x="240" y="258" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">自己申请，自己释放</text>
+<text x="240" y="292" font-size="12" fill="#6e6e73" text-anchor="middle">忘了 free，内存就越用越多</text>
+
+<rect x="560" y="74" width="400" height="250" rx="14" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.5"/>
+<text x="760" y="110" font-size="14" font-weight="600" fill="#1d9e75" text-anchor="middle">Java 的写法</text>
+<rect x="582" y="132" width="356" height="88" rx="10" fill="#085041"/>
+<text x="600" y="162" font-size="15" font-family="monospace" fill="#e1f5ee">User u = new User();</text>
+<text x="600" y="192" font-size="15" font-family="monospace" fill="#9fe1cb">// 没有 free 这一行</text>
+<text x="760" y="258" font-size="13.5" font-weight="600" fill="#085041" text-anchor="middle">没人写 free，对象照样消失</text>
+<text x="760" y="292" font-size="12" fill="#6e6e73" text-anchor="middle">new 完扔在那儿，空间自己腾出来</text>
+
+<text x="500" y="206" font-size="46" font-weight="700" fill="#ba7517" text-anchor="middle">?</text>
+<rect x="360" y="352" width="280" height="42" rx="10" fill="#fff5f5" stroke="#e0a0a0" stroke-width="1.3"/>
+<text x="500" y="379" font-size="16" font-weight="600" fill="#a32d2d" text-anchor="middle">内存怎么没炸？</text>
+<text x="40" y="432" font-size="16" font-weight="600" fill="#1d9e75">答案：JVM 替你管内存</text>
+<text x="40" y="458" font-size="12.5" fill="#6e6e73">代价：它偶尔要停下手上的活</text>
+</svg>
+<div class="foot"><b>怎么看：</b>两行代码对照，问号引出答案，再补一句代价。底下那句小字是后面「卡一下」的伏笔。</div>
+</section>
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>规范 vs 实现 <span class="tag">划界</span></h2><p>JVM 是规范，HotSpot 是一个实现</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次编写到处运行靠平台无关的 class 文件，左边 JVM 规范规定 abstract machine 等，右边 HotSpot 实现包含分代和 GC 算法，底部区分规范管长什么样实现管怎么干">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一次编写，到处运行</text>
+<text x="24" y="66" font-size="13" fill="#6e6e73">靠的是 class 文件这个与平台无关的二进制格式</text>
+
+<rect x="40" y="92" width="430" height="300" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="255" y="130" font-size="17" font-weight="600" fill="#0c447c" text-anchor="middle">JVM 规范</text>
+<rect x="62" y="152" width="386" height="150" rx="10" fill="#fff" stroke="#b5d4f4" stroke-width="1.2"/>
+<text x="82" y="180" font-size="14" fill="#1d1d1f">abstract machine（抽象机器）</text>
+<text x="82" y="210" font-size="14" fill="#1d1d1f">class 文件格式</text>
+<text x="82" y="240" font-size="14" fill="#1d1d1f">指令集</text>
+<text x="82" y="270" font-size="14" fill="#1d1d1f">运行时数据区</text>
+<text x="255" y="340" font-size="13" font-weight="600" fill="#185fa5" text-anchor="middle">规定必须是什么样</text>
+<text x="255" y="372" font-size="11.5" fill="#6e6e73" text-anchor="middle">不描述任何一个具体实现</text>
+
+<rect x="530" y="92" width="430" height="300" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="745" y="130" font-size="17" font-weight="600" fill="#3b2f8a" text-anchor="middle">HotSpot 实现</text>
+<rect x="552" y="152" width="386" height="150" rx="10" fill="#fff" stroke="#cecbf6" stroke-width="1.2"/>
+<text x="572" y="180" font-size="14" fill="#1d1d1f">分代（年轻代 / 老年代）</text>
+<text x="572" y="210" font-size="14" fill="#1d1d1f">Eden / Survivor</text>
+<text x="572" y="240" font-size="14" fill="#1d1d1f">各种 GC 算法</text>
+<text x="572" y="270" font-size="14" fill="#1d1d1f">Metaspace</text>
+<text x="745" y="340" font-size="13" font-weight="600" fill="#5856d6" text-anchor="middle">怎么做到，由实现者决定</text>
+<text x="745" y="372" font-size="11.5" fill="#6e6e73" text-anchor="middle">换一个实现，这套东西可以不一样</text>
+
+<line x1="40" y1="420" x2="960" y2="420" stroke="#e5e5ea" stroke-width="1"/>
+<text x="40" y="458" font-size="16" font-weight="600" fill="#1d1d1f">规范管长什么样，实现管怎么干</text>
+<text x="40" y="490" font-size="12.5" fill="#6e6e73">看到「Java 要求分代」这种说法，就知道它把规范和实现搞混了</text>
+</svg>
+<div class="foot"><b>怎么看：</b>左右两栏对照，规范留白、实现填空。底下那句提醒是辨别网上错误说法的试金石。</div>
+</section>
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>内存分家 <span class="tag">中枢</span></h2><p>堆放对象，栈放调用，类住方法区</p></div>
+<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上半共享区全场只有一份，含堆的 Eden Survivor0 Survivor1 Old Gen 与方法区 Metaspace；下半私有区每个线程各一套，含线程 A 和线程 B 的 Java 栈帧，以及每线程独有的 pc 寄存器和本地方法栈">
+<rect x="40" y="24" width="920" height="316" rx="20" fill="#faeeda" stroke="#ba7517" stroke-width="1.5"/>
+<text x="60" y="58" font-size="15" font-weight="600" fill="#854f0b">共享区 · 全场只有一份</text>
+
+<rect x="60" y="76" width="880" height="152" rx="12" fill="#fac775" stroke="#ba7517" stroke-width="1.2"/>
+<text x="80" y="106" font-size="15" font-weight="600" fill="#412402">堆 Heap</text>
+<text x="222" y="106" font-size="12.5" fill="#633806">所有线程共享，类实例和数组在这分配，对象从不被显式释放</text>
+<rect x="80" y="124" width="240" height="84" rx="8" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="200" y="156" font-size="14" font-weight="600" fill="#412402" text-anchor="middle">Eden（新生）</text>
+<text x="200" y="186" font-size="12" fill="#633806" text-anchor="middle">新对象先落这</text>
+<rect x="332" y="124" width="160" height="84" rx="8" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="412" y="156" font-size="14" font-weight="600" fill="#412402" text-anchor="middle">Survivor 0</text>
+<text x="412" y="186" font-size="12" fill="#633806" text-anchor="middle">熬过一轮</text>
+<rect x="504" y="124" width="160" height="84" rx="8" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="584" y="156" font-size="14" font-weight="600" fill="#412402" text-anchor="middle">Survivor 1</text>
+<text x="584" y="186" font-size="12" fill="#633806" text-anchor="middle">再熬一轮</text>
+<rect x="676" y="124" width="244" height="84" rx="8" fill="#ef9f27" stroke="#ba7517" stroke-width="1"/>
+<text x="798" y="156" font-size="14" font-weight="600" fill="#412402" text-anchor="middle">Old Gen（老年代）</text>
+<text x="798" y="186" font-size="12" fill="#412402" text-anchor="middle">熬多次晋升</text>
+
+<rect x="60" y="248" width="880" height="72" rx="12" fill="#fac775" stroke="#ba7517" stroke-width="1.2"/>
+<text x="80" y="280" font-size="15" font-weight="600" fill="#412402">方法区 Metaspace</text>
+<text x="290" y="280" font-size="12.5" fill="#633806">类结构、字段、方法、运行时常量池</text>
+<text x="80" y="304" font-size="11.5" fill="#633806">堆里住对象这个实例，方法区里住类这张图纸；元空间是 HotSpot 的实现名字</text>
+
+<rect x="40" y="356" width="920" height="222" rx="20" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="60" y="390" font-size="15" font-weight="600" fill="#0c447c">私有区 · 每个线程各一套</text>
+
+<rect x="60" y="408" width="430" height="116" rx="12" fill="#b5d4f4" stroke="#185fa5" stroke-width="1.2"/>
+<text x="80" y="436" font-size="14" font-weight="600" fill="#042c53">线程 A · Java 栈</text>
+<rect x="80" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="139" y="484" font-size="13" fill="#042c53" text-anchor="middle">main()</text>
+<rect x="208" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="267" y="484" font-size="13" fill="#042c53" text-anchor="middle">foo()</text>
+<rect x="336" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="395" y="484" font-size="13" fill="#042c53" text-anchor="middle">bar()</text>
+<text x="275" y="514" font-size="11.5" fill="#185fa5" text-anchor="middle">最右边的 bar() 是当前正在执行的方法</text>
+
+<rect x="510" y="408" width="430" height="116" rx="12" fill="#b5d4f4" stroke="#185fa5" stroke-width="1.2"/>
+<text x="530" y="436" font-size="14" font-weight="600" fill="#042c53">线程 B · Java 栈</text>
+<rect x="530" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="589" y="484" font-size="13" fill="#042c53" text-anchor="middle">run()</text>
+<rect x="658" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="717" y="484" font-size="13" fill="#042c53" text-anchor="middle">step()</text>
+<rect x="786" y="452" width="118" height="54" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+<text x="845" y="484" font-size="13" fill="#042c53" text-anchor="middle">load()</text>
+<text x="725" y="514" font-size="11.5" fill="#185fa5" text-anchor="middle">和线程 A 完全独立，互不干扰</text>
+
+<text x="60" y="558" font-size="12.5" fill="#0c447c">每个线程还独有一个 pc 寄存器和本地方法栈</text>
+</svg>
+<div class="foot"><b>怎么看：</b>先看上下两半的共享/私有，再看堆里四格与两块栈帧。「共享」是危险信号——局部变量天生线程安全，就是因为待在各自的栈帧里。</div>
+</section>
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>GC、分代与停顿 <span class="tag">真相</span></h2><p>「卡一下」是从哪来的</p></div>
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="弱分代假说指出大多数对象活得短，对象从 Eden 到 Survivor 再到 Old Gen，minor collection 只收年轻代快，major collection 收整个堆慢，GC 在回收等于应用看起来没响应，官方叫 pause">
+<rect x="40" y="24" width="920" height="40" rx="10" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="60" y="51" font-size="14" font-weight="600" fill="#085041">弱分代假说：大多数对象活得很短</text>
+
+<text x="24" y="106" font-size="15" font-weight="600" fill="#1d1d1f">一个对象的一生</text>
+
+<rect x="40" y="124" width="230" height="120" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.4"/>
+<text x="155" y="158" font-size="16" font-weight="600" fill="#412402" text-anchor="middle">Eden</text>
+<text x="155" y="188" font-size="12.5" fill="#633806" text-anchor="middle">大部分在这就死了</text>
+<text x="155" y="220" font-size="12" fill="#a32d2d" text-anchor="middle">minor collection：只收年轻代，快</text>
+
+<path d="M276 184 L306 184" fill="none" stroke="#888780" stroke-width="2" marker-end="url(#jvm1)"/>
+<rect x="312" y="124" width="270" height="120" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.4"/>
+<text x="447" y="158" font-size="16" font-weight="600" fill="#412402" text-anchor="middle">Survivor 0 / Survivor 1</text>
+<text x="447" y="188" font-size="12.5" fill="#633806" text-anchor="middle">来回熬几轮</text>
+<text x="447" y="220" font-size="12" fill="#633806" text-anchor="middle">活着的对象在这两块之间挪</text>
+
+<path d="M588 184 L618 184" fill="none" stroke="#888780" stroke-width="2" marker-end="url(#jvm1)"/>
+<rect x="624" y="124" width="336" height="120" rx="12" fill="#ef9f27" stroke="#ba7517" stroke-width="1.4"/>
+<text x="792" y="158" font-size="16" font-weight="600" fill="#412402" text-anchor="middle">Old Gen 老年代</text>
+<text x="792" y="188" font-size="12.5" fill="#412402" text-anchor="middle">长寿区</text>
+<text x="792" y="220" font-size="12" fill="#412402" text-anchor="middle">major collection：收整个堆，慢</text>
+
+<line x1="40" y1="278" x2="960" y2="278" stroke="#e5e5ea" stroke-width="1"/>
+<text x="24" y="316" font-size="15" font-weight="600" fill="#1d1d1f">为什么会「卡一下」</text>
+
+<rect x="40" y="336" width="330" height="112" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="205" y="380" font-size="16" font-weight="600" fill="#0c447c" text-anchor="middle">GC 在回收</text>
+<text x="205" y="412" font-size="12" fill="#6e6e73" text-anchor="middle">它决定什么时候动手</text>
+
+<text x="500" y="400" font-size="34" font-weight="600" fill="#888780" text-anchor="middle">=</text>
+
+<rect x="630" y="336" width="330" height="112" rx="12" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.5"/>
+<text x="795" y="380" font-size="16" font-weight="600" fill="#791f1f" text-anchor="middle">应用看起来没响应</text>
+<text x="795" y="412" font-size="12" fill="#6e6e73" text-anchor="middle">你感觉到的那一下停顿</text>
+
+<text x="40" y="492" font-size="15" font-weight="600" fill="#a32d2d">官方叫 pause：卡一下</text>
+<text x="40" y="524" font-size="12.5" fill="#6e6e73">社区常称 STW；快慢差别来自「扫多少」，不是「算法多聪明」</text>
+<defs><marker id="jvm1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+</svg>
+<div class="foot"><b>怎么看：</b>先看对象的一生，再看等号两边。老年代慢是因为堆的是熬出来的长寿对象——调优思路之一就是别让短命对象漏过去。</div>
+</section>
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>三类报错对应三块内存 <span class="tag">收口</span></h2><p>先看报错落在哪块内存</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="堆保住对象栈记下调用方法区存放类，三类报错 OutOfMemoryError Java heap space 对应堆，StackOverflowError 对应栈，OutOfMemoryError Metaspace 对应方法区，底部提醒先看报错落在哪块内存再决定调哪里">
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1d1d1f">一张地图，三种报错</text>
+
+<rect x="40" y="64" width="920" height="76" rx="12" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.4"/>
+<text x="150" y="110" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">堆保住对象</text>
+<text x="500" y="110" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">栈记下调用</text>
+<text x="850" y="110" font-size="15" font-weight="600" fill="#085041" text-anchor="middle">方法区存放类</text>
+<text x="500" y="150" font-size="12" fill="#0f6e56" text-anchor="middle">JVM 替你管内存</text>
+
+<rect x="40" y="172" width="288" height="272" rx="14" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.5"/>
+<text x="184" y="210" font-size="14" font-weight="600" fill="#791f1f" text-anchor="middle">JVM 内存</text>
+<text x="184" y="252" font-size="12.5" font-family="monospace" fill="#791f1f" text-anchor="middle">OutOfMemoryError:</text>
+<text x="184" y="274" font-size="12.5" font-family="monospace" fill="#791f1f" text-anchor="middle">Java heap space</text>
+<line x1="64" y1="296" x2="304" y2="296" stroke="#e5e5ea" stroke-width="1"/>
+<text x="184" y="326" font-size="13.5" font-weight="600" fill="#791f1f" text-anchor="middle">→ 堆：分配不下，可能是配置也可能是泄漏</text>
+<text x="184" y="376" font-size="11.5" fill="#6e6e73" text-anchor="middle">堆设小了，或一直握着引用收不掉</text>
+<text x="184" y="410" font-size="11.5" fill="#6e6e73" text-anchor="middle">先读完整报错，别只看异常类名</text>
+
+<rect x="356" y="172" width="288" height="272" rx="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.5"/>
+<text x="500" y="210" font-size="14" font-weight="600" fill="#0c447c" text-anchor="middle">Java 栈</text>
+<text x="500" y="252" font-size="13" font-family="monospace" fill="#0c447c" text-anchor="middle">StackOverflowError</text>
+<line x1="380" y1="296" x2="620" y2="296" stroke="#e5e5ea" stroke-width="1"/>
+<text x="500" y="326" font-size="13.5" font-weight="600" fill="#0c447c" text-anchor="middle">→ 栈：递归没出口，栈帧压太深</text>
+<text x="500" y="376" font-size="11.5" fill="#6e6e73" text-anchor="middle">规范把它明确绑在栈上</text>
+<text x="500" y="410" font-size="11.5" fill="#6e6e73" text-anchor="middle">调堆大小在这里白忙</text>
+
+<rect x="672" y="172" width="288" height="272" rx="14" fill="#eeebfb" stroke="#5856d6" stroke-width="1.5"/>
+<text x="816" y="210" font-size="14" font-weight="600" fill="#3b2f8a" text-anchor="middle">方法区</text>
+<text x="816" y="252" font-size="12.5" font-family="monospace" fill="#3b2f8a" text-anchor="middle">OutOfMemoryError:</text>
+<text x="816" y="274" font-size="12.5" font-family="monospace" fill="#3b2f8a" text-anchor="middle">Metaspace</text>
+<line x1="696" y1="296" x2="936" y2="296" stroke="#e5e5ea" stroke-width="1"/>
+<text x="816" y="326" font-size="13.5" font-weight="600" fill="#3b2f8a" text-anchor="middle">→ 方法区：类元数据撑爆</text>
+<text x="816" y="376" font-size="11.5" fill="#6e6e73" text-anchor="middle">JDK 8 起类元数据放在 native memory</text>
+<text x="816" y="410" font-size="11.5" fill="#6e6e73" text-anchor="middle">常见于框架动态生成大量类</text>
+
+<text x="40" y="484" font-size="15" font-weight="600" fill="#1d1d1f">先看报错落在哪块内存，再决定调哪里</text>
+</svg>
+<div class="foot"><b>怎么看：</b>同样叫 OutOfMemoryError，后面跟的是 heap space 还是 Metaspace，指向完全不同的两块内存——排障时先读完整报错。</div>
+</section>
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>
