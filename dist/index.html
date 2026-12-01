@@ -264,6 +264,7 @@ html[data-mode="dark"] .vein{stroke:#8e8e93!important}
 
 <noscript>
   <ul class="post-list">
+    <li class="post-item"><span class="pl-dot" style="background:#077f1a"></span><span class="pl-date">12.01</span><a class="pl-title" href="posts/2026-12-01-028bf4.html">重读一篇2022年的自动配置源码解析：三处当年就讲错了，还漏了最要紧的一环</a><span class="pl-em">1 图</span><span class="pl-cat">底层原理</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#077f1a"></span><span class="pl-date">11.30</span><a class="pl-title" href="posts/2026-11-30-a29249.html">讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起</a><span class="pl-em">1 图</span><span class="pl-cat">底层原理</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#077f1a"></span><span class="pl-date">11.30</span><a class="pl-title" href="posts/2026-11-30-603d49.html">讲好JVM：从一个你从没 free 过的对象讲起</a><span class="pl-em">1 图</span><span class="pl-cat">底层原理</span></li>
     <li class="post-item"><span class="pl-dot" style="background:#ef7a00"></span><span class="pl-date">11.30</span><a class="pl-title" href="posts/2026-11-30-ac76c5.html">讲好湖仓一体：从报表说12%、模型说9%的那场争论讲起</a><span class="pl-em">1 图</span><span class="pl-cat">大数据</span></li>
@@ -339,6 +340,9 @@ window.__CATS__ = [
   { id:'c1dc1lc1', n:'底层原理', color:'#077f1a' }
 ];
 window.__POSTS__ = [
+  { url:'posts/2026-12-01-028bf4.html', c:'c1dc1lc1',
+    t:"重读一篇2022年的自动配置源码解析：三处当年就讲错了，还漏了最要紧的一环", date:'2026-12-01', stamp:'2026-12-01T15:20', m:47, em:1,
+    ex:"拿一篇 2022 年 7 月的自动配置源码解析当底本，跟着它的路径重走一遍，在五个地方停下来：@AutoConfigurationPackage 的注释把\"登记包\"写成了\"注册组件\"、filter 那一步的因果归属含混、@ConditionalOnResource 的描述错了、DeferredImportSelector 这一环被整段漏掉、以及终点 spring.factories 已经换成了 imports。结论是读源码解析最该先看版本锚点，并分清\"当年就站不住\"和\"今天过时\"。" },
   { url:'posts/2026-11-30-a29249.html', c:'c1dc1lc1',
     t:"讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起", date:'2026-11-30', stamp:'2026-11-30T23:10', m:31, em:1,
     ex:"不从\"约定优于配置\"这句口号讲起，从一个小白真会纳闷的问题切入——只写了一个带 main 方法的空类，没配 Servlet、没配数据源，服务怎么就起来了？讲清自动配置是基于你加进来的 jar 依赖做的推断、靠一份 imports 清单找到候选配置类、用三个条件注解决定生不生效、以及你一动手它就退让，最后用 --debug 和 exclude 把这套机制变成可排查的工具。" },

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重读自动配置源码解析 · 五张图看清哪三处讲错、哪一环漏讲</title>
+<style>
+  :root{--blue:#185fa5;--purple:#5856d6;--green:#1d9e75;--orange:#ba7517;--red:#a32d2d;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;padding:22px 18px 44px}
+  .hero{background:linear-gradient(135deg,#123a4d,#185fa5 55%,#6b5bd2);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(18,58,77,.22)}
+  .hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.4px}
+  .hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+  .hint{margin:14px 2px 20px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .hint b{color:var(--purple);font-weight:600}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 22px}
+  .nav a{font-size:12px;text-decoration:none;color:#185fa5;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px}
+  .nav a:hover{background:#efeff4}
+  .card{background:#fff;border-radius:16px;margin:0 0 20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  .card-head{padding:15px 18px 12px;border-bottom:.5px solid var(--line)}
+  .card-head h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;flex:none}
+  .card-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:11px;color:#185fa5;background:#e6f1fb;padding:2px 8px;border-radius:6px;font-weight:500}
+  .tag.warn{color:#854f0b;background:#faeeda}
+  .foot{padding:10px 18px 14px;font-size:12px;color:var(--muted);border-top:.5px solid var(--line);line-height:1.7}
+  .foot b{color:var(--ink)}
+  .pz-viewport{position:relative;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport>svg{display:block;width:100%;height:auto;transform-origin:0 0;cursor:grab;touch-action:pan-y;user-select:none}
+  .pz-viewport.zooming{border-color:#185fa5;box-shadow:0 0 0 2px rgba(24,95,165,.18),inset 0 1px 3px rgba(15,23,42,.05)}
+  .pz-viewport.zooming>svg{cursor:zoom-in}
+  .pz-viewport.zooming.dragging>svg,.pz-viewport.dragging>svg{cursor:grabbing}
+  .pz-toolbar{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+  .pz-toolbar button{width:32px;height:32px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);border-radius:8px;font-size:16px;line-height:1;color:#334155;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+  .pz-toolbar button:hover{background:#f1f5f9}
+  @media(max-width:600px){.pz-toolbar{right:8px;top:8px}.pz-toolbar button{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>重读一篇2022年的自动配置源码解析</h1>
+  <p>五张图：旧路径 · 三处讲错 · 一处漏讲 · 一处过时。</p>
+</div>
+<div class="hint"><span><b>桌面</b> 双击图进入缩放，滚轮缩放，拖动平移</span><span><b>手机</b> 双击图解锁单指拖动，再次双击退出</span><span>每张图右上角有 + / − / ↺ 工具条</span></div>
+<div class="nav"><a href="#c1">图1 旧路径与五个停靠点</a><a href="#c2">图2 门牌号不是搬家具</a><a href="#c3">图3 两轮筛选</a><a href="#c4">图4 时序决定胜负</a><a href="#c5">图5 入口三代</a></div>
+
+<section class="card" id="c1">
+<div class="card-head"><h2><span class="num">1</span>他的路径，我的五个停靠点 <span class="tag">路线</span></h2><p>一条旧路径上做五次插桩，而不是重讲一遍原理</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上面是原文的路径从 SpringBootApplication 到 spring.factories 四个节点，下面挂着五个停靠点：门牌号、两轮、时序、入口、资源，前三面挤在前半段">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="60" y="52" font-size="20" font-weight="600" fill="#1d1d1f">一条 2022 年的路径，五个今天要停下的地方</text>
+<text x="60" y="80" font-size="13" fill="#6e6e73">灰线是他走过的四步，下面五面旗是我插的桩</text>
+
+<rect x="60" y="118" width="200" height="60" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.2"/>
+<text x="160" y="144" font-size="13" font-weight="600" fill="#3a3a3c" text-anchor="middle">@SpringBootApplication</text>
+<text x="160" y="164" font-size="11.5" fill="#8e8e93" text-anchor="middle">入口注解</text>
+
+<line x1="262" y1="148" x2="300" y2="148" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="304" y="118" width="200" height="60" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.2"/>
+<text x="404" y="144" font-size="13" font-weight="600" fill="#3a3a3c" text-anchor="middle">@EnableAutoConfiguration</text>
+<text x="404" y="164" font-size="11.5" fill="#8e8e93" text-anchor="middle">总开关</text>
+
+<line x1="506" y1="148" x2="544" y2="148" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="548" y="118" width="200" height="60" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.2"/>
+<text x="648" y="144" font-size="13" font-weight="600" fill="#3a3a3c" text-anchor="middle">ImportSelector</text>
+<text x="648" y="164" font-size="11.5" fill="#8e8e93" text-anchor="middle">报一份候选名单</text>
+
+<line x1="750" y1="148" x2="788" y2="148" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="792" y="118" width="150" height="60" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.2"/>
+<text x="867" y="144" font-size="13" font-weight="600" fill="#3a3a3c" text-anchor="middle">spring.factories</text>
+<text x="867" y="164" font-size="11.5" fill="#8e8e93" text-anchor="middle">原文的终点</text>
+
+<rect x="40" y="240" width="920" height="200" rx="16" fill="#fbfbfd" stroke="#e5e5ea" stroke-width="1"/>
+<text x="60" y="272" font-size="13" font-weight="600" fill="#6e6e73">我停下来的五个位置</text>
+
+<circle cx="120" cy="320" r="17" fill="#185fa5"/>
+<text x="120" y="326" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="120" y="362" font-size="14" font-weight="600" fill="#0c447c" text-anchor="middle">门牌号</text>
+<text x="120" y="382" font-size="11.5" fill="#6e6e73" text-anchor="middle">登记包，不注册</text>
+
+<circle cx="310" cy="320" r="17" fill="#185fa5"/>
+<text x="310" y="326" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="310" y="362" font-size="14" font-weight="600" fill="#0c447c" text-anchor="middle">两轮</text>
+<text x="310" y="382" font-size="11.5" fill="#6e6e73" text-anchor="middle">粗筛＋终审</text>
+
+<circle cx="500" cy="320" r="17" fill="#5856d6"/>
+<text x="500" y="326" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="500" y="362" font-size="14" font-weight="600" fill="#4b45b8" text-anchor="middle">时序</text>
+<text x="500" y="382" font-size="11.5" fill="#6e6e73" text-anchor="middle">原文整段漏讲</text>
+
+<circle cx="690" cy="320" r="17" fill="#ba7517"/>
+<text x="690" y="326" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="690" y="362" font-size="14" font-weight="600" fill="#854f0b" text-anchor="middle">入口</text>
+<text x="690" y="382" font-size="11.5" fill="#6e6e73" text-anchor="middle">已被版本甩下</text>
+
+<circle cx="880" cy="320" r="17" fill="#a32d2d"/>
+<text x="880" y="326" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="880" y="362" font-size="14" font-weight="600" fill="#7a1f1f" text-anchor="middle">资源</text>
+<text x="880" y="382" font-size="11.5" fill="#6e6e73" text-anchor="middle">注解描述错了</text>
+
+<text x="60" y="478" font-size="12.5" fill="#6e6e73">旗子不是均匀分的：前三面挤在前半段（原文跳步最密），后两面一在它没讲到的地方、一在它写错的清单里。</text>
+</svg>
+<div class="foot"><b>怎么看：</b>先建立预期——本文不重讲原理，是沿一条旧路径插五个桩。</div>
+</section>
+
+<section class="card" id="c2">
+<div class="card-head"><h2><span class="num">2</span>它记门牌号，不搬家具 <span class="tag warn">讲错 1</span></h2><p>@AutoConfigurationPackage 被注释成"注册组件"，那是 @ComponentScan 的活</p></div>
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左边 AutoConfigurationPackage 指向一本登记簿写着 com.example.app，登记簿再把起点给 JPA 实体扫描、Spring Data 仓库扫描、MyBatis mapper 扫描；下方单独的 ComponentScan 负责把类搬进容器，与上面这条链没有箭头相连">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#185fa5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="40" y="46" font-size="20" font-weight="600" fill="#1d1d1f">两个注解，两件完全不同的事</text>
+
+<rect x="40" y="110" width="210" height="72" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.4"/>
+<text x="145" y="140" font-size="13" font-weight="600" fill="#854f0b" text-anchor="middle">@AutoConfigurationPackage</text>
+<text x="145" y="162" font-size="11.5" fill="#96601a" text-anchor="middle">启动类上那个</text>
+
+<line x1="252" y1="146" x2="316" y2="146" stroke="#185fa5" stroke-width="2" marker-end="url(#a2)"/>
+
+<rect x="320" y="92" width="270" height="110" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.4"/>
+<text x="455" y="120" font-size="12.5" font-weight="600" fill="#0c447c" text-anchor="middle">AutoConfigurationPackages</text>
+<text x="455" y="142" font-size="11.5" fill="#4a7099" text-anchor="middle">一本登记簿</text>
+<rect x="360" y="154" width="190" height="30" rx="6" fill="#fff" stroke="#85b7eb" stroke-width="1"/>
+<text x="455" y="174" font-size="13" font-family="monospace" fill="#0c447c" text-anchor="middle">com.example.app</text>
+
+<line x1="592" y1="122" x2="660" y2="96" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a2b)"/>
+<line x1="592" y1="147" x2="660" y2="147" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a2b)"/>
+<line x1="592" y1="172" x2="660" y2="198" stroke="#8e8e93" stroke-width="1.6" marker-end="url(#a2b)"/>
+
+<rect x="664" y="70" width="280" height="52" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.1"/>
+<text x="804" y="101" font-size="13" fill="#3a3a3c" text-anchor="middle">JPA 实体扫描</text>
+<rect x="664" y="130" width="280" height="52" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.1"/>
+<text x="804" y="161" font-size="13" fill="#3a3a3c" text-anchor="middle">Spring Data 仓库扫描</text>
+<rect x="664" y="190" width="280" height="52" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.1"/>
+<text x="804" y="221" font-size="13" fill="#3a3a3c" text-anchor="middle">MyBatis mapper 扫描</text>
+
+<text x="804" y="60" font-size="11.5" fill="#6e6e73" text-anchor="middle">来取"从哪个包开始"</text>
+
+<line x1="40" y1="300" x2="960" y2="300" stroke="#e5e5ea" stroke-width="1" stroke-dasharray="6 6"/>
+<text x="500" y="292" font-size="11.5" fill="#a1a1a6" text-anchor="middle">以上是"记录起点"，以下是"执行装配"，两条链路，别接错</text>
+
+<rect x="320" y="340" width="270" height="72" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.4"/>
+<text x="455" y="370" font-size="13" font-weight="600" fill="#0c447c" text-anchor="middle">@ComponentScan</text>
+<text x="455" y="392" font-size="12" fill="#4a7099" text-anchor="middle">把类搬进容器</text>
+
+<text x="620" y="370" font-size="12.5" fill="#6e6e73">← 这个才真的注册 bean</text>
+<text x="620" y="392" font-size="11.5" fill="#a1a1a6">它和上面那条链没有箭头相连</text>
+
+<text x="40" y="462" font-size="15" font-weight="600" fill="#a32d2d">一句话：它记门牌号，不搬家具。</text>
+</svg>
+<div class="foot"><b>怎么看：</b>左边那条链只传递"起点"，右边独立的是"装配"。名字里都有 package/scan，职责完全不同。</div>
+</section>
+
+<section class="card" id="c3">
+<div class="card-head"><h2><span class="num">3</span>两轮筛选，不是一轮 <span class="tag warn">讲错 2</span></h2><p>filter() 在字节码都还没读的时候就把人剔了，它没法查容器</p></div>
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="候选清单一百多个配置类先过第一道蓝色闸门 filter，此时字节码都还没读，剩六十个；再过第二道黄色闸门解析阶段完整条件求值，此时容器已就绪，剩十几个；最后注册成 bean">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="40" y="44" font-size="20" font-weight="600" fill="#1d1d1f">同一份候选清单，过两道闸门</text>
+
+<rect x="330" y="70" width="340" height="56" rx="10" fill="#f5f5f7" stroke="#c7c7cc" stroke-width="1.2"/>
+<text x="500" y="104" font-size="14" font-weight="600" fill="#3a3a3c" text-anchor="middle">100+ 个配置类</text>
+
+<line x1="500" y1="130" x2="500" y2="164" stroke="#8e8e93" stroke-width="1.8" marker-end="url(#a3)"/>
+
+<rect x="180" y="170" width="640" height="76" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+<text x="500" y="200" font-size="15" font-weight="600" fill="#0c447c" text-anchor="middle">第一道：filter() 粗筛</text>
+<text x="500" y="226" font-size="13" fill="#185fa5" text-anchor="middle">字节码都还没读</text>
+
+<text x="840" y="196" font-size="13" font-weight="600" fill="#185fa5">剩 60</text>
+<text x="840" y="218" font-size="11.5" fill="#6e6e73">只看类在不在</text>
+
+<line x1="500" y1="250" x2="500" y2="286" stroke="#8e8e93" stroke-width="1.8" marker-end="url(#a3)"/>
+
+<rect x="180" y="292" width="640" height="76" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.6"/>
+<text x="500" y="322" font-size="15" font-weight="600" fill="#854f0b" text-anchor="middle">解析阶段：完整条件求值</text>
+<text x="500" y="348" font-size="13" fill="#96601a" text-anchor="middle">此时容器已就绪</text>
+
+<text x="840" y="318" font-size="13" font-weight="600" fill="#854f0b">剩十几个</text>
+<text x="840" y="340" font-size="11.5" fill="#6e6e73">OnMissingBean 在这</text>
+
+<line x1="500" y1="372" x2="500" y2="408" stroke="#8e8e93" stroke-width="1.8" marker-end="url(#a3)"/>
+
+<rect x="350" y="414" width="300" height="56" rx="10" fill="#eaf3de" stroke="#1d9e75" stroke-width="1.6"/>
+<text x="500" y="448" font-size="14" font-weight="600" fill="#27500a" text-anchor="middle">真正注册成 bean</text>
+
+<text x="60" y="200" font-size="12.5" fill="#185fa5">便宜判断</text>
+<text x="60" y="322" font-size="12.5" fill="#854f0b">昂贵判断</text>
+<line x1="118" y1="214" x2="172" y2="214" stroke="#185fa5" stroke-width="1.4" stroke-dasharray="4 4"/>
+<line x1="118" y1="336" x2="172" y2="336" stroke="#ba7517" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+<text x="40" y="516" font-size="13" fill="#3a3a3c">分两轮的道理很朴素：先做便宜的判断，再用贵的判断收尾；容器没起来的时候，查 bean 这件事根本无从谈起。</text>
+</svg>
+<div class="foot"><b>怎么看：</b>两道闸门的高度一样，能力不一样——第一道在类被加载前就落下了，第二道才看得见容器。</div>
+</section>
+
+<section class="card" id="c4">
+<div class="card-head"><h2><span class="num">4</span>时序决定胜负 <span class="tag">漏讲的关键</span></h2><p>用户 bean 优先，不是权重高，是被安排在"你已经就位"之后执行</p></div>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条时间轴分三段：先解析你的 Configuration，你的 Bean 已经进容器；分界线之后才轮到 DeferredImportSelector；最后自动配置类求值 ConditionalOnMissingBean，查到已有就退让。底部注脚是用户优先靠时序不靠权重">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="40" y="46" font-size="20" font-weight="600" fill="#1d1d1f">同一根时间轴，先后决定谁说话算数</text>
+
+<line x1="50" y1="290" x2="950" y2="290" stroke="#c7c7cc" stroke-width="2" marker-end="url(#a4)"/>
+<text x="950" y="314" font-size="11.5" fill="#8e8e93" text-anchor="end">时间</text>
+
+<rect x="60" y="170" width="350" height="100" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+<text x="235" y="204" font-size="14.5" font-weight="600" fill="#0c447c" text-anchor="middle">你的 @Configuration 被解析</text>
+<text x="235" y="232" font-size="12.5" fill="#185fa5" text-anchor="middle">你的 @Bean 已经进容器</text>
+<text x="235" y="256" font-size="11.5" fill="#6e6e73" text-anchor="middle">这一段时间最长，因为它先发生</text>
+
+<line x1="418" y1="140" x2="418" y2="360" stroke="#a32d2d" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="418" y="388" font-size="11.5" fill="#a32d2d" text-anchor="middle">必须等前一段全部结束</text>
+
+<rect x="434" y="180" width="230" height="80" rx="12" fill="#f5f5f7" stroke="#8e8e93" stroke-width="1.4"/>
+<text x="549" y="212" font-size="14" font-weight="600" fill="#3a3a3c" text-anchor="middle">才轮到</text>
+<text x="549" y="236" font-size="13" font-family="monospace" fill="#3a3a3c" text-anchor="middle">DeferredImportSelector</text>
+
+<line x1="668" y1="220" x2="700" y2="220" stroke="#8e8e93" stroke-width="1.8" marker-end="url(#a4)"/>
+
+<rect x="704" y="160" width="256" height="120" rx="12" fill="#faeeda" stroke="#ba7517" stroke-width="1.6"/>
+<text x="832" y="192" font-size="13.5" font-weight="600" fill="#854f0b" text-anchor="middle">自动配置类求值</text>
+<text x="832" y="216" font-size="11.5" font-family="monospace" fill="#854f0b" text-anchor="middle">@ConditionalOnMissingBean</text>
+<text x="832" y="248" font-size="13" font-weight="600" fill="#a32d2d" text-anchor="middle">查到已有 → 退让</text>
+<text x="832" y="270" font-size="11" fill="#6e6e73" text-anchor="middle">配置类整体或该 @Bean 方法被跳过</text>
+
+<rect x="60" y="410" width="900" height="60" rx="12" fill="#eef0ff" stroke="#5856d6" stroke-width="1.4"/>
+<text x="510" y="447" font-size="16" font-weight="700" fill="#4b45b8" text-anchor="middle">用户优先靠时序，不靠权重</text>
+
+<text x="40" y="500" font-size="11.5" fill="#8e8e93">依据：DeferredImportSelector 的 Javadoc 原文——runs after all @Configuration beans have been processed</text>
+</svg>
+<div class="foot"><b>怎么看：</b>把"优先"从形容词还原成一个时间点。分界线在 418px 处，它才是胜负的真正来源。</div>
+</section>
+
+<section class="card" id="c5">
+<div class="card-head"><h2><span class="num">5</span>入口换了三代 <span class="tag warn">过时</span></h2><p>不是 spring.factories 消失了，是它不再负责这一件事</p></div>
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三代对比：2.6 及之前用 spring.factories 键值对，2.7 两种并存，3.0 起只剩 AutoConfiguration.imports，spring.factories 转去装其他扩展点。判别法是看方法名">
+<text x="40" y="44" font-size="20" font-weight="600" fill="#1d1d1f">候选清单换了三次家</text>
+
+<rect x="40" y="76" width="600" height="86" rx="12" fill="#f5f5f7" stroke="#8e8e93" stroke-width="1.2"/>
+<text x="66" y="112" font-size="14" font-weight="600" fill="#3a3a3c">2.6 及之前</text>
+<text x="66" y="138" font-size="11.5" fill="#6e6e73">键值对，key 是 EnableAutoConfiguration</text>
+<rect x="380" y="94" width="230" height="50" rx="8" fill="#fff" stroke="#c7c7cc" stroke-width="1"/>
+<text x="495" y="116" font-size="12" font-family="monospace" fill="#3a3a3c" text-anchor="middle">META-INF/spring.factories</text>
+<text x="495" y="134" font-size="11" font-family="monospace" fill="#8e8e93" text-anchor="middle">k=v, k=v</text>
+
+<rect x="40" y="182" width="600" height="86" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.4"/>
+<text x="66" y="218" font-size="14" font-weight="600" fill="#0c447c">2.7</text>
+<text x="66" y="244" font-size="11.5" fill="#185fa5">新文件引入，两种并存</text>
+<rect x="330" y="200" width="130" height="50" rx="8" fill="#fff" stroke="#85b7eb" stroke-width="1"/>
+<text x="395" y="222" font-size="11" font-family="monospace" fill="#0c447c" text-anchor="middle">spring.factories</text>
+<text x="395" y="238" font-size="10.5" fill="#8e8e93" text-anchor="middle">仍在</text>
+<rect x="474" y="200" width="136" height="50" rx="8" fill="#fff" stroke="#185fa5" stroke-width="1"/>
+<text x="542" y="222" font-size="11" font-family="monospace" fill="#0c447c" text-anchor="middle">.imports</text>
+<text x="542" y="238" font-size="10.5" fill="#8e8e93" text-anchor="middle">新增</text>
+
+<rect x="40" y="288" width="600" height="86" rx="12" fill="#eaf3de" stroke="#1d9e75" stroke-width="1.6"/>
+<text x="66" y="324" font-size="14" font-weight="600" fill="#27500a">3.0 起</text>
+<text x="66" y="350" font-size="11.5" fill="#3b6d11">一行一个类名，自动配置的唯一入口</text>
+<rect x="330" y="306" width="280" height="50" rx="8" fill="#fff" stroke="#1d9e75" stroke-width="1.2"/>
+<text x="470" y="328" font-size="11.5" font-family="monospace" fill="#27500a" text-anchor="middle">AutoConfiguration.imports</text>
+<text x="470" y="345" font-size="10.5" fill="#639922" text-anchor="middle">com.example.XxxAutoConfiguration</text>
+
+<line x1="640" y1="331" x2="700" y2="331" stroke="#1d9e75" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="706" y="300" width="254" height="62" rx="10" fill="#fbfbfd" stroke="#b4b2a9" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="833" y="326" font-size="12" fill="#5f5e5a" text-anchor="middle">spring.factories 转去装其他扩展点</text>
+<text x="833" y="346" font-size="10.5" fill="#8e8e93" text-anchor="middle">不是删除，是分工调整</text>
+
+<rect x="40" y="398" width="920" height="52" rx="10" fill="#faeeda" stroke="#ba7517" stroke-width="1.2"/>
+<text x="500" y="430" font-size="13" font-weight="600" fill="#854f0b" text-anchor="middle">看方法名：loadFactoryNames 还是 ImportCandidates.load</text>
+</svg>
+<div class="foot"><b>怎么看：</b>把"搬家"看成"消失"是最常见的误读。那根虚线就是区别所在。</div>
+</section>
+
+<script>
+(function(){
+  var svgs=Array.prototype.slice.call(document.querySelectorAll('svg[viewBox]'));
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  svgs.forEach(function(svg){
+    if(svg.parentElement&&svg.parentElement.classList.contains('pz-viewport'))return;
+    var vp=document.createElement('div');vp.className='pz-viewport';
+    svg.parentNode.insertBefore(vp,svg);vp.appendChild(svg);
+    var bar=document.createElement('div');bar.className='pz-toolbar';
+    var bOut=document.createElement('button');bOut.textContent='\u2212';bOut.title='\u7f29\u5c0f';
+    var bIn=document.createElement('button');bIn.textContent='+';bIn.title='\u653e\u5927';
+    var bReset=document.createElement('button');bReset.textContent='\u21bb';bReset.title='\u590d\u4f4d';
+    bar.appendChild(bOut);bar.appendChild(bIn);bar.appendChild(bReset);vp.appendChild(bar);
+    var badge=document.createElement('div');
+    badge.style.cssText='position:absolute;right:10px;top:10px;z-index:6;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:8px;pointer-events:none;background:rgba(100,116,139,.82);color:#fff';
+    badge.textContent='\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+    if(isTouch)vp.appendChild(badge);
+    var scale=1,tx=0,ty=0,pointers={},pinch=null,zoomMode=false,dragUnlocked=false;
+    var dragging=false,lastX=0,lastY=0,moved=false,lastType='mouse',downX=0,downY=0;
+    var lastTapT=0,lastTapX=0,lastTapY=0,lastTouchT=0;
+    var tf=String.fromCharCode(109,97,116,114,105,120,40);
+    function apply(){svg.style.transform=tf+scale+',0,0,'+scale+','+tx+','+ty+')';}
+    function zoom(f,cx,cy){
+      var r=vp.getBoundingClientRect();
+      if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+      var px=cx-r.left-tx,py=cy-r.top-ty;
+      var n=Math.min(4,Math.max(0.5,scale*f));
+      tx=tx+px-(px/scale)*n;ty=ty+py-(py/scale)*n;scale=n;apply();
+    }
+    function ids(){return Object.keys(pointers);}
+    function pair(){var k=ids();return k.length>=2?[pointers[k[0]],pointers[k[1]]]:null;}
+    function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+    function setUnlocked(v){
+      dragUnlocked=!!v;
+      svg.style.touchAction=dragUnlocked?'none':'pan-y';
+      badge.style.background=dragUnlocked?'rgba(88,86,214,.94)':'rgba(100,116,139,.82)';
+      badge.textContent=dragUnlocked?'\u5355\u6307\u62d6\u52a8\u4e2d \u00b7 \u53cc\u51fb\u9000\u51fa':'\u53cc\u51fb\u540e\u53ef\u5355\u6307\u62d6\u52a8';
+      if(!dragUnlocked){scale=1;tx=0;ty=0;apply();zoomMode=false;vp.classList.remove('zooming');}
+    }
+    bIn.addEventListener('click',function(e){e.stopPropagation();zoom(1.2);});
+    bOut.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.2);});
+    bReset.addEventListener('click',function(e){e.stopPropagation();scale=1;tx=0;ty=0;apply();setUnlocked(false);});
+    svg.addEventListener('wheel',function(e){
+      if(!zoomMode)return;
+      e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+    },{passive:false});
+    svg.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      lastType=e.pointerType;
+      if(e.pointerType==='touch')lastTouchT=Date.now();
+      downX=e.clientX;downY=e.clientY;moved=false;
+      pointers[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+      var n=ids().length;
+      if(n===1){
+        dragging=(e.pointerType!=='touch')||dragUnlocked;
+        if(dragging){lastX=e.clientX;lastY=e.clientY;vp.classList.add('dragging');try{svg.setPointerCapture(e.pointerId);}catch(x){}}
+      }else if(n===2){
+        var p=pair();dragging=false;vp.classList.remove('dragging');
+        pinch={d:dist2(p[0],p[1]),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+      }
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pointers[e.pointerId])return;
+      pointers[e.pointerId].x=e.clientX;pointers[e.pointerId].y=e.clientY;
+      if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>8)moved=true;
+      if(ids().length===2&&pinch){
+        var p=pair(),d=dist2(p[0],p[1]);
+        var mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+        if(pinch.d>0&&d>0)zoom(d/pinch.d,pinch.x,pinch.y);
+        tx+=mx-pinch.x;ty+=my-pinch.y;apply();
+        pinch={d:d,x:mx,y:my};
+      }else if(ids().length===1&&dragging){
+        tx+=e.clientX-lastX;ty+=e.clientY-lastY;
+        lastX=e.clientX;lastY=e.clientY;apply();
+      }
+    });
+    function end(e){
+      if(!pointers[e.pointerId])return;
+      var wasTouch=pointers[e.pointerId].t==='touch';
+      delete pointers[e.pointerId];
+      try{svg.releasePointerCapture(e.pointerId);}catch(x){}
+      var k=ids();
+      if(k.length<2)pinch=null;
+      if(k.length===1&&(pointers[k[0]].t!=='touch'||dragUnlocked)){
+        dragging=true;lastX=pointers[k[0]].x;lastY=pointers[k[0]].y;vp.classList.add('dragging');
+      }else if(k.length===0){dragging=false;vp.classList.remove('dragging');}
+      if(wasTouch&&k.length===0&&!moved){
+        var now=Date.now();
+        if(lastTapT&&now-lastTapT<350&&Math.abs(e.clientX-lastTapX)<30&&Math.abs(e.clientY-lastTapY)<30){
+          setUnlocked(!dragUnlocked);lastTapT=0;
+        }else{lastTapT=now;lastTapX=e.clientX;lastTapY=e.clientY;}
+      }
+      if(wasTouch&&lastType==='mouse'&&Date.now()-lastTouchT<400){zoomMode=false;vp.classList.remove('zooming');}
+    }
+    svg.addEventListener('pointerup',end);
+    svg.addEventListener('pointercancel',end);
+    svg.addEventListener('dblclick',function(e){
+      if(isTouch)return;
+      zoomMode=!zoomMode;
+      vp.classList.toggle('zooming',zoomMode);
+      if(!zoomMode){scale=1;tx=0;ty=0;apply();}
+    });
+  });
+})();
+</script>
+</body>
+</html>

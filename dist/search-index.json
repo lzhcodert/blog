@@ -1,5 +1,38 @@
 [
   {
+    "title": "重读一篇2022年的自动配置源码解析：三处当年就讲错了，还漏了最要紧的一环",
+    "date": "2026-12-01",
+    "category": "底层原理",
+    "summary": "拿一篇 2022 年 7 月的自动配置源码解析当底本，跟着它的路径重走一遍，在五个地方停下来：@AutoConfigurationPackage 的注释把\"登记包\"写成了\"注册组件\"、filter 那一步的因果归属含混、@ConditionalOnResource 的描述错了、DeferredImportSelector 这一环被整段漏掉、以及终点 spring.factories 已经换成了 imports。结论是读源码解析最该先看版本锚点，并分清\"当年就站不住\"和\"今天过时\"。",
+    "tags": [
+      "Spring Boot",
+      "自动配置",
+      "auto-configuration",
+      "源码解析",
+      "@AutoConfigurationPackage",
+      "AutoConfigurationPackages",
+      "@ComponentScan",
+      "AutoConfigurationImportFilter",
+      "条件评估",
+      "两轮过滤",
+      "DeferredImportSelector",
+      "时序",
+      "@ConditionalOnMissingBean",
+      "spring.factories",
+      "AutoConfiguration.imports",
+      "@ConditionalOnResource",
+      "版本迁移",
+      "2.7",
+      "3.0"
+    ],
+    "readingMinutes": 47,
+    "url": "posts/2026-12-01-028bf4.html",
+    "embeds": [
+      "embed/autoconfig-reread-storyline.html"
+    ],
+    "body": "重读一篇2022年的自动配置源码解析：三处当年就讲错了，还漏了最要紧的一环\n\n前几天翻到一篇讲 Spring Boot 自动配置原理的博客，发布于 2022 年 7 月，标题很朴素，就叫《SpringBoot的自动配置原理？》。\n\n它讲得不差，甚至比大多数同类文章认真：开篇先划清了一个界限，然后一层层点进源码，把 getAutoConfigurationEntry 里那几步挨个说了一遍，最后用 RedisAutoConfiguration 收尾。\n\n但它写于 2022 年 7 月。这四年多里，候选清单的入口换过一次——分两步落地；更要紧的是，它有三处地方，当年就站不住，跟版本无关。\n\n这篇文章不打算再讲一遍自动配置的原理——那个已经有专门一篇了。我想做的是另一件事：跟着它的路径重走一遍，在它停下的地方往下再挖一层。 挖到第五个地方，回头看，它的问题就分成两类了：一类是版本把它甩下了，一类是它当时就看岔了。这两类要区别对待。\n\n（见图 1）怎么看这张图：上面那条灰线是原文的路径——从 @SpringBootApplication 出发，一路点到 spring.factories，四个箭头，一步不落。下面挂了五面小旗，是我停下来的位置：「门牌号」「两轮」「时序」「入口」「资源」。注意旗子不是均匀分布的：前三面挤在前半段，因为原文在那几处的跳步最明显；第四、五面挂在末尾，一个在它没讲到的地方，一个在它写错的注解清单里。这张图的用处是先建立预期——本文不是重讲原理，是在一条旧路径上做五次插桩。\n\n 一、先把它讲对的地方说清楚\n\n批评之前得先认账，这篇有几处做对了，而且是不容易做对的那种。\n\n第一处，开篇那句话。 它写：\n\n 注意：@Autowired注解才是自动装配。boot我们这里的是自动配置。别搞混概念了。\n\n这句话很值钱。中文技术圈里\"自动装配\"和\"自动配置\"两个词几乎是被混着用的，你在搜索引擎里搜\"Spring Boot 自动装配原理\"，出来的九成是自动配置的内容。@Autowired 是按类型把已有 bean 注入进来，@EnableAutoConfiguration 是根据 classpath 上的依赖把一批配置类装进容器，两件事发生在不同阶段、解决不同问题。一个作者在正文第一句就把这两个词掰开，说明他不是在抄。\n\n第二处，跟源码的耐心。 它没有停在\"读 spring.factories\"这种一句话结论上，而是把 getAutoConfigurationEntry 一段一段拆开：先 isEnabled 看总开关，再 getAttributes 取 exclude，再 getCandidateConfigurations 拿候选，然后去重、排除、过滤。这个顺序是对的，而且它把每一步都贴了源码。\n\n第三处，用实例收尾。 RedisAutoConfiguration 那段贴得很完整：类上 @ConditionalOnClass({RedisOperations.class})，@EnableConfigurationProperties({RedisProperties.class})，方法上 @ConditionalOnMissingBean(name = {\"redisTemplate\"})。一个读者如果只看这一段，也能明白\"条件满足才装配、你定义了它就退让\"是什么意思。\n\n所以下面这五处，属于\"在一篇及格线以上的文章里挑刺\"。挑得动，是因为它讲得具体——具体的错误才值得逐条对。\n\n 二、第一站：@AutoConfigurationPackage 不是\"注册组件\"\n\n原文有一行注释，贴在 @EnableAutoConfiguration 的源码上：\n\njava\n@AutoConfigurationPackage //作用：将main包下的所有组件注册到容器中\n@Import({AutoConfigurationImportSelector.class})\npublic @interface EnableAutoConfiguration {\n\n\n注释里，包猜对了，动词错了。\n\n官方 Javadoc 的描述很短，就两句话：\n\n Registers packages with AutoConfigurationPackages. When no base packages or base package classes are specified, the package of the annotated class is registered.\n\n翻成大白话：它把包登记到一个叫 AutoConfigurationPackages 的登记簿里。没指定 basePackages 时，登记的就是被注解那个类所在的包。\n\n那登记这个包"
+  },
+  {
     "title": "讲好Spring Boot自动配置：从一个main方法凭什么就能跑讲起",
     "date": "2026-11-30",
     "category": "底层原理",
